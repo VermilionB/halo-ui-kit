@@ -370,28 +370,38 @@ if (exists(llmsPath)) {
 /* ── 5. dist ──────────────────────────────────────────────────────────── */
 const distCss = path.join(DIST, 'ui-kit.css');
 const distJs = path.join(DIST, 'ui-kit.js');
-let cssSize = 0, jsSize = 0, gzipCss = 0, gzipJs = 0;
-if (!exists(distCss) || !exists(distJs)) {
-  err('[dist]', 'нет dist/ui-kit.css или dist/ui-kit.js — запусти node tools/build.mjs');
+const distCssMin = path.join(DIST, 'ui-kit.min.css');
+const distJsMin = path.join(DIST, 'ui-kit.min.js');
+let cssSize = 0, jsSize = 0, gzipCss = 0, gzipJs = 0, cssMinSize = 0, jsMinSize = 0;
+if (!exists(distCss) || !exists(distJs) || !exists(distCssMin) || !exists(distJsMin)) {
+  err('[dist]', 'нет dist/ui-kit.css, dist/ui-kit.js или .min-версий — запусти node tools/build.mjs');
 } else {
   const css = fs.readFileSync(distCss, 'utf8');
   const js = fs.readFileSync(distJs, 'utf8');
+  const cssMin = fs.readFileSync(distCssMin, 'utf8');
+  const jsMin = fs.readFileSync(distJsMin, 'utf8');
   cssSize = Buffer.byteLength(css, 'utf8');
   jsSize = Buffer.byteLength(js, 'utf8');
+  cssMinSize = Buffer.byteLength(cssMin, 'utf8');
+  jsMinSize = Buffer.byteLength(jsMin, 'utf8');
 
   const newestSrc = Math.max(
     ...walk(SRC).map((f) => fs.statSync(f).mtimeMs),
     fs.statSync(path.join(rootDir, 'package.json')).mtimeMs,
     exists(path.join(rootDir, 'tools', 'build.mjs')) ? fs.statSync(path.join(rootDir, 'tools', 'build.mjs')).mtimeMs : 0
   );
-  if (fs.statSync(distCss).mtimeMs < newestSrc || fs.statSync(distJs).mtimeMs < newestSrc) {
+  if (fs.statSync(distCss).mtimeMs < newestSrc || fs.statSync(distJs).mtimeMs < newestSrc || fs.statSync(distCssMin).mtimeMs < newestSrc || fs.statSync(distJsMin).mtimeMs < newestSrc) {
     err('[dist]', 'сборка устарела (исходники новее dist) — запусти node tools/build.mjs');
   }
 
   const syntax = spawnSync(process.execPath, ['--check', distJs], { encoding: 'utf8' });
   if (syntax.status !== 0) err('[dist]', 'синтаксическая ошибка в dist/ui-kit.js:\n' + (syntax.stderr || '').trim());
+  const syntaxMin = spawnSync(process.execPath, ['--check', distJsMin], { encoding: 'utf8' });
+  if (syntaxMin.status !== 0) err('[dist]', 'синтаксическая ошибка в dist/ui-kit.min.js:\n' + (syntaxMin.stderr || '').trim());
 
   if (!/window\.UIKit\s*=/.test(js)) err('[dist]', 'в dist/ui-kit.js нет window.UIKit');
+  if (!/window\.UIKit\s*=/.test(jsMin)) err('[dist]', 'в dist/ui-kit.min.js нет window.UIKit');
+  if (!cssMin.trim() || !jsMin.trim()) err('[dist]', 'пустой .min-файл в dist');
   for (const re of [/console\.log\s*\(/g, /\bdebugger\b/g, /\beval\s*\(/g]) {
     const m = re.exec(js);
     if (m) err('[dist]', `в dist/ui-kit.js найдено ${m[0]}`);
@@ -437,7 +447,7 @@ if (warnings.length) {
   warnings.forEach((w) => out.push('  • ' + w));
 }
 if (!errors.length) {
-  out.push(`✓ Проверки пройдены: компонентов определено ${definedComponents.length}, dist ${cssSize ? (cssSize / 1024).toFixed(1) + ' + ' + (jsSize / 1024).toFixed(1) + ' КБ (gzip ' + (gzipCss / 1024).toFixed(1) + ' + ' + (gzipJs / 1024).toFixed(1) + ' КБ)' : '—'}`);
+  out.push(`✓ Проверки пройдены: компонентов определено ${definedComponents.length}, dist ${cssSize ? (cssSize / 1024).toFixed(1) + ' + ' + (jsSize / 1024).toFixed(1) + ' КБ (gzip ' + (gzipCss / 1024).toFixed(1) + ' + ' + (gzipJs / 1024).toFixed(1) + ' КБ; min ' + (cssMinSize / 1024).toFixed(1) + ' + ' + (jsMinSize / 1024).toFixed(1) + ' КБ)' : '—'}`);
 }
 console.log(out.join('\n'));
 process.exit(errors.length ? 1 : 0);

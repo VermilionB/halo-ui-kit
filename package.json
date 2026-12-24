@@ -23,6 +23,8 @@
   "exports": {
     "./ui-kit.css": "./dist/ui-kit.css",
     "./ui-kit.js": "./dist/ui-kit.js",
+    "./ui-kit.min.css": "./dist/ui-kit.min.css",
+    "./ui-kit.min.js": "./dist/ui-kit.min.js",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
@@ -41,11 +43,14 @@
     "verify": "node tools/build.mjs && node tools/check.mjs",
     "demo-audit": "node tools/demo-audit.mjs",
     "pages": "node tools/pages.mjs",
+    "og": "node tools/og.mjs",
+    "screens": "node tools/screens.mjs",
     "serve": "node tools/serve.mjs",
     "qa": "node tools/qa.mjs",
     "test": "node tools/qa.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1"
   }
 }

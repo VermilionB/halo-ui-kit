@@ -1,7 +1,7 @@
-# ui-kit — SPEC: требования и ограничения (v1.8)
+# ui-kit — SPEC: требования и ограничения (v1.9)
 
-> **Статус:** действует (v1.8). Единственный источник правды по проекту.
-> **Дата:** 2026-12-23
+> **Статус:** действует (v1.9). Единственный источник правды по проекту.
+> **Дата:** 2026-12-24
 > **Проект:** `D:\Projects\ui-kit`
 > **Исходники-референсы (только чтение):** `D:\Projects\ui-components\`
 
@@ -32,14 +32,14 @@
 
 ### Артефакты проекта
 
-1. `dist/ui-kit.css` + `dist/ui-kit.js` — подключаемые файлы (классические, IIFE, глобал `UIKit`; работают с `file://`).
+1. `dist/ui-kit.css` + `dist/ui-kit.js` — подключаемые файлы (классические, IIFE, глобал `UIKit`; работают с `file://`); `dist/ui-kit.min.css` + `dist/ui-kit.min.js` — минифицированные версии для продакшна/CDN (dev-only `esbuild`, рантайм по-прежнему zero-dependency). OG-превью 1200×630: `showcase/og-image.png`, `demo/og-image.png`.
 2. `src/` — исходники по слоям (версия 1.0.0 в `core.js`).
 3. `showcase/` — витрина-документация: 75 страниц (73 компонента + «Обзор» и «Токены»), все `ready`.
 4. `demo/` — демо-приложение «Halo» (русский язык; собирается на компонентах кита).
-5. `docs/agent-guide.md` — гайд для агентов-потребителей кита; `llms.txt` — краткая точка входа; `docs/a11y-audit.md` — аудит доступности и контраста; `docs/audit-1.0.md` — повторный аудит v1.0 и сравнение с shadcn/ui.
+5. `docs/agent-guide.md` — гайд для агентов-потребителей кита; `llms.txt` — краткая точка входа; `docs/a11y-audit.md` — аудит доступности и контраста; `docs/audit-1.0.md` — повторный аудит v1.0 и сравнение с shadcn/ui; `docs/screenshots/` — скриншоты для README (генерируются `tools/screens.mjs`).
 6. `SPEC.md`, `STATUS.md`, `PLAN.md`, `AGENTS.md`, `CHANGELOG.md`, `README.md`.
-7. `LICENSE` (MIT), `package.json` (version 1.0.0, license, `exports`, `files`, скрипты `build/check/verify/demo-audit/serve/qa/test`).
-8. `tools/` — `build.mjs`, `check.mjs`, `serve.mjs`, `qa.mjs`, `demo-audit.mjs`; QA использует dev-only `playwright-core` + системный Chrome, в runtime-зависимости не входит.
+7. `LICENSE` (MIT), `package.json` (version 1.0.0, license, `homepage`/`repository`, `exports` включая `.min`-файлы, `files`, скрипты `build/check/verify/demo-audit/pages/og/screens/serve/qa/test`).
+8. `tools/` — `build.mjs`, `check.mjs`, `serve.mjs`, `qa.mjs`, `demo-audit.mjs`, `pages.mjs`, `og.mjs`, `screens.mjs`; dev-инструменты используют dev-only `playwright-core` + системный Chrome (QA, OG, скриншоты) и `esbuild` (только минификация при сборке), в runtime-зависимости не входят. CI: `.github/workflows/ci.yml` (build + check + demo-audit + QA на push/PR) и `.github/workflows/pages.yml` (деплой `_site/` на GitHub Pages).
 
 ---
 
@@ -440,7 +440,7 @@ a11y-аудит по чек-листу; Playwright-смоуки (dev-only); пр
 - **i18n:** в JS `src/` запрещена кириллица в строковых/шаблонных литералах вне вызова `UIKit.locale.define({...})` (словарь микротекстов); исключения — `src/blocks/dashboard/dashboard.js` и `src/blocks/pricing/pricing.js` (русские дефолтные данные бизнес-блоков). Комментарии и regex-литералы не считаются UI-текстом.
 - Полнота: каждый `ui-<name>` из `src/` имеет страницу в showcase (манифест `showcase/manifest.js`, `showcase/demos/<id>.js` с `UIKIT_DEMOS['id']`, подключение в `showcase/index.html`); у JS-компонентов есть `destroy` и регистрация через core. Проверяются `docs/agent-guide.md` (inventory 73 строки, статусы совпадают с манифестом, каждый `ready` описан вне таблицы), `llms.txt` (ссылка на гайд), наличие `docs/a11y-audit.md`, `docs/audit-1.0.md`, `LICENSE`.
 - RTL (v1.8): подсчёт физических CSS-свойств (`left/right`, `margin/padding/border-left|right`, `text-align: left|right` и углы) вне документированного списка исключений выводится как warning (не ошибка); логические свойства обязательны для новых компонентов.
-- Сборка: `dist/` синтаксически валиден (`node --check`), актуален; размеры (несжатый и gzip) чекер выводит информационно.
+- Сборка: `dist/ui-kit.css|js` и `.min.css|.min.js` синтаксически валидны (`node --check`), актуальны (свежесть всех четырёх файлов), `.min` содержат `window.UIKit`; размеры (несжатый, gzip и min) чекер выводит информационно.
 - `tools/demo-audit.mjs` проверяет число аргументов вызовов `SC.section` / `SC.example` в демо витрины.
 - Вывод: ошибки с файлом и строкой; exit code ≠ 0 при ошибках.
 
@@ -544,6 +544,7 @@ a11y-аудит по чек-листу; Playwright-смоуки (dev-only); пр
 
 ## 14. Журнал изменений SPEC
 
+- **2026-12-24 — v1.9** — по согласованию с пользователем («давай зафиксируем план в md и начнем по нему двигаться»), зафиксирована итерация 4 в `PLAN.md` (волны 4A–4D: упаковка/доверие, инженерное качество, DX для агентов, новые возможности) и начата волна 4A: минифицированные `dist/ui-kit.min.css` / `dist/ui-kit.min.js` (dev-only esbuild, `exports` и проверка свежести/синтаксиса в `check.mjs`), CI `.github/workflows/ci.yml` (build + check + demo-audit + QA на push/PR, Chrome через `browser-actions/setup-chrome`), OG-превью 1200×630 (`tools/og.mjs`, `showcase/og-image.png`, `demo/og-image.png`) и метатеги `og:*`/`twitter:*` в витрине, демо и лаунчере, скриншоты для README (`tools/screens.mjs`, `docs/screenshots/`), бейджи и раздел «Скриншоты» в README. Требования к компонентам и QA не изменились (223 проверки `ok`).
 - **2026-12-23 — v1.8** — по согласованию с пользователем («давай дальше по плану»), итерация 3 (P1) из `docs/audit-1.0.md`: добавлены 7 компонентов (волна 7) — `DataTable`, `Chart`, `Message`, `MessageScroller`, `Attachment`, `CodeBlock`, `Trace` (новая группа витрины «AI и чат»); итого 73 компонента (46 JS) и 75 страниц витрины; `UIKit.locale` расширен до 87 ключей (`data-table.*`, `chart.*`, `message-scroller.*`, `code-block.*`); выполнена RTL-подготовка: физические CSS-свойства переведены на логические (кроме документированных исключений), `UIKit.overlays.place` и порталы Select/ContextMenu учитывают `dir` и inline-start, Slider/Calendar/NavigationMenu/Menubar — направление; добавлены секция «RTL / направление» на `#/tokens`, QA-блоки «Волна 7» и «RTL», warning-счётчик физических свойств в `check.mjs`. Волны 0–5, итерации 1–2 сохранены без изменений требований.
 - **2026-12-23 — v1.7** — по согласованию с пользователем («действуй по плану» + план зафиксирован в `PLAN.md`), итерация 2 (P1) из `docs/audit-1.0.md`: добавлены 14 компонентов (волна 6) — `Toggle`, `ToggleGroup`, `Combobox`, `Calendar`, `DatePicker`, `InputOTP`, `Collapsible`, `AspectRatio`, `ScrollArea`, `Resizable`, `ContextMenu`, `HoverCard`, `NavigationMenu`, `Menubar`; итого 66 компонентов (42 JS) и 68 страниц витрины; `UIKit.locale` расширен до 67 ключей; QA-блок «Волна 6» и прогон всех 68 страниц на 390/light; `PLAN.md` — живой чек-лист итераций 2–3 и техдолга. Волны 0–5 и итерация 1 сохранены без изменений требований.
 - **2026-12-23 — v1.6** — по согласованию с пользователем («давай по плану»), итерация 1 (P0) из `docs/audit-1.0.md`: (1) зафиксирован материал «стекло» (§4.8): наследуемые `--ui-glass-*`, `data-variant="glass"` у Button/Card/Input/Textarea/Select/Stepper, компонентные `--ui-input-*`/`--ui-stepper-*`, проброс токенов на портал Select; (2) введён `UIKit.locale` (`define/set/get/t/reset`, плейсхолдеры `{name}`) и правило: микротексты компонентов — только через словарь, кириллица вне `UIKit.locale.define` запрещена (исключение — данные Dashboard/Pricing), проверяется `check.mjs`; (3) модальные слои (Modal, Drawer, CommandPalette, Sidebar off-canvas) помечают фон `inert` через `UIKit.overlays.inertBackground` (верхний слой/стек, вложенные слои, порталы и toast исключены); (4) демо «Halo» переведено на компоненты кита: Header, Footer, Stat, Card, Modal (детали маршрута), Drawer (уведомления), CommandPalette (⌘K); (5) QA расширен: 390-overflow по всем 54 страницам, light-тема 1440 по всем страницам + демо, тесты locale/inert/догфудинга; (6) артефакты и упаковка: `docs/agent-guide.md`, `llms.txt`, `docs/a11y-audit.md`, `docs/audit-1.0.md`, `LICENSE` (MIT), `package.json` (`license`, `exports`, `files`, `test`); версия 1.0.0; (7) отложено в бэклог: скриншот-регрессия, unit-тесты, разбиение `qa.mjs`, P1/P2 из аудита.

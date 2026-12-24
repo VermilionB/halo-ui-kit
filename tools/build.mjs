@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-/* ui-kit · build — zero-dependency сборка dist/ui-kit.css и dist/ui-kit.js.
+/* ui-kit · build — сборка dist/ui-kit.css, dist/ui-kit.js и минифицированных .min-версий (dev-only esbuild).
    Порядок: tokens → base → primitives → effects → blocks → utilities (CSS)
             core (core.js первым, затем остальные) → primitives → effects → blocks (JS) */
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { transformSync } from 'esbuild';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(rootDir, 'src');
@@ -80,10 +82,27 @@ const jsFinal = concat(jsFiles, 'js').trimEnd() + '\n';
 fs.writeFileSync(path.join(DIST, 'ui-kit.css'), cssFinal, 'utf8');
 fs.writeFileSync(path.join(DIST, 'ui-kit.js'), jsFinal, 'utf8');
 
+/* Минифицированные версии для продакшна/CDN (обычные файлы остаются читаемыми) */
+const minBanner = `/*! ui-kit v${pkg.version} | MIT | minified */\n`;
+const minify = (code, loader) => transformSync(code, {
+  loader,
+  minify: true,
+  legalComments: 'none',
+  charset: 'utf8',
+  target: loader === 'js' ? ['es2019'] : undefined
+}).code;
+const cssMin = minBanner + minify(cssFinal, 'css');
+const jsMin = minBanner + minify(jsFinal, 'js');
+fs.writeFileSync(path.join(DIST, 'ui-kit.min.css'), cssMin, 'utf8');
+fs.writeFileSync(path.join(DIST, 'ui-kit.min.js'), jsMin, 'utf8');
+
 const kb = (s) => (Buffer.byteLength(s, 'utf8') / 1024).toFixed(1) + ' КБ';
+const gz = (s) => (zlib.gzipSync(Buffer.from(s, 'utf8')).length / 1024).toFixed(1) + ' КБ';
 console.log(`ui-kit build v${pkg.version}`);
-console.log(`  dist/ui-kit.css  ${kb(cssFinal)}  (${cssFiles.length} файлов)`);
-console.log(`  dist/ui-kit.js   ${kb(jsFinal)}  (${jsFiles.length} файлов)`);
+console.log(`  dist/ui-kit.css      ${kb(cssFinal)}  gzip ${gz(cssFinal)}  (${cssFiles.length} файлов)`);
+console.log(`  dist/ui-kit.js       ${kb(jsFinal)}  gzip ${gz(jsFinal)}  (${jsFiles.length} файлов)`);
+console.log(`  dist/ui-kit.min.css  ${kb(cssMin)}  gzip ${gz(cssMin)}`);
+console.log(`  dist/ui-kit.min.js   ${kb(jsMin)}  gzip ${gz(jsMin)}`);
 if (!cssFiles.length || !jsFiles.length) {
   console.error('Ошибка: нет исходников для сборки.');
   process.exit(1);

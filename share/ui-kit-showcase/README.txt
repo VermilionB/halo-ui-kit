@@ -35,7 +35,7 @@ ui-kit — витрина и демо (share-пакет)
 index.html      — страница-лаунчер (этот файл рядом)
 README.txt      — эта инструкция
 favicon.svg     — иконка
-dist/           — ui-kit.css + ui-kit.js (готовые файлы кита, ~354 КБ + ~486 КБ)
+dist/           — ui-kit.css + ui-kit.js (читаемые, ~354 + ~486 КБ) и ui-kit.min.css + ui-kit.min.js (для продакшна, ~219 + ~238 КБ)
 showcase/       — витрина-документация: index.html, manifest.js, showcase.js, showcase.css, demos/*.js
 demo/           — демо-приложение «Halo»: index.html, demo.css, demo.js
 

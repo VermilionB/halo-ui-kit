@@ -1,10 +1,16 @@
 # ui-kit
 
+[![CI](https://github.com/VermilionB/halo-ui-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/VermilionB/halo-ui-kit/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/VermilionB/halo-ui-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/VermilionB/halo-ui-kit/actions/workflows/pages.yml)
+[![Demo online](https://img.shields.io/badge/demo-online-6A48F0)](https://vermilionb.github.io/halo-ui-kit/demo/)
+[![Version](https://img.shields.io/badge/version-1.0.0-6A48F0)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-46E0A4)](LICENSE)
+
 Собственная премиальная UI-библиотека: дизайн-токены, примитивы, формы, данные (DataTable, Chart), AI-чат (Message, MessageScroller, Attachment, CodeBlock, Trace), навигация, оверлеи, signature-эффекты и крупные блоки. **Vanilla CSS + JS, ноль runtime-зависимостей**, тёмная и светлая темы, три акцента, материал «стекло» (`--ui-glass-*`, `data-variant="glass"`), локализация микротекстов (`UIKit.locale`), `inert`-фон модальных слоёв, RTL (`dir="rtl"`), доступность (ориентир WCAG 2.2 AA). Лицензия — [MIT](LICENSE).
 
 - **Репозиторий:** [github.com/VermilionB/halo-ui-kit](https://github.com/VermilionB/halo-ui-kit) · **Демо онлайн (GitHub Pages):** [vermilionb.github.io/halo-ui-kit](https://vermilionb.github.io/halo-ui-kit/)
 - **Спецификация (источник правды):** [`SPEC.md`](SPEC.md)
-- **Текущий статус и следующие шаги:** [`STATUS.md`](STATUS.md) · [`PLAN.md`](PLAN.md) (живой план итераций 2–3 и техдолга; итерации 2–3 закрыты)
+- **Текущий статус и следующие шаги:** [`STATUS.md`](STATUS.md) · [`PLAN.md`](PLAN.md) (живой план итераций 2–4 и техдолга; итерации 2–3 закрыты, идёт итерация 4)
 - **История изменений:** [`CHANGELOG.md`](CHANGELOG.md)
 - **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt)
 - **A11y-аудит и контраст:** [`docs/a11y-audit.md`](docs/a11y-audit.md)
@@ -30,7 +36,15 @@
 </body>
 ```
 
-Работает по `http://` и напрямую с `file://` (классические скрипты, без `fetch` и сборщиков).
+Работает по `http://` и напрямую с `file://` (классические скрипты, без `fetch` и сборщиков). Для продакшна и CDN есть минифицированные версии: `dist/ui-kit.min.css` (~219 КБ, gzip 32 КБ) и `dist/ui-kit.min.js` (~238 КБ, gzip 72 КБ).
+
+## Скриншоты
+
+| Витрина · тёмная тема | Витрина · светлая тема (токены) |
+| --- | --- |
+| ![Витрина ui-kit, тёмная тема](docs/screenshots/showcase-dark.png) | ![Токены ui-kit, светлая тема](docs/screenshots/showcase-light.png) |
+
+![Демо «Halo»](docs/screenshots/demo-dark.png)
 
 ### Показать без VPS
 
@@ -125,10 +139,12 @@ src/
   effects/     signature-эффекты (7: canvas/SVG/WebGL)
   blocks/      блоки (24: PromptBar, Dashboard, Pricing, Modal, Drawer, CommandPalette, DatePicker, ContextMenu, HoverCard, NavigationMenu, Menubar, DataTable, Chart, Message, MessageScroller, CodeBlock, …)
 tools/
-  build.mjs      конкатенация исходников → dist/ui-kit.css + dist/ui-kit.js (zero-dependency)
-  check.mjs      линтер конвенций: raw-цвета, неймспейсы, i18n, манифест ↔ гайд, свежесть dist
+  build.mjs      конкатенация исходников → dist/ui-kit.css + .js и .min.css + .min.js (dev-only esbuild)
+  check.mjs      линтер конвенций: raw-цвета, неймспейсы, i18n, манифест ↔ гайд, свежесть dist + .min
   demo-audit.mjs проверка аргументов SC.section / SC.example в демо витрины
   pages.mjs      сборка _site/ для GitHub Pages (лаунчер + dist + showcase + demo)
+  og.mjs         генерация OG-превью 1200×630 (showcase/og-image.png, demo/og-image.png)
+  screens.mjs    скриншоты для README (docs/screenshots/*.png, 1440×900)
   serve.mjs      дев-сервер: http://localhost:4173/showcase/ и /demo/
   qa.mjs         QA (Playwright + системный Chrome, dev-only): темы, волны 1–7, RTL, 1440/390 все страницы, контраст, a11y, inert, locale, file://
 dist/          готовые файлы для подключения
@@ -146,9 +162,12 @@ node tools/check.mjs        # конвенции, i18n, синхронизаци
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
 node tools/serve.mjs        # http://localhost:4173/showcase/  ·  http://localhost:4173/demo/
 node tools/qa.mjs           # полный QA (или npm test): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion
+node tools/pages.mjs        # собрать _site/ для GitHub Pages
+node tools/og.mjs           # перегенерировать OG-превью (showcase/og-image.png, demo/og-image.png)
+node tools/screens.mjs      # перегенерировать скриншоты для README (docs/screenshots/)
 ```
 
-`tools/qa.mjs` — dev-инструмент (единственная devDependency: `playwright-core`, использует установленный Chrome/Edge; путь можно задать через `CHROME_PATH`). В потребительскую сборку он не попадает.
+`tools/qa.mjs`, `og.mjs`, `screens.mjs` — dev-инструменты (devDependencies: `playwright-core` — использует установленный Chrome/Edge, путь можно задать через `CHROME_PATH`; `esbuild` — только для минификации при сборке). В потребительскую сборку они не попадают. CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `build + check + demo-audit + qa`.
 
 ## Что уже готово
 
@@ -162,7 +181,8 @@ node tools/qa.mjs           # полный QA (или npm test): волны 1–
 - **Итерация 1 (P0, v1.6):** `UIKit.locale` и i18n всех генерируемых микротекстов (50 ключей на тот момент, правило в `check.mjs`); `inert`-фон модальных слоёв (`UIKit.overlays.inertBackground`, вложенные слои, порталы и toast исключены); демо «Halo» переведено на `Header`, `Footer`, `Stat`, `Card`, `Modal`, `Drawer`, `CommandPalette` (⌘K); QA: 390-overflow по всем страницам, light-тема 1440 по всем страницам + демо; `LICENSE` (MIT), `package.json` (`license`, `exports`, `files`, `test`); `docs/audit-1.0.md`.
 - **Итерация 2 (P1, v1.7, волна 6):** 14 новых компонентов — `Toggle`, `ToggleGroup`, `Combobox`, `Calendar`, `DatePicker`, `InputOTP`, `Collapsible`, `AspectRatio`, `ScrollArea`, `Resizable`, `ContextMenu`, `HoverCard`, `NavigationMenu`, `Menubar`. `UIKit.locale` расширен до 67 ключей; QA-блок «Волна 6» (функциональные сценарии + мобильные 390) и прогон всех 68 страниц витрины на 390 и в light-теме 1440; гайд для агентов дополнен разделом 18, манифест/инвентарь — 66 компонентами.
 - **Итерация 3 (P1, v1.8, волна 7):** 7 новых компонентов — данные `DataTable` (сортировка, выбор, пагинация, загрузка, EmptyState) и `Chart` (SVG area/bar/line, оси, легенда, тултип, клавиатура, скрытая таблица); AI-чат — `Message`, `MessageScroller` (автопрокрутка + «К новым сообщениям»), `Attachment`, `CodeBlock` (нумерация строк, копирование с фолбэком), `Trace`. RTL: логические CSS-свойства, зеркалирование порталов (`overlays.place`, Select, ContextMenu), RTL-стрелки Slider/Calendar/NavigationMenu/Menubar, секция «RTL / направление» на `#/tokens` и QA-блок «RTL». `UIKit.locale` расширен до 87 ключей; 73 компонента (46 JS), 75 страниц витрины.
-- **Статус:** v1.0.0 (SPEC v1.8) — волны 0–5, итерации 1–3 завершены: 73 компонента (46 JS), 75 страниц showcase, 0 runtime-зависимостей. Техдолг и P2 — в `PLAN.md`.
+- **Итерация 4 (в работе, SPEC v1.9):** упаковка и доверие — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions (build + check + demo-audit + QA), OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. Дальше по `PLAN.md`: инженерное качество (4B), registry JSON / TypeScript / шрифты / npm (4C), новые возможности (4D).
+- **Статус:** v1.0.0 (SPEC v1.9) — волны 0–5, итерации 1–3 завершены, идёт итерация 4: 73 компонента (46 JS), 75 страниц showcase, 0 runtime-зависимостей. План и техдолг — в `PLAN.md`.
 
 ## Язык движения
 

@@ -1,6 +1,6 @@
-# PLAN — рабочий план ui-kit (итерации 2–3, техдолг)
+# PLAN — рабочий план ui-kit (итерации 2–4, техдолг)
 
-> Живой чек-лист, чтобы контекст не терялся при сжатии сессии. Источник требований — `SPEC.md` (v1.7), статус — `STATUS.md`, история — `CHANGELOG.md`.
+> Живой чек-лист, чтобы контекст не терялся при сжатии сессии. Источник требований — `SPEC.md` (v1.9), статус — `STATUS.md`, история — `CHANGELOG.md`.
 > Отметки: `[ ]` — не начато, `[~]` — в работе, `[x]` — готово и проверено (`build + check + demo-audit`, для волны — `qa`).
 
 ## Как работаем (протокол)
@@ -101,6 +101,44 @@
 - [x] `docs/a11y-audit.md` дополнить; `SPEC.md` v1.8 (волна 7, 73/75, запись в §14); `CHANGELOG.md`, `STATUS.md`, `PLAN.md` — итог и факты.
 - [x] Полный прогон `build + check + demo-audit + qa` — зелёный (**215 проверок `ok`, 0 провалов**; 7 новых страниц + RTL 1440/390; все 75 страниц в 390/light/a11y; CSS 351.1 КБ + JS 483.6 КБ, gzip 62.6 + 111.4).
 - [ ] Registry JSON (`dist/registry.json` или `docs/registry.json`) + CLI/MCP-обёртка — после волны 7, по запросу (не блокирует приёмку итерации 3).
+
+## Итерация 4 — упаковка, качество и развитие (после v1.0.0)
+
+Цель: превратить готовый кит в публичный продукт, который легко показать, подключить, поддерживать и развивать. Волны идут по соотношению «отдача / усилия»; каждая волна закрывается `build + check + demo-audit` (для QA-волн — `qa`), обновлением docs и пушем в `VermilionB/halo-ui-kit`.
+
+### Волна 4A — быстрые победы (публикация и доверие)
+
+- [x] **Минифицированная сборка:** `tools/build.mjs` дополнительно пишет `dist/ui-kit.min.css` и `dist/ui-kit.min.js` (dev-only `esbuild` через `transformSync`, рантайм по-прежнему zero-dependency); `package.json` `exports` — `./ui-kit.min.css`, `./ui-kit.min.js`; `check.mjs` проверяет наличие/свежесть/синтаксис min-файлов и печатает размеры regular + min + gzip; обычные `dist/ui-kit.*` не меняются.
+- [~] **CI на GitHub Actions:** `.github/workflows/ci.yml` — на `push`/`pull_request`/`workflow_dispatch`: `npm ci` → `build` → `check` → `demo-audit` → `qa` (playwright-core + Chrome на ubuntu-latest); `timeout-minutes: 30`, `concurrency`; бейдж CI в README.
+- [x] **OG-превью ссылок:** `tools/og.mjs` (Playwright, 1200×630) генерирует `showcase/og-image.png` и `demo/og-image.png`; в `showcase/index.html`, `demo/index.html` и лаунчере — `og:type/site_name/locale/title/description/url/image` + `twitter:card/title/description/image` с абсолютными URL `https://vermilionb.github.io/halo-ui-kit/…`; обновить share-архив.
+- [x] **README:** бейджи (CI, Deploy to GitHub Pages, demo online, version, license), таблица скриншотов `docs/screenshots/` (витрина тёмная/светлая, демо «Halo»), ссылки на живое демо и витрину.
+
+### Волна 4B — инженерное качество
+
+- [ ] **Разбить `tools/qa.mjs`** (310 КБ, ~12 мин) на модули `tools/qa/*.mjs` (helpers/waves/rtl/a11y/pages) + последовательный/параллельный запуск; полный прогон короче, вывод и итоговые счётчики `ok/fail` сохраняются.
+- [ ] **Unit-тесты чистых функций** на встроенном `node --test` (`tests/*.test.mjs`): `pageItems`, `snap`, `formatSize`, интерполяция `UIKit.locale`, date helpers, `matchesQuery`; `npm run unit`.
+- [ ] **Скриншот-регрессия:** `tools/visual.mjs` — baseline + pixel diff (порог), 20–30 ключевых страниц/состояний (dark/light/390, ключевые оверлеи); `npm run visual`; опционально шаг CI.
+- [ ] **A11y-автопрогон:** axe-core (dev-only) по всем страницам витрины + проверки `forced-colors`/zoom 200%.
+- [ ] **Ревизия 60 неиспользуемых токенов:** задействовать или пометить в `tokens.css` как публичный резерв; отчёт в docs.
+- [ ] **Performance-бюджет:** контроль размеров regular/min/gzip в `check.mjs` (информационно + порог предупреждения), Lighthouse-смоук на GitHub Pages.
+
+### Волна 4C — DX и упаковка для агентов
+
+- [ ] **Registry JSON** (`dist/registry.json`): id, категория, файлы, селекторы, data-атрибуты, API, события, ключи локали; генератор `tools/registry.mjs` из `showcase/manifest.js` + исходников; проверка синхронизации в `check.mjs`; `package.json` `exports` — `./registry.json`.
+- [ ] **TypeScript-декларации** (`dist/ui-kit.d.ts`): `UIKit`, API компонентов, `ui:*` события, ключи локали; проверка синтаксиса (dev-only `typescript` или парсер) в `check.mjs`.
+- [ ] **MCP/CLI-обёртка над registry** (по запросу): поиск/список/установка компонента агентом.
+- [ ] **Самохостинг шрифтов:** `dist/fonts/*.woff2` (Geist / Geist Mono, SIL OFL) + опциональный `ui-kit.fonts.css`; витрина/демо/лаунчер без Google Fonts, системный фолбэк сохраняется.
+- [ ] **npm-публикация и GitHub Release:** проверить свободное имя (например `halo-ui-kit`), `npm publish`, тег `v1.0.0`, релизные ассеты, CDN-подключение (jsDelivr/unpkg) в README.
+- [ ] **Онлайн-песочница на витрине:** редактирование разметки/атрибутов выбранного компонента → живое превью.
+
+### Волна 4D — новые возможности (по запросу)
+
+- [ ] **Формы:** `Combobox` с мультивыбором и чипами, `TreeView`, `Carousel`, `ButtonGroup`/`SplitButton`, `TagInput`.
+- [ ] **Данные:** `DataTable` — мультисортировка, закрепление/ресайз колонок, серверная пагинация, inline-редактирование, экспорт CSV; `Chart` — donut/pie, stacked bars, спарклайны для `Stat`, экспорт PNG; `DatePicker` — выбор времени, пресеты периодов, несколько месяцев.
+- [ ] **AI-чат:** `Questionnaire`/уточняющие карточки, цитаты-маркеры, reasoning-блок, prompt-suggestions, markdown в `Message`.
+- [ ] **Темы:** пользовательский акцент через API, плотность `data-density="compact|comfortable"`, high-contrast тема.
+- [ ] **i18n:** плюрализация (`Intl.PluralRules`), локализованный формат даты в `DatePicker`, английская версия витрины/доков.
+- [ ] **Контент:** страница «What's new» на витрине, рецепты (админка, настройки, чат), второе демо-приложение помимо «Halo».
 
 ## Техдолг / P2 (в бэклоге)
 

@@ -6,6 +6,13 @@
 
 **Первый стабильный релиз:** все 52 компонента (30 JS-компонентов) и 54 страницы витрины готовы, демо «Halo», гайд для агентов (`docs/agent-guide.md` + `llms.txt`), a11y-аудит и контраст AA, zero-dependency `dist/ui-kit.css` + `dist/ui-kit.js`.
 
+### Изменено — итерация 4, волна 4A: упаковка и доверие (SPEC v1.9)
+- **Минифицированная сборка:** `tools/build.mjs` (dev-only `esbuild`) дополнительно пишет `dist/ui-kit.min.css` (218.7 КБ, gzip 31.6 КБ) и `dist/ui-kit.min.js` (237.9 КБ, gzip 72.1 КБ) рядом с читаемыми файлами; `package.json` — `exports` для `.min.css/.min.js`, devDependency `esbuild`; `tools/check.mjs` проверяет наличие/свежесть/синтаксис `.min`, наличие `window.UIKit` и выводит размеры regular/gzip/min. Проверено подключение только min-файлов: 46 компонентов, 87 ключей локали, стили и интерактив работают, ошибок нет.
+- **CI:** `.github/workflows/ci.yml` — на `push`/`pull_request`/`workflow_dispatch`: `npm ci` → `build` → `check` → `demo-audit` → `qa` (Chrome через `browser-actions/setup-chrome@v1`, `timeout-minutes: 30`, `concurrency`). В `pages.yml` добавлен `npm ci` (нужен esbuild при сборке).
+- **OG-превью:** `tools/og.mjs` (`npm run og`) генерирует `showcase/og-image.png` (143 КБ) и `demo/og-image.png` (130 КБ) 1200×630; в `showcase/index.html`, `demo/index.html` и лаунчере — метатеги `og:type/site_name/locale/title/description/url/image/width/height/alt` и `twitter:card/title/description/image` с абсолютными URL GitHub Pages.
+- **README:** бейджи CI / Deploy to GitHub Pages / demo online / version / license; раздел «Скриншоты» (`docs/screenshots/showcase-dark.png`, `showcase-light.png`, `demo-dark.png`; генератор `tools/screens.mjs`); упоминание `.min`-сборки, `tools/og.mjs`, `tools/screens.mjs`, CI.
+- **SPEC v1.9**, `PLAN.md` — зафиксирована итерация 4 (волны 4A–4D); `AGENTS.md`, `STATUS.md`, share-архив (`share/ui-kit-showcase.zip`) обновлены.
+
 ### Добавлено — итерация 3 (P1, SPEC v1.8, волна 7): данные, AI-чат и RTL
 - **Данные:**
   - **`DataTable`** (`blocks/data-table/*.js`) — поведение поверх реальной `<table class="ui-table" data-table-el>`: сортировка по `th[data-sortable][data-key]` (цикл asc → desc → none, `aria-sort`, `data-sort-type="number|text"`, `data-sort-value`), выбор строк (`data-selectable`, select-all с `indeterminate`, `data-selected`, класс `is-selected`, `clearSelection`), пагинация встроенным `Pagination` (`data-page-size`, `UIKit.mount`, `ui:pagination:change`), `EmptyState` при пустом `tbody` (`data-empty-title/text`), скелетон загрузки `setLoading(true)` + `aria-busy`; события `ui:data-table:sort/select/page`, API `{ selected, page, pages, sort, setPage, setPageSize, setLoading, clearSelection, refresh }`, ключи `data-table.*`. Строки адресуются `data-row-key`.
