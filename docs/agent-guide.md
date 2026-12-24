@@ -1,9 +1,9 @@
 # ui-kit — гайд для агентов
 
 > Как пользоваться библиотекой `ui-kit` в проекте: подключение, правила, токены, компоненты, события, API и рецепты.
-> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 75 компонентов из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 2 из 4D).
+> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 74 компонента из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 1 из 4D: SplitButton).
 > Этот файл сверяется с `showcase/manifest.js` чекером `tools/check.mjs` — не удаляй маркеры `inventory` и не расходись с манифестом.
-> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 75 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
+> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 74 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
 > TypeScript: `dist/ui-kit.d.ts` (`tools/types.mjs`, проверка `tsc` в `check.mjs`) — `UIKit`, API компонентов через `UIKit.get`, события (`UIKit.EventName`), ключи локали (`UIKit.LocaleKey`), id компонентов (`UIKit.ComponentId`).
 > MCP и CLI: `node tools/mcp.mjs` (stdio MCP-сервер: `ui_kit_search`, `ui_kit_list_components`, `ui_kit_get_component`, `ui_kit_get_guide`, `ui_kit_locale_keys`, `ui_kit_setup`) и `node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp` — поиск компонента, его разметка/API/события/локаль/раздел гайда, установка сборки в проект. Живая песочница на витрине — кнопка «Песочница» в топбаре (редактор разметки + превью).
 
@@ -213,14 +213,13 @@ UIKit.locale.get();                          // объединённый сло�
 
 ## 5. Инвентарь компонентов
 
-Все 75 компонентов в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 2 из итерации 4 (волна 4D: ButtonGroup, SplitButton). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
+Все 74 компонента в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 1 из итерации 4 (волна 4D: SplitButton). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
 
 <!-- inventory:start -->
 | id | Компонент | Группа | База | Статус |
 | --- | --- | --- | --- | --- |
 | button | Button | primitives | `.ui-btn` | ready |
 | icon-button | IconButton | primitives | `.ui-btn.ui-icon-btn` | ready |
-| button-group | ButtonGroup | primitives | `.ui-btn-group` | ready |
 | split-button | SplitButton | primitives | `.ui-split-btn` | ready |
 | link | Link | primitives | `.ui-link` | ready |
 | badge | Badge | primitives | `.ui-badge` | ready |
@@ -322,16 +321,8 @@ UIKit.locale.get();                          // объединённый сло�
 </button>
 ```
 
-### ButtonGroup (`button-group`)
-Группа кнопок-действий в общей пилюле-контейнере `.ui-btn-group` (`role="group"`, `aria-label`). Активный пункт — `aria-pressed="true"` (или `aria-current="page"`, `data-active`). `data-size="sm|lg"`, `data-orientation="vertical"`. Внутри — обычные `.ui-btn` (включая `.ui-icon-btn`): CSS делает их прозрачными и концентрично скругляет. Семантика выбора — на приложении; для радио-выбора одного значения с клавиатурой используй `ToggleGroup`.
-
-```html
-<div class="ui-btn-group" role="group" aria-label="Период">
-  <button type="button" class="ui-btn" aria-pressed="false">День</button>
-  <button type="button" class="ui-btn" aria-pressed="true">Неделя</button>
-  <button type="button" class="ui-btn" aria-pressed="false">Месяц</button>
-</div>
-```
+### Группы кнопок без нового компонента
+Отдельного `ButtonGroup` в ките нет намеренно: группа кнопок с выбором (один или несколько `aria-pressed`) — это **`ToggleGroup`** (`data-ui-toggle-group`, `data-multiple`, `data-orientation="vertical"`, `data-size`, roving tabindex, событие `ui:toggle-group:change`), а одиночный выбор с «жидким» бегунком — **`Segmented`**. Для простого ряда независимых действий (без состояния выбора) используй flex-контейнер с `gap` и обычные `.ui-btn` — без отдельного класса-обёртки.
 
 ### SplitButton (`split-button`)
 `.ui-split-btn` — основная кнопка + кнопка-шеврон с меню `DropdownMenu` (`[data-ui-dropdown]`). Размеры `data-size="sm|lg"` на обёртке; `data-variant` у обеих кнопок одинаковый (`primary`, `secondary`, `ghost`, `danger`). Меню, клавиатура и события — от DropdownMenu: `ui:dropdown-menu:open/select { index, value, label }/close`. Шеврон поворачивается по `aria-expanded="true"`; при `disabled` — на обеих кнопках.

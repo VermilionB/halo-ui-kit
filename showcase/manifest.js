@@ -20,7 +20,6 @@ window.UIKIT_MANIFEST = {
       items: [
         { id: 'button', title: 'Button', status: 'ready', summary: 'Кнопка: 6 вариантов, 3 размера, иконки, loading, block.' },
         { id: 'icon-button', title: 'IconButton', status: 'ready', summary: 'Квадратная кнопка-иконка на базе Button.' },
-        { id: 'button-group', title: 'ButtonGroup', status: 'ready', summary: 'Группа кнопок-действий в общей пилюле: размеры, вертикальная, aria-pressed.' },
         { id: 'split-button', title: 'SplitButton', status: 'ready', summary: 'Основное действие + кнопка-шеврон с меню DropdownMenu.' },
         { id: 'link', title: 'Link', status: 'ready', summary: 'Текстовые ссылки: тоны, подчёркивание, иконка.' },
         { id: 'badge', title: 'Badge', status: 'ready', summary: 'Пилюли-бейджи: тона, размеры, точка-индикатор, иконка.' },

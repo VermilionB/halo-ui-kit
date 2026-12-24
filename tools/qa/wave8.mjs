@@ -1,43 +1,11 @@
-/* ui-kit · qa · Волна 4D: ButtonGroup и SplitButton */
+/* ui-kit · qa · Волна 4D: SplitButton */
 export const name = 'wave8';
-export const weight = 60;
+export const weight = 50;
 export async function run(t) {
   const { sleep, fail, ok, newPage, goto, log } = t;
-  log('▸ Волна 4D — ButtonGroup и SplitButton');
+  log('▸ Волна 4D — SplitButton');
   {
     const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
-
-    /* ButtonGroup: одиночный и мультивыбор, вертикальная группа */
-    await goto(page, '/showcase/#/button-group');
-    await sleep(450);
-    const bgInit = await page.evaluate(() => {
-      const groups = [...document.querySelectorAll('.ui-btn-group')];
-      const first = groups[0];
-      return {
-        groups: groups.length,
-        pressed: first ? [...first.querySelectorAll('.ui-btn')].map((b) => b.getAttribute('aria-pressed')) : [],
-        vertical: groups.some((g) => g.getAttribute('data-orientation') === 'vertical'),
-        sizes: groups.map((g) => g.getAttribute('data-size') || 'md'),
-        icons: groups.some((g) => g.querySelector('.ui-icon-btn'))
-      };
-    });
-    if (bgInit.groups < 4 || bgInit.pressed.filter((p) => p === 'true').length !== 1 || !bgInit.vertical || !bgInit.sizes.includes('sm') || !bgInit.sizes.includes('lg') || !bgInit.icons) {
-      fail('button-group: начальное состояние/разметка ' + JSON.stringify(bgInit));
-    } else ok(`button-group: ${bgInit.groups} групп (sm/md/lg, вертикальная, иконки), активен один пункт`);
-
-    const firstGroup = page.locator('.ui-btn-group').first();
-    await firstGroup.locator('.ui-btn', { hasText: 'Месяц' }).click();
-    await sleep(120);
-    const bgSingle = await firstGroup.evaluate((g) => [...g.querySelectorAll('.ui-btn')].map((b) => b.textContent.trim() + ':' + b.getAttribute('aria-pressed')));
-    if (!bgSingle.includes('Месяц:true') || bgSingle.filter((x) => x.endsWith(':true')).length !== 1) fail('button-group: одиночный выбор не переключился ' + JSON.stringify(bgSingle));
-    else ok('button-group: одиночный выбор переключает aria-pressed (Месяц активен)');
-
-    const multiGroup = page.locator('.ui-btn-group[data-bg-mode="multi"]').first();
-    await multiGroup.locator('.ui-btn').nth(1).click();
-    await sleep(120);
-    const bgMulti = await multiGroup.evaluate((g) => [...g.querySelectorAll('.ui-btn')].map((b) => b.getAttribute('aria-pressed')));
-    if (bgMulti.filter((p) => p === 'true').length !== 2) fail('button-group: мультивыбор не работает ' + JSON.stringify(bgMulti));
-    else ok('button-group: мультивыбор — две кнопки aria-pressed="true"');
 
     /* SplitButton: меню DropdownMenu, выбор пункта, основное действие */
     await goto(page, '/showcase/#/split-button');
@@ -110,16 +78,14 @@ export async function run(t) {
     await context.close();
   }
 
-  /* Мобильный 390: группы не переполняют экран */
+  /* Мобильный 390: связка не переполняет экран */
   {
     const { context, page, errors } = await newPage({ width: 390, height: 844 });
-    for (const id of ['button-group', 'split-button']) {
-      await goto(page, '/showcase/#' + id);
-      await sleep(450);
-      const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-      if (o.sw > o.iw + 1) fail(`волна 4D 390: #/${id} горизонтальный скролл (${o.sw} > ${o.iw})`);
-      else ok(`волна 4D 390: #/${id} без горизонтального скролла`);
-    }
+    await goto(page, '/showcase/#/split-button');
+    await sleep(450);
+    const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+    if (o.sw > o.iw + 1) fail(`волна 4D 390: #/split-button горизонтальный скролл (${o.sw} > ${o.iw})`);
+    else ok('волна 4D 390: #/split-button без горизонтального скролла');
     if (errors.length) fail('волна 4D 390: ошибки консоли →\n    ' + errors.join('\n    '));
     else ok('волна 4D 390: консоль чистая');
     await context.close();
