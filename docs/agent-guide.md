@@ -3,6 +3,8 @@
 > Как пользоваться библиотекой `ui-kit` в проекте: подключение, правила, токены, компоненты, события, API и рецепты.
 > Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 73 компонента из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3).
 > Этот файл сверяется с `showcase/manifest.js` чекером `tools/check.mjs` — не удаляй маркеры `inventory` и не расходись с манифестом.
+> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 73 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
+> TypeScript: `dist/ui-kit.d.ts` (`tools/types.mjs`, проверка `tsc` в `check.mjs`) — `UIKit`, API компонентов через `UIKit.get`, события (`UIKit.EventName`), ключи локали (`UIKit.LocaleKey`), id компонентов (`UIKit.ComponentId`).
 
 ## 1. Подключение (30 секунд)
 

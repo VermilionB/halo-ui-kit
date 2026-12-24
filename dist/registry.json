@@ -1,0 +1,3425 @@
+{
+  "schema": "ui-kit/registry@1",
+  "name": "ui-kit",
+  "version": "1.0.0",
+  "generator": "tools/registry.mjs",
+  "docs": "docs/agent-guide.md",
+  "groups": [
+    {
+      "id": "start",
+      "title": "Начало"
+    },
+    {
+      "id": "primitives",
+      "title": "Примитивы"
+    },
+    {
+      "id": "forms",
+      "title": "Формы"
+    },
+    {
+      "id": "navigation",
+      "title": "Навигация"
+    },
+    {
+      "id": "content",
+      "title": "Контент"
+    },
+    {
+      "id": "ai",
+      "title": "AI и чат"
+    },
+    {
+      "id": "overlays",
+      "title": "Оверлеи и фидбек"
+    },
+    {
+      "id": "effects",
+      "title": "Эффекты"
+    },
+    {
+      "id": "blocks",
+      "title": "Блоки"
+    }
+  ],
+  "counts": {
+    "components": 73,
+    "withJs": 46,
+    "localeKeys": 87,
+    "events": 84
+  },
+  "components": [
+    {
+      "id": "button",
+      "title": "Button",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Кнопка: 6 вариантов, 3 размера, иконки, loading, block.",
+      "root": ".ui-btn",
+      "selectors": [
+        ".ui-btn"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-icon"
+      ],
+      "dataAttributes": [
+        "data-block",
+        "data-icon-only",
+        "data-size",
+        "data-state",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/button/button.css"
+      ],
+      "demo": "showcase/demos/button.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "icon-button",
+      "title": "IconButton",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Квадратная кнопка-иконка на базе Button.",
+      "root": ".ui-btn.ui-icon-btn",
+      "selectors": [
+        ".ui-btn.ui-icon-btn"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-icon",
+        "ui-icon-btn"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/icon-button/icon-button.css"
+      ],
+      "demo": "showcase/demos/icon-button.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "link",
+      "title": "Link",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Текстовые ссылки: тоны, подчёркивание, иконка.",
+      "root": ".ui-link",
+      "selectors": [
+        ".ui-link"
+      ],
+      "classes": [
+        "ui-icon",
+        "ui-link"
+      ],
+      "dataAttributes": [
+        "data-tone",
+        "data-underline"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/link/link.css"
+      ],
+      "demo": "showcase/demos/link.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "badge",
+      "title": "Badge",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Пилюли-бейджи: тона, размеры, точка-индикатор, иконка.",
+      "root": ".ui-badge",
+      "selectors": [
+        ".ui-badge"
+      ],
+      "classes": [
+        "ui-badge",
+        "ui-badge__dot",
+        "ui-icon"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/badge/badge.css"
+      ],
+      "demo": "showcase/demos/badge.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "avatar",
+      "title": "Avatar",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Аватар: инициалы, фото, статус, группа.",
+      "root": ".ui-avatar",
+      "selectors": [
+        ".ui-avatar"
+      ],
+      "classes": [
+        "ui-avatar",
+        "ui-avatar__status",
+        "ui-avatar--more",
+        "ui-avatar-group"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-status",
+        "data-tone"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/avatar/avatar.css"
+      ],
+      "demo": "showcase/demos/avatar.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "spinner",
+      "title": "Spinner",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Индикатор загрузки: размеры и тоны.",
+      "root": ".ui-spinner",
+      "selectors": [
+        ".ui-spinner"
+      ],
+      "classes": [
+        "ui-spinner"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-tone"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/spinner/spinner.css"
+      ],
+      "demo": "showcase/demos/spinner.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "skeleton",
+      "title": "Skeleton",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Плейсхолдер загрузки: формы, shimmer, скелетон карточки.",
+      "root": ".ui-skeleton",
+      "selectors": [
+        ".ui-skeleton"
+      ],
+      "classes": [
+        "ui-skeleton"
+      ],
+      "dataAttributes": [
+        "data-shape"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/skeleton/skeleton.css"
+      ],
+      "demo": "showcase/demos/skeleton.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "divider",
+      "title": "Divider",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Разделитель: горизонтальный, вертикальный, с подписью.",
+      "root": ".ui-divider",
+      "selectors": [
+        ".ui-divider"
+      ],
+      "classes": [
+        "ui-divider",
+        "ui-divider--label",
+        "ui-divider--vertical"
+      ],
+      "dataAttributes": [],
+      "js": [],
+      "files": [
+        "src/primitives/divider/divider.css"
+      ],
+      "demo": "showcase/demos/divider.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "kbd",
+      "title": "Kbd",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Клавиши и сочетания клавиш.",
+      "root": ".ui-kbd",
+      "selectors": [
+        ".ui-kbd"
+      ],
+      "classes": [
+        "ui-kbd"
+      ],
+      "dataAttributes": [
+        "data-size"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/kbd/kbd.css"
+      ],
+      "demo": "showcase/demos/kbd.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "field",
+      "title": "Field",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Обёртка поля: label, hint, error, invalid, реальная форма.",
+      "root": ".ui-field",
+      "selectors": [
+        ".ui-field"
+      ],
+      "classes": [
+        "ui-field",
+        "ui-field__error",
+        "ui-field__hint",
+        "ui-field__label",
+        "ui-field__req"
+      ],
+      "dataAttributes": [
+        "data-state"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/field/field.css"
+      ],
+      "demo": "showcase/demos/field.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "input",
+      "title": "Input",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Текстовое поле: размеры, иконка, типы, состояния, autofill.",
+      "root": ".ui-input",
+      "selectors": [
+        ".ui-input"
+      ],
+      "classes": [
+        "ui-field",
+        "ui-icon",
+        "ui-input",
+        "ui-input-wrap",
+        "ui-input-wrap__icon"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-state",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/input/input.css"
+      ],
+      "demo": "showcase/demos/input.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "textarea",
+      "title": "Textarea",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Многострочное поле: размеры, авто-рост (JS-улучшение), состояния.",
+      "root": ".ui-textarea",
+      "selectors": [
+        ".ui-textarea",
+        "[data-ui-textarea]"
+      ],
+      "classes": [
+        "ui-field",
+        "ui-textarea"
+      ],
+      "dataAttributes": [
+        "data-auto-grow",
+        "data-size",
+        "data-state",
+        "data-ui-textarea",
+        "data-variant"
+      ],
+      "js": [
+        "textarea"
+      ],
+      "files": [
+        "src/primitives/textarea/textarea.css",
+        "src/primitives/textarea/textarea.js"
+      ],
+      "demo": "showcase/demos/textarea.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "select",
+      "title": "Select",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Нативный select + кастомный список: combobox/listbox, клавиатура, поиск, портал, API.",
+      "root": ".ui-select-wrap > .ui-select",
+      "selectors": [
+        ".ui-select-wrap > .ui-select",
+        "select.ui-select"
+      ],
+      "classes": [
+        "ui-field",
+        "ui-select",
+        "ui-select__empty",
+        "ui-select__group",
+        "ui-select__option",
+        "ui-select__option-text",
+        "ui-select__popup",
+        "ui-select__trigger",
+        "ui-select__value",
+        "ui-select-wrap"
+      ],
+      "dataAttributes": [
+        "data-active",
+        "data-empty",
+        "data-enhanced",
+        "data-index",
+        "data-native",
+        "data-open",
+        "data-placeholder",
+        "data-placement",
+        "data-size",
+        "data-state",
+        "data-ui-accent",
+        "data-ui-theme",
+        "data-variant"
+      ],
+      "js": [
+        "select"
+      ],
+      "files": [
+        "src/primitives/select/select.css",
+        "src/primitives/select/select.js"
+      ],
+      "demo": "showcase/demos/select.js",
+      "api": [
+        "UIKit.get(select, 'select') → { value, open(), close(), refresh() }.",
+        "UIKit.get(el, 'select') → { value, open(), close(), refresh() }. Отключить: data-native=\"true\"."
+      ],
+      "events": [
+        "ui:select:change"
+      ],
+      "localeKeys": [
+        "select.empty",
+        "select.label",
+        "select.placeholder"
+      ]
+    },
+    {
+      "id": "checkbox",
+      "title": "Checkbox",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Чекбокс: checked, indeterminate, disabled, группа в fieldset.",
+      "root": ".ui-checkbox",
+      "selectors": [
+        ".ui-checkbox"
+      ],
+      "classes": [
+        "ui-checkbox"
+      ],
+      "dataAttributes": [],
+      "js": [],
+      "files": [
+        "src/primitives/checkbox/checkbox.css"
+      ],
+      "demo": "showcase/demos/checkbox.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "radio",
+      "title": "Radio",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Радиокнопки: группа, нативные стрелки, disabled.",
+      "root": ".ui-radio",
+      "selectors": [
+        ".ui-radio"
+      ],
+      "classes": [
+        "ui-radio"
+      ],
+      "dataAttributes": [],
+      "js": [],
+      "files": [
+        "src/primitives/radio/radio.css"
+      ],
+      "demo": "showcase/demos/radio.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "switch",
+      "title": "Switch",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Переключатель с жидким бегунком и растяжением при нажатии.",
+      "root": ".ui-switch",
+      "selectors": [
+        ".ui-switch"
+      ],
+      "classes": [
+        "ui-switch"
+      ],
+      "dataAttributes": [],
+      "js": [],
+      "files": [
+        "src/primitives/switch/switch.css"
+      ],
+      "demo": "showcase/demos/switch.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "segmented",
+      "title": "Segmented",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Сегментный переключатель с жидким бегунком, клавиатурой, событиями и API.",
+      "root": ".ui-segmented",
+      "selectors": [
+        ".ui-segmented",
+        "[data-ui-segmented]"
+      ],
+      "classes": [
+        "ui-segmented",
+        "ui-segmented__item",
+        "ui-segmented__knob",
+        "ui-segmented__knob-in"
+      ],
+      "dataAttributes": [
+        "data-block",
+        "data-instant",
+        "data-size",
+        "data-ui-mounted",
+        "data-ui-segmented",
+        "data-value"
+      ],
+      "js": [
+        "segmented"
+      ],
+      "files": [
+        "src/primitives/segmented/segmented.css",
+        "src/primitives/segmented/segmented.js"
+      ],
+      "demo": "showcase/demos/segmented.js",
+      "api": [
+        "UIKit.get(el, 'segmented') → { value, index, set(valueOrIndex), refresh() }."
+      ],
+      "events": [
+        "ui:segmented:beforechange",
+        "ui:segmented:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "slider",
+      "title": "Slider",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Ползунок значения и диапазона: drag, клавиатура, ARIA, события input/change.",
+      "root": "[data-ui-slider]",
+      "selectors": [
+        "[data-ui-slider]"
+      ],
+      "classes": [
+        "ui-slider",
+        "ui-slider__fill",
+        "ui-slider__thumb",
+        "ui-slider__track"
+      ],
+      "dataAttributes": [
+        "data-disabled",
+        "data-label",
+        "data-max",
+        "data-min",
+        "data-range",
+        "data-step",
+        "data-suffix",
+        "data-thumb",
+        "data-ui-slider",
+        "data-value"
+      ],
+      "js": [
+        "slider"
+      ],
+      "files": [
+        "src/primitives/slider/slider.css",
+        "src/primitives/slider/slider.js"
+      ],
+      "demo": "showcase/demos/slider.js",
+      "api": [
+        "UIKit.get(el, 'slider') → { value, values, set(v, { silent }), refresh() }; события ui:slider:input { value, values } (во время перетаскивания) и ui:slider:change { value, values } (отпускание, клавиатура, set).",
+        "UIKit.get(el, 'slider') → { value, values, set(v, {silent}), refresh() }."
+      ],
+      "events": [
+        "ui:slider:change",
+        "ui:slider:input"
+      ],
+      "localeKeys": [
+        "slider.label",
+        "slider.rangeMax",
+        "slider.rangeMin"
+      ]
+    },
+    {
+      "id": "stepper",
+      "title": "Stepper",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Числовое поле со счётчиком: −/+, ввод, границы, клавиатура, ARIA spinbutton.",
+      "root": "[data-ui-stepper]",
+      "selectors": [
+        "[data-ui-stepper]"
+      ],
+      "classes": [
+        "ui-stepper",
+        "ui-stepper__btn",
+        "ui-stepper__input",
+        "ui-stepper__unit"
+      ],
+      "dataAttributes": [
+        "data-disabled",
+        "data-label",
+        "data-max",
+        "data-min",
+        "data-size",
+        "data-step",
+        "data-step-dir",
+        "data-suffix",
+        "data-ui-stepper",
+        "data-value",
+        "data-variant"
+      ],
+      "js": [
+        "stepper"
+      ],
+      "files": [
+        "src/primitives/stepper/stepper.css",
+        "src/primitives/stepper/stepper.js"
+      ],
+      "demo": "showcase/demos/stepper.js",
+      "api": [
+        "UIKit.get(el, 'stepper') → { value, set(v, { silent }), stepUp(), stepDown(), refresh() }; событие ui:stepper:change { value, previous }.",
+        "UIKit.get(el, 'stepper') → { value, set(v, {silent}), stepUp(), stepDown(), refresh() }."
+      ],
+      "events": [
+        "ui:stepper:change"
+      ],
+      "localeKeys": [
+        "stepper.decrease",
+        "stepper.increase",
+        "stepper.label"
+      ]
+    },
+    {
+      "id": "file-upload",
+      "title": "FileUpload",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Dropzone: выбор и drag-and-drop, валидация, список файлов, удаление, API.",
+      "root": "[data-ui-upload]",
+      "selectors": [
+        "[data-ui-upload]"
+      ],
+      "classes": [
+        "ui-upload",
+        "ui-upload__file-icon",
+        "ui-upload__hint",
+        "ui-upload__icon",
+        "ui-upload__input",
+        "ui-upload__item",
+        "ui-upload__list",
+        "ui-upload__meta",
+        "ui-upload__name",
+        "ui-upload__remove",
+        "ui-upload__size",
+        "ui-upload__title",
+        "ui-upload__zone"
+      ],
+      "dataAttributes": [
+        "data-accept",
+        "data-disabled",
+        "data-drag",
+        "data-file-index",
+        "data-hint",
+        "data-list-label",
+        "data-max-files",
+        "data-max-size",
+        "data-multiple",
+        "data-title",
+        "data-ui-upload"
+      ],
+      "js": [
+        "file-upload"
+      ],
+      "files": [
+        "src/primitives/file-upload/file-upload.css",
+        "src/primitives/file-upload/file-upload.js"
+      ],
+      "demo": "showcase/demos/file-upload.js",
+      "api": [
+        "UIKit.get(el, 'file-upload') → { files, add(fileList|array), remove(i), clear(), open() }. Компонент не отправляет файлы на сервер — это делает приложение по событию add.",
+        "UIKit.get(el, 'file-upload') → { files, add(list), remove(i), clear(), open() }."
+      ],
+      "events": [
+        "ui:file-upload:add",
+        "ui:file-upload:clear",
+        "ui:file-upload:reject",
+        "ui:file-upload:remove"
+      ],
+      "localeKeys": [
+        "file-upload.added",
+        "file-upload.addedRejected",
+        "file-upload.cleared",
+        "file-upload.listLabel",
+        "file-upload.rejectCount",
+        "file-upload.rejectDuplicate",
+        "file-upload.rejectGeneric",
+        "file-upload.rejectSize",
+        "file-upload.rejectType",
+        "file-upload.remove",
+        "file-upload.removed",
+        "file-upload.title",
+        "file-upload.unitB",
+        "file-upload.unitKb",
+        "file-upload.unitMb"
+      ]
+    },
+    {
+      "id": "toggle",
+      "title": "Toggle",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Кнопка с двумя состояниями: aria-pressed, варианты default/outline/ghost, размеры, событие и API.",
+      "root": ".ui-toggle",
+      "selectors": [
+        ".ui-toggle",
+        "[data-ui-toggle]"
+      ],
+      "classes": [
+        "ui-icon",
+        "ui-toggle"
+      ],
+      "dataAttributes": [
+        "data-block",
+        "data-pressed",
+        "data-size",
+        "data-ui-toggle",
+        "data-variant"
+      ],
+      "js": [
+        "toggle"
+      ],
+      "files": [
+        "src/primitives/toggle/toggle.css",
+        "src/primitives/toggle/toggle.js"
+      ],
+      "demo": "showcase/demos/toggle.js",
+      "api": [
+        "UIKit.get(el, 'toggle') → { pressed, set(v, { silent }), toggle(), refresh() }."
+      ],
+      "events": [
+        "ui:toggle:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "toggle-group",
+      "title": "ToggleGroup",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Группа двухсостоянийных кнопок: один или несколько выбранных, roving tabindex, стрелки, API.",
+      "root": ".ui-toggle-group",
+      "selectors": [
+        ".ui-toggle-group",
+        "[data-ui-toggle-group]"
+      ],
+      "classes": [
+        "ui-toggle-group",
+        "ui-toggle-group__item"
+      ],
+      "dataAttributes": [
+        "data-allow-empty",
+        "data-block",
+        "data-multiple",
+        "data-orientation",
+        "data-pressed",
+        "data-size",
+        "data-ui-toggle-group",
+        "data-value"
+      ],
+      "js": [
+        "toggle-group"
+      ],
+      "files": [
+        "src/primitives/toggle-group/toggle-group.css",
+        "src/primitives/toggle-group/toggle-group.js"
+      ],
+      "demo": "showcase/demos/toggle-group.js",
+      "api": [
+        "UIKit.get(el, 'toggle-group') → { value, values, set(v, { silent }), refresh() }."
+      ],
+      "events": [
+        "ui:toggle-group:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "combobox",
+      "title": "Combobox",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Поле с фильтруемым списком: strict/free, клавиатура, скрытый input для формы, setOptions/API.",
+      "root": "[data-ui-combobox]",
+      "selectors": [
+        "[data-ui-combobox]"
+      ],
+      "classes": [
+        "ui-combobox",
+        "ui-combobox__clear",
+        "ui-combobox__control",
+        "ui-combobox__empty",
+        "ui-combobox__input",
+        "ui-combobox__option",
+        "ui-combobox__option-label",
+        "ui-combobox__option-meta",
+        "ui-combobox__popup",
+        "ui-combobox__toggle"
+      ],
+      "dataAttributes": [
+        "data-active",
+        "data-clearable",
+        "data-combobox-clear",
+        "data-combobox-input",
+        "data-combobox-list",
+        "data-combobox-toggle",
+        "data-combobox-value",
+        "data-disabled",
+        "data-invalid",
+        "data-keywords",
+        "data-label",
+        "data-meta",
+        "data-mode",
+        "data-name",
+        "data-open",
+        "data-options",
+        "data-placement",
+        "data-required",
+        "data-size",
+        "data-ui-combobox",
+        "data-value"
+      ],
+      "js": [
+        "combobox"
+      ],
+      "files": [
+        "src/primitives/combobox/combobox.css",
+        "src/primitives/combobox/combobox.js"
+      ],
+      "demo": "showcase/demos/combobox.js",
+      "api": [
+        "{ value, label, open(), close(), toggle(), setOptions(list), setValue(v, { silent }), refresh() }."
+      ],
+      "events": [
+        "ui:combobox:change",
+        "ui:combobox:close",
+        "ui:combobox:open"
+      ],
+      "localeKeys": [
+        "combobox.clear",
+        "combobox.empty",
+        "combobox.label",
+        "combobox.toggle"
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Календарь даты и диапазона: сетка role=grid, min/max, локаль, клавиатура, API.",
+      "root": "[data-ui-calendar]",
+      "selectors": [
+        "[data-ui-calendar]"
+      ],
+      "classes": [
+        "ui-calendar",
+        "ui-calendar__cell",
+        "ui-calendar__day",
+        "ui-calendar__grid",
+        "ui-calendar__head",
+        "ui-calendar__nav",
+        "ui-calendar__title",
+        "ui-calendar__weekday"
+      ],
+      "dataAttributes": [
+        "data-calendar-next",
+        "data-calendar-prev",
+        "data-date",
+        "data-label",
+        "data-locale",
+        "data-max",
+        "data-min",
+        "data-month",
+        "data-range",
+        "data-today",
+        "data-ui-calendar",
+        "data-value",
+        "data-week-start"
+      ],
+      "js": [
+        "calendar"
+      ],
+      "files": [
+        "src/primitives/calendar/calendar.css",
+        "src/primitives/calendar/calendar.js"
+      ],
+      "demo": "showcase/demos/calendar.js",
+      "api": [
+        "UIKit.get(el, 'calendar') → { value, values, month, set(v, { silent }), clear(opts), goMonth(delta, opts), refresh() }."
+      ],
+      "events": [
+        "ui:calendar:change",
+        "ui:calendar:month"
+      ],
+      "localeKeys": [
+        "calendar.label",
+        "calendar.next",
+        "calendar.prev"
+      ]
+    },
+    {
+      "id": "date-picker",
+      "title": "DatePicker",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Поле даты/периода с портальным попапом Calendar: single/range, очистка, локализация, API.",
+      "root": "[data-ui-date-picker]",
+      "selectors": [
+        "[data-ui-date-picker]"
+      ],
+      "classes": [
+        "ui-calendar",
+        "ui-date-picker",
+        "ui-date-picker__clear",
+        "ui-date-picker__control",
+        "ui-date-picker__input",
+        "ui-date-picker__popup",
+        "ui-date-picker__toggle"
+      ],
+      "dataAttributes": [
+        "data-clearable",
+        "data-date-picker-clear",
+        "data-date-picker-input",
+        "data-date-picker-toggle",
+        "data-date-picker-value",
+        "data-disabled",
+        "data-label",
+        "data-locale",
+        "data-max",
+        "data-min",
+        "data-mode",
+        "data-month",
+        "data-name",
+        "data-open",
+        "data-placeholder",
+        "data-range",
+        "data-side",
+        "data-today",
+        "data-ui-accent",
+        "data-ui-calendar",
+        "data-ui-date-picker",
+        "data-ui-theme",
+        "data-value",
+        "data-week-start"
+      ],
+      "js": [
+        "date-picker"
+      ],
+      "files": [
+        "src/blocks/date-picker/date-picker.css",
+        "src/blocks/date-picker/date-picker.js"
+      ],
+      "demo": "showcase/demos/date-picker.js",
+      "api": [
+        "UIKit.get(el, 'date-picker') → { value, values, open(), close(), toggle(), set(v, { silent }), clear(opts), refresh() }."
+      ],
+      "events": [
+        "ui:calendar:change",
+        "ui:date-picker:change",
+        "ui:date-picker:close",
+        "ui:date-picker:open"
+      ],
+      "localeKeys": [
+        "date-picker.clear",
+        "date-picker.label",
+        "date-picker.placeholder",
+        "date-picker.placeholderRange",
+        "date-picker.toggle"
+      ]
+    },
+    {
+      "id": "input-otp",
+      "title": "InputOTP",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Поле одноразового кода с ячейками: numeric/text, вставка, autofill, события change/complete.",
+      "root": "[data-ui-input-otp]",
+      "selectors": [
+        "[data-ui-input-otp]"
+      ],
+      "classes": [
+        "ui-otp",
+        "ui-otp__input",
+        "ui-otp__slot",
+        "ui-otp__slots"
+      ],
+      "dataAttributes": [
+        "data-active",
+        "data-complete",
+        "data-disabled",
+        "data-invalid",
+        "data-label",
+        "data-length",
+        "data-mode",
+        "data-name",
+        "data-otp-input",
+        "data-readonly",
+        "data-required",
+        "data-slot",
+        "data-ui-input-otp"
+      ],
+      "js": [
+        "input-otp"
+      ],
+      "files": [
+        "src/primitives/input-otp/input-otp.css",
+        "src/primitives/input-otp/input-otp.js"
+      ],
+      "demo": "showcase/demos/input-otp.js",
+      "api": [
+        "UIKit.get(el, 'input-otp') → { value, set(v, { silent }), clear(opts), focus(), refresh() }."
+      ],
+      "events": [
+        "ui:input-otp:change",
+        "ui:input-otp:complete"
+      ],
+      "localeKeys": [
+        "input-otp.label"
+      ]
+    },
+    {
+      "id": "header",
+      "title": "Header",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Sticky-шапка: навигация, действия, мобильное меню с бургером, API.",
+      "root": ".ui-header",
+      "selectors": [
+        ".ui-header",
+        "[data-ui-header]"
+      ],
+      "classes": [
+        "ui-header",
+        "ui-header__actions",
+        "ui-header__brand",
+        "ui-header__burger",
+        "ui-header__in",
+        "ui-header__link",
+        "ui-header__nav",
+        "ui-header__panel",
+        "ui-header__panel-link"
+      ],
+      "dataAttributes": [
+        "data-burger",
+        "data-header-panel",
+        "data-header-toggle",
+        "data-label-close",
+        "data-open",
+        "data-ui-header"
+      ],
+      "js": [
+        "header"
+      ],
+      "files": [
+        "src/blocks/header/header.css",
+        "src/blocks/header/header.js"
+      ],
+      "demo": "showcase/demos/header.js",
+      "api": [
+        "UIKit.get(el, 'header') → { open(), close(), toggle(), isOpen }; события ui:header:open, ui:header:close.",
+        "UIKit.get(el, 'header') → { open(), close(), toggle(), isOpen }."
+      ],
+      "events": [
+        "ui:header:close",
+        "ui:header:open"
+      ],
+      "localeKeys": [
+        "header.close",
+        "header.open"
+      ]
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Вкладки: line и pill, жидкий бегунок, клавиатура ←/→/Home/End, события.",
+      "root": "[data-ui-tabs]",
+      "selectors": [
+        "[data-ui-tabs]"
+      ],
+      "classes": [
+        "ui-tabs",
+        "ui-tabs__indicator",
+        "ui-tabs__list",
+        "ui-tabs__panel",
+        "ui-tabs__tab"
+      ],
+      "dataAttributes": [
+        "data-on",
+        "data-ready",
+        "data-tab-panel",
+        "data-ui-tabs",
+        "data-value",
+        "data-variant"
+      ],
+      "js": [
+        "tabs"
+      ],
+      "files": [
+        "src/primitives/tabs/tabs.css",
+        "src/primitives/tabs/tabs.js"
+      ],
+      "demo": "showcase/demos/tabs.js",
+      "api": [
+        "UIKit.get(el, 'tabs') → { value, index, select(valueOrIndex), refresh() }; событие ui:tabs:change { index, value, previous }.",
+        "UIKit.get(el, 'tabs') → { value, index, select(valueOrIndex), refresh() }."
+      ],
+      "events": [
+        "ui:tabs:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Хлебные крошки: перенос, data-compact на мобильных, aria-current.",
+      "root": ".ui-breadcrumbs",
+      "selectors": [
+        ".ui-breadcrumbs"
+      ],
+      "classes": [
+        "ui-breadcrumbs",
+        "ui-breadcrumbs__current",
+        "ui-breadcrumbs__item",
+        "ui-breadcrumbs__link",
+        "ui-breadcrumbs__list"
+      ],
+      "dataAttributes": [
+        "data-compact"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/breadcrumbs/breadcrumbs.css"
+      ],
+      "demo": "showcase/demos/breadcrumbs.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "pagination",
+      "title": "Pagination",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Постраничная навигация: рендер кнопок, многоточия, компактный режим, API.",
+      "root": "[data-ui-pagination]",
+      "selectors": [
+        "[data-ui-pagination]"
+      ],
+      "classes": [
+        "ui-pagination",
+        "ui-pagination__btn",
+        "ui-pagination__gap",
+        "ui-pagination__list"
+      ],
+      "dataAttributes": [
+        "data-nav",
+        "data-page",
+        "data-pages",
+        "data-ui-pagination"
+      ],
+      "js": [
+        "pagination"
+      ],
+      "files": [
+        "src/primitives/pagination/pagination.css",
+        "src/primitives/pagination/pagination.js"
+      ],
+      "demo": "showcase/demos/pagination.js",
+      "api": [
+        "UIKit.get(el, 'pagination') → { page, pages, set(n), next(), prev(), setPages(n) }; событие ui:pagination:change { page, pages, previous } — по нему загружай данные.",
+        "UIKit.get(el, 'pagination') → { page, pages, set(n), next(), prev(), setPages(n) }."
+      ],
+      "events": [
+        "ui:pagination:change"
+      ],
+      "localeKeys": [
+        "pagination.current",
+        "pagination.label",
+        "pagination.next",
+        "pagination.page",
+        "pagination.prev"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "title": "Sidebar",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Боковая панель приложения: группы, off-canvas на ≤900px, focus trap.",
+      "root": ".ui-sidebar",
+      "selectors": [
+        ".ui-sidebar",
+        "[data-ui-sidebar]"
+      ],
+      "classes": [
+        "ui-sidebar",
+        "ui-sidebar__backdrop",
+        "ui-sidebar__badge",
+        "ui-sidebar__close",
+        "ui-sidebar__foot",
+        "ui-sidebar__group",
+        "ui-sidebar__head",
+        "ui-sidebar__label",
+        "ui-sidebar__link",
+        "ui-sidebar__nav",
+        "ui-sidebar__title"
+      ],
+      "dataAttributes": [
+        "data-open",
+        "data-sidebar-close",
+        "data-sidebar-toggle",
+        "data-ui-sidebar",
+        "data-variant"
+      ],
+      "js": [
+        "sidebar"
+      ],
+      "files": [
+        "src/blocks/sidebar/sidebar.css",
+        "src/blocks/sidebar/sidebar.js"
+      ],
+      "demo": "showcase/demos/sidebar.js",
+      "api": [
+        "UIKit.get(el, 'sidebar') → { open(), close(), toggle(), isOpen }; события ui:sidebar:open, ui:sidebar:close.",
+        "UIKit.get(el, 'sidebar') → { open(), close(), toggle(), isOpen }. События: ui:sidebar:open {}, ui:sidebar:close {}."
+      ],
+      "events": [
+        "ui:sidebar:close",
+        "ui:sidebar:open"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "dropdown-menu",
+      "title": "DropdownMenu",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Меню действий: roving focus, клавиатура, typeahead, портал в body, события.",
+      "root": "[data-ui-dropdown]",
+      "selectors": [
+        "[data-ui-dropdown]"
+      ],
+      "classes": [
+        "ui-dropdown",
+        "ui-dropdown__item",
+        "ui-dropdown__label",
+        "ui-dropdown__sep",
+        "ui-kbd"
+      ],
+      "dataAttributes": [
+        "data-dropdown-item",
+        "data-dropdown-menu",
+        "data-dropdown-trigger",
+        "data-open",
+        "data-placement",
+        "data-side",
+        "data-size",
+        "data-tone",
+        "data-ui-dropdown",
+        "data-value",
+        "data-variant"
+      ],
+      "js": [
+        "dropdown-menu"
+      ],
+      "files": [
+        "src/blocks/dropdown-menu/dropdown-menu.css",
+        "src/blocks/dropdown-menu/dropdown-menu.js"
+      ],
+      "demo": "showcase/demos/dropdown-menu.js",
+      "api": [
+        "События: ui:dropdown-menu:open, ui:dropdown-menu:select { index, value, label }, ui:dropdown-menu:close { reason }; API: UIKit.get(el, 'dropdown-menu') → { open(), close(), toggle(), isOpen }."
+      ],
+      "events": [
+        "ui:dropdown-menu:close",
+        "ui:dropdown-menu:open",
+        "ui:dropdown-menu:select"
+      ],
+      "localeKeys": [
+        "dropdown-menu.label"
+      ]
+    },
+    {
+      "id": "command-palette",
+      "title": "CommandPalette",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Командная палитра ⌘K: поиск, группы, клавиатура, focus trap, API команд.",
+      "root": "[data-ui-command-palette]",
+      "selectors": [
+        "[data-ui-command-palette]"
+      ],
+      "classes": [
+        "ui-cmd",
+        "ui-cmd__backdrop",
+        "ui-cmd__dialog",
+        "ui-cmd__empty",
+        "ui-cmd__empty-text",
+        "ui-cmd__empty-title",
+        "ui-cmd__esc",
+        "ui-cmd__foot",
+        "ui-cmd__foot-brand",
+        "ui-cmd__foot-item",
+        "ui-cmd__group",
+        "ui-cmd__hint",
+        "ui-cmd__icon",
+        "ui-cmd__input",
+        "ui-cmd__item",
+        "ui-cmd__label",
+        "ui-cmd__list",
+        "ui-cmd__search",
+        "ui-cmd__search-icon"
+      ],
+      "dataAttributes": [
+        "data-cmd-index",
+        "data-cmd-input",
+        "data-cmd-list",
+        "data-cmd-open",
+        "data-hotkey",
+        "data-open",
+        "data-size",
+        "data-ui-command-palette"
+      ],
+      "js": [
+        "command-palette"
+      ],
+      "files": [
+        "src/blocks/command-palette/command-palette.css",
+        "src/blocks/command-palette/command-palette.js"
+      ],
+      "demo": "showcase/demos/command-palette.js",
+      "api": [
+        "События: ui:command-palette:open, ui:command-palette:run { id, label, index }, ui:command-palette:close { reason }; API: UIKit.get(el, 'command-palette') → { open(), close(), toggle(), setCommands(list), isOpen }."
+      ],
+      "events": [
+        "ui:command-palette:close",
+        "ui:command-palette:open",
+        "ui:command-palette:run"
+      ],
+      "localeKeys": [
+        "command-palette.defaultGroup",
+        "command-palette.emptyText",
+        "command-palette.emptyTitle",
+        "command-palette.label",
+        "command-palette.list"
+      ]
+    },
+    {
+      "id": "footer",
+      "title": "Footer",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Подвал сайта: бренд, колонки ссылок, нижняя полоса, адаптив.",
+      "root": ".ui-footer",
+      "selectors": [
+        ".ui-footer"
+      ],
+      "classes": [
+        "ui-footer",
+        "ui-footer__about",
+        "ui-footer__bottom",
+        "ui-footer__bottom-in",
+        "ui-footer__brand",
+        "ui-footer__col",
+        "ui-footer__cols",
+        "ui-footer__in",
+        "ui-footer__legal",
+        "ui-footer__link",
+        "ui-footer__logo",
+        "ui-footer__status",
+        "ui-footer__title"
+      ],
+      "dataAttributes": [],
+      "js": [],
+      "files": [
+        "src/blocks/footer/footer.css"
+      ],
+      "demo": "showcase/demos/footer.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "navigation-menu",
+      "title": "NavigationMenu",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Навигация сайта с выпадающими мега-панелями: hover/click, клавиатура, мобильный аккордеон.",
+      "root": "[data-ui-navigation-menu]",
+      "selectors": [
+        "[data-ui-navigation-menu]"
+      ],
+      "classes": [
+        "ui-icon",
+        "ui-navigation-menu",
+        "ui-navigation-menu__chevron",
+        "ui-navigation-menu__foot",
+        "ui-navigation-menu__item",
+        "ui-navigation-menu__link",
+        "ui-navigation-menu__link-desc",
+        "ui-navigation-menu__link-title",
+        "ui-navigation-menu__list",
+        "ui-navigation-menu__panel",
+        "ui-navigation-menu__trigger"
+      ],
+      "dataAttributes": [
+        "data-close-delay",
+        "data-nav-panel",
+        "data-nav-trigger",
+        "data-open",
+        "data-ui-navigation-menu"
+      ],
+      "js": [
+        "navigation-menu"
+      ],
+      "files": [
+        "src/blocks/navigation-menu/navigation-menu.css",
+        "src/blocks/navigation-menu/navigation-menu.js"
+      ],
+      "demo": "showcase/demos/navigation-menu.js",
+      "api": [
+        "UIKit.get(el, 'navigation-menu') → { open(i), close(), isOpen, index }."
+      ],
+      "events": [
+        "ui:navigation-menu:close",
+        "ui:navigation-menu:open"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "menubar",
+      "title": "Menubar",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Панель меню приложения (Файл · Правка · Вид): roving focus, выпадающие меню, горячие клавиши.",
+      "root": "[data-ui-menubar]",
+      "selectors": [
+        "[data-ui-menubar]"
+      ],
+      "classes": [
+        "ui-menubar",
+        "ui-menubar__dropdown",
+        "ui-menubar__item",
+        "ui-menubar__item-label",
+        "ui-menubar__label",
+        "ui-menubar__menu",
+        "ui-menubar__sep",
+        "ui-menubar__shortcut",
+        "ui-menubar__trigger"
+      ],
+      "dataAttributes": [
+        "data-menubar-dropdown",
+        "data-menubar-trigger",
+        "data-open",
+        "data-tone",
+        "data-ui-menubar",
+        "data-value"
+      ],
+      "js": [
+        "menubar"
+      ],
+      "files": [
+        "src/blocks/menubar/menubar.css",
+        "src/blocks/menubar/menubar.js"
+      ],
+      "demo": "showcase/demos/menubar.js",
+      "api": [
+        "UIKit.get(el, 'menubar') → { open(i), close(), isOpen, index }."
+      ],
+      "events": [
+        "ui:menubar:close",
+        "ui:menubar:open",
+        "ui:menubar:select"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "card",
+      "title": "Card",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Карточка-контейнер: solid, glass, градиентная рамка, медиа, интерактивность.",
+      "root": ".ui-card",
+      "selectors": [
+        ".ui-card"
+      ],
+      "classes": [
+        "ui-card",
+        "ui-card__body",
+        "ui-card__desc",
+        "ui-card__foot",
+        "ui-card__head",
+        "ui-card__media",
+        "ui-card__title"
+      ],
+      "dataAttributes": [
+        "data-interactive",
+        "data-padding",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/card/card.css"
+      ],
+      "demo": "showcase/demos/card.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "accordion",
+      "title": "Accordion",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Аккордеон: один/несколько разделов, клавиатура, плавное раскрытие, API.",
+      "root": "[data-ui-accordion]",
+      "selectors": [
+        "[data-ui-accordion]"
+      ],
+      "classes": [
+        "ui-accordion",
+        "ui-accordion__content",
+        "ui-accordion__icon",
+        "ui-accordion__inner",
+        "ui-accordion__item",
+        "ui-accordion__panel",
+        "ui-accordion__trigger"
+      ],
+      "dataAttributes": [
+        "data-multiple",
+        "data-open",
+        "data-ready",
+        "data-ui-accordion",
+        "data-ui-mounted"
+      ],
+      "js": [
+        "accordion"
+      ],
+      "files": [
+        "src/primitives/accordion/accordion.css",
+        "src/primitives/accordion/accordion.js"
+      ],
+      "demo": "showcase/demos/accordion.js",
+      "api": [
+        "UIKit.get(el, 'accordion') → { open(i), close(i), toggle(i), openIndexes, refresh() }; событие ui:accordion:change { index, open, openIndexes }.",
+        "UIKit.get(el, 'accordion') → { open(i), close(i), toggle(i), openIndexes }."
+      ],
+      "events": [
+        "ui:accordion:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Таблица данных: scroll и stack (карточки на мобильном), числа, подпись.",
+      "root": ".ui-table-wrap > .ui-table",
+      "selectors": [
+        ".ui-table-wrap > .ui-table"
+      ],
+      "classes": [
+        "ui-table",
+        "ui-table__caption",
+        "ui-table__num",
+        "ui-table__sub",
+        "ui-table-wrap"
+      ],
+      "dataAttributes": [
+        "data-label",
+        "data-mobile"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/table/table.css"
+      ],
+      "demo": "showcase/demos/table.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "stat",
+      "title": "Stat",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Карточка показателя: значение (Odometer), дельта, спарклайн, компактный размер.",
+      "root": ".ui-stat",
+      "selectors": [
+        ".ui-stat"
+      ],
+      "classes": [
+        "ui-stat",
+        "ui-stat__delta",
+        "ui-stat__foot",
+        "ui-stat__head",
+        "ui-stat__label",
+        "ui-stat__note",
+        "ui-stat__spark",
+        "ui-stat__value"
+      ],
+      "dataAttributes": [
+        "data-prefix",
+        "data-size",
+        "data-tone",
+        "data-trend",
+        "data-ui-odometer",
+        "data-value"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/stat/stat.css"
+      ],
+      "demo": "showcase/demos/stat.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "steps",
+      "title": "Steps",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Шаги и таймлайн: состояния done/active/error, адаптив в вертикаль.",
+      "root": ".ui-steps",
+      "selectors": [
+        ".ui-steps"
+      ],
+      "classes": [
+        "ui-steps",
+        "ui-steps__content",
+        "ui-steps__item",
+        "ui-steps__marker",
+        "ui-steps__text",
+        "ui-steps__time",
+        "ui-steps__title",
+        "ui-steps--vertical"
+      ],
+      "dataAttributes": [
+        "data-state"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/steps/steps.css"
+      ],
+      "demo": "showcase/demos/steps.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "empty-state",
+      "title": "EmptyState",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Пустое состояние: иконка, заголовок, текст, действия, компактный размер.",
+      "root": ".ui-empty",
+      "selectors": [
+        ".ui-empty"
+      ],
+      "classes": [
+        "ui-empty",
+        "ui-empty__actions",
+        "ui-empty__icon",
+        "ui-empty__text",
+        "ui-empty__title"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/empty-state/empty-state.css"
+      ],
+      "demo": "showcase/demos/empty-state.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "collapsible",
+      "title": "Collapsible",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Одна раскрывающаяся секция: плавная высота, inert закрытой панели, plain-вариант, API.",
+      "root": "[data-ui-collapsible]",
+      "selectors": [
+        "[data-ui-collapsible]"
+      ],
+      "classes": [
+        "ui-collapsible",
+        "ui-collapsible__content",
+        "ui-collapsible__icon",
+        "ui-collapsible__inner",
+        "ui-collapsible__label",
+        "ui-collapsible__panel",
+        "ui-collapsible__trigger"
+      ],
+      "dataAttributes": [
+        "data-collapsible-panel",
+        "data-collapsible-trigger",
+        "data-disabled",
+        "data-open",
+        "data-ready",
+        "data-ui-collapsible",
+        "data-ui-mounted",
+        "data-variant"
+      ],
+      "js": [
+        "collapsible"
+      ],
+      "files": [
+        "src/primitives/collapsible/collapsible.css",
+        "src/primitives/collapsible/collapsible.js"
+      ],
+      "demo": "showcase/demos/collapsible.js",
+      "api": [
+        "UIKit.get(el, 'collapsible') → { open(), close(), toggle(), isOpen, refresh() }."
+      ],
+      "events": [
+        "ui:collapsible:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "aspect-ratio",
+      "title": "AspectRatio",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "CSS-only контейнер с соотношением сторон через --ui-aspect: медиа и контент без сдвигов.",
+      "root": ".ui-aspect",
+      "selectors": [
+        ".ui-aspect"
+      ],
+      "classes": [
+        "ui-aspect",
+        "ui-aspect__content",
+        "ui-aspect__label"
+      ],
+      "dataAttributes": [
+        "data-fit",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/aspect-ratio/aspect-ratio.css"
+      ],
+      "demo": "showcase/demos/aspect-ratio.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "scroll-area",
+      "title": "ScrollArea",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "CSS-only область прокрутки с кастомным скроллбаром: вертикаль, горизонталь, обе оси.",
+      "root": ".ui-scroll-area",
+      "selectors": [
+        ".ui-scroll-area"
+      ],
+      "classes": [
+        "ui-scroll-area",
+        "ui-scroll-area__inner"
+      ],
+      "dataAttributes": [
+        "data-orientation",
+        "data-padding",
+        "data-size"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/scroll-area/scroll-area.css"
+      ],
+      "demo": "showcase/demos/scroll-area.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "resizable",
+      "title": "Resizable",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Две панели с перетаскиваемым разделителем: pointer capture, клавиатура, ARIA separator.",
+      "root": "[data-ui-resizable]",
+      "selectors": [
+        "[data-ui-resizable]"
+      ],
+      "classes": [
+        "ui-resizable",
+        "ui-resizable__grip",
+        "ui-resizable__handle",
+        "ui-resizable__panel"
+      ],
+      "dataAttributes": [
+        "data-default",
+        "data-direction",
+        "data-disabled",
+        "data-max",
+        "data-min",
+        "data-step",
+        "data-ui-resizable",
+        "data-value"
+      ],
+      "js": [
+        "resizable"
+      ],
+      "files": [
+        "src/primitives/resizable/resizable.css",
+        "src/primitives/resizable/resizable.js"
+      ],
+      "demo": "showcase/demos/resizable.js",
+      "api": [
+        "{ value, set(v, { silent }), refresh() }."
+      ],
+      "events": [
+        "ui:resizable:change",
+        "ui:resizable:input"
+      ],
+      "localeKeys": [
+        "resizable.label",
+        "resizable.value"
+      ]
+    },
+    {
+      "id": "data-table",
+      "title": "DataTable",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Таблица данных: сортировка, выбор строк, пагинация, загрузка и пустое состояние поверх реальной table.",
+      "root": "[data-ui-data-table]",
+      "selectors": [
+        "[data-ui-data-table]"
+      ],
+      "classes": [
+        "ui-checkbox",
+        "ui-data-table",
+        "ui-data-table__bar",
+        "ui-data-table__check",
+        "ui-data-table__empty",
+        "ui-data-table__empty-row",
+        "ui-data-table__foot",
+        "ui-data-table__loading",
+        "ui-data-table__loading-cell",
+        "ui-data-table__loading-check",
+        "ui-data-table__loading-head",
+        "ui-data-table__loading-row",
+        "ui-data-table__pages",
+        "ui-data-table__range",
+        "ui-data-table__scroll",
+        "ui-data-table__sort",
+        "ui-data-table__sort-down",
+        "ui-data-table__sort-icon",
+        "ui-data-table__sort-up",
+        "ui-data-table__summary",
+        "ui-data-table__surface",
+        "ui-data-table__th--sortable",
+        "ui-empty",
+        "ui-pagination",
+        "ui-skeleton",
+        "ui-table"
+      ],
+      "dataAttributes": [
+        "data-empty-text",
+        "data-empty-title",
+        "data-generated",
+        "data-key",
+        "data-label",
+        "data-loading",
+        "data-page",
+        "data-page-size",
+        "data-pages",
+        "data-row-id",
+        "data-row-key",
+        "data-selectable",
+        "data-selected",
+        "data-size",
+        "data-sort",
+        "data-sort-key",
+        "data-sort-ready",
+        "data-sort-type",
+        "data-sort-value",
+        "data-sortable",
+        "data-table",
+        "data-table-clear",
+        "data-table-cols",
+        "data-table-el",
+        "data-table-head-h",
+        "data-table-range",
+        "data-table-row-h",
+        "data-table-select",
+        "data-table-select-all",
+        "data-table-summary",
+        "data-ui-data-table",
+        "data-ui-pagination",
+        "data-variant"
+      ],
+      "js": [
+        "data-table"
+      ],
+      "files": [
+        "src/blocks/data-table/data-table.css",
+        "src/blocks/data-table/data-table.js"
+      ],
+      "demo": "showcase/demos/data-table.js",
+      "api": [
+        "{ selected, page, pages, sort, setPage(n), setPageSize(n), setLoading(bool), clearSelection(), refresh() }."
+      ],
+      "events": [
+        "ui:data-table:page",
+        "ui:data-table:select",
+        "ui:data-table:sort",
+        "ui:pagination:change"
+      ],
+      "localeKeys": [
+        "data-table.clear",
+        "data-table.empty",
+        "data-table.loading",
+        "data-table.pages",
+        "data-table.range",
+        "data-table.selectAll",
+        "data-table.selected",
+        "data-table.selectRow",
+        "data-table.sort"
+      ]
+    },
+    {
+      "id": "chart",
+      "title": "Chart",
+      "category": "content",
+      "categoryTitle": "Контент",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "SVG-график area / bar / line: оси, сетка, легенда, тултип, клавиатура, скрытая таблица значений.",
+      "root": "[data-ui-chart]",
+      "selectors": [
+        "[data-ui-chart]"
+      ],
+      "classes": [
+        "ui-chart",
+        "ui-chart__area",
+        "ui-chart__axis-line",
+        "ui-chart__bar",
+        "ui-chart__desc",
+        "ui-chart__dot",
+        "ui-chart__empty",
+        "ui-chart__grid-line",
+        "ui-chart__head",
+        "ui-chart__hover-band",
+        "ui-chart__hover-dot",
+        "ui-chart__hover-guide",
+        "ui-chart__legend",
+        "ui-chart__legend-dot",
+        "ui-chart__legend-item",
+        "ui-chart__line",
+        "ui-chart__line-glow",
+        "ui-chart__plot",
+        "ui-chart__svg",
+        "ui-chart__tick",
+        "ui-chart__title",
+        "ui-chart__tooltip",
+        "ui-chart__tooltip-dot",
+        "ui-chart__tooltip-label",
+        "ui-chart__tooltip-name",
+        "ui-chart__tooltip-row",
+        "ui-chart__tooltip-val",
+        "ui-chart__xlabel"
+      ],
+      "dataAttributes": [
+        "data-compact",
+        "data-desc",
+        "data-height",
+        "data-hover",
+        "data-index",
+        "data-labels",
+        "data-legend",
+        "data-open",
+        "data-prefix",
+        "data-series",
+        "data-series-name",
+        "data-title",
+        "data-type",
+        "data-ui-chart",
+        "data-unit",
+        "data-values",
+        "data-x-label"
+      ],
+      "js": [
+        "chart"
+      ],
+      "files": [
+        "src/blocks/chart/chart.css",
+        "src/blocks/chart/chart.js"
+      ],
+      "demo": "showcase/demos/chart.js",
+      "api": [
+        "UIKit.get(el, 'chart') → { setData(data), refresh() }."
+      ],
+      "events": [
+        "ui:chart:point"
+      ],
+      "localeKeys": [
+        "chart.hint",
+        "chart.label",
+        "chart.noData",
+        "chart.series"
+      ]
+    },
+    {
+      "id": "message",
+      "title": "Message",
+      "category": "ai",
+      "categoryTitle": "AI и чат",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Сообщение AI-чата: роли assistant/user/system, аватар, пузырь или plain, группы, стриминг.",
+      "root": ".ui-message",
+      "selectors": [
+        ".ui-message"
+      ],
+      "classes": [
+        "ui-code",
+        "ui-message",
+        "ui-message__actions",
+        "ui-message__attachments",
+        "ui-message__avatar",
+        "ui-message__bubble",
+        "ui-message__head",
+        "ui-message__main",
+        "ui-message__name",
+        "ui-message__text",
+        "ui-message__time",
+        "ui-message__typing",
+        "ui-message-group",
+        "ui-trace"
+      ],
+      "dataAttributes": [
+        "data-continued",
+        "data-gap",
+        "data-role",
+        "data-size",
+        "data-streaming",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/blocks/message/message.css"
+      ],
+      "demo": "showcase/demos/message.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "message-scroller",
+      "title": "MessageScroller",
+      "category": "ai",
+      "categoryTitle": "AI и чат",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Лента сообщений: автопрокрутка к низу, кнопка «К новым сообщениям», live-лог, композиция AI-чата.",
+      "root": "[data-ui-message-scroller]",
+      "selectors": [
+        "[data-ui-message-scroller]"
+      ],
+      "classes": [
+        "ui-message-scroller",
+        "ui-message-scroller__content",
+        "ui-message-scroller__jump",
+        "ui-message-scroller__viewport"
+      ],
+      "dataAttributes": [
+        "data-at-bottom",
+        "data-has-new",
+        "data-jump-label",
+        "data-scroller-content",
+        "data-scroller-jump",
+        "data-scroller-jump-label",
+        "data-scroller-viewport",
+        "data-start",
+        "data-threshold",
+        "data-ui-message-scroller"
+      ],
+      "js": [
+        "message-scroller"
+      ],
+      "files": [
+        "src/blocks/message-scroller/message-scroller.css",
+        "src/blocks/message-scroller/message-scroller.js"
+      ],
+      "demo": "showcase/demos/message-scroller.js",
+      "api": [],
+      "events": [
+        "ui:message-scroller:atbottom"
+      ],
+      "localeKeys": [
+        "message-scroller.jump",
+        "message-scroller.label"
+      ]
+    },
+    {
+      "id": "attachment",
+      "title": "Attachment",
+      "category": "ai",
+      "categoryTitle": "AI и чат",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Карточка вложения: ready / uploading / error, прогресс, компактный размер, удаление.",
+      "root": ".ui-attachment",
+      "selectors": [
+        ".ui-attachment"
+      ],
+      "classes": [
+        "ui-attachment",
+        "ui-attachment__body",
+        "ui-attachment__icon",
+        "ui-attachment__meta",
+        "ui-attachment__name",
+        "ui-attachment__progress",
+        "ui-attachment__progress-bar",
+        "ui-attachment__remove",
+        "ui-attachment__status"
+      ],
+      "dataAttributes": [
+        "data-size",
+        "data-state"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/attachment/attachment.css"
+      ],
+      "demo": "showcase/demos/attachment.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "code-block",
+      "title": "CodeBlock",
+      "category": "ai",
+      "categoryTitle": "AI и чат",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Блок кода: шапка с языком и заголовком, нумерация строк, копирование с фолбэком, live-статус.",
+      "root": "[data-ui-code-block]",
+      "selectors": [
+        "[data-ui-code-block]"
+      ],
+      "classes": [
+        "ui-code",
+        "ui-code__body",
+        "ui-code__copy",
+        "ui-code__gutter",
+        "ui-code__head",
+        "ui-code__icon-check",
+        "ui-code__icon-copy",
+        "ui-code__lang",
+        "ui-code__meta",
+        "ui-code__pre",
+        "ui-code__status",
+        "ui-code__title",
+        "ui-sr-only"
+      ],
+      "dataAttributes": [
+        "data-code-copy",
+        "data-code-copy-text",
+        "data-copied",
+        "data-language",
+        "data-line-numbers",
+        "data-title",
+        "data-ui-code-block"
+      ],
+      "js": [
+        "code-block"
+      ],
+      "files": [
+        "src/blocks/code-block/code-block.css",
+        "src/blocks/code-block/code-block.js"
+      ],
+      "demo": "showcase/demos/code-block.js",
+      "api": [
+        "UIKit.get(el, 'code-block') → { copy() → Promise<boolean>, code }."
+      ],
+      "events": [
+        "ui:code-block:copy",
+        "ui:code-block:error"
+      ],
+      "localeKeys": [
+        "code-block.copied",
+        "code-block.copy",
+        "code-block.copyLabel",
+        "code-block.error",
+        "code-block.label"
+      ]
+    },
+    {
+      "id": "trace",
+      "title": "Trace",
+      "category": "ai",
+      "categoryTitle": "AI и чат",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Трейс шагов агента: статусы pending/running/done/error, инструменты, время, вложенные детали.",
+      "root": ".ui-trace",
+      "selectors": [
+        ".ui-trace"
+      ],
+      "classes": [
+        "ui-trace",
+        "ui-trace__chevron",
+        "ui-trace__detail",
+        "ui-trace__marker",
+        "ui-trace__meta",
+        "ui-trace__step",
+        "ui-trace__step-body",
+        "ui-trace__step-meta",
+        "ui-trace__step-text",
+        "ui-trace__step-title",
+        "ui-trace__steps",
+        "ui-trace__summary",
+        "ui-trace__title",
+        "ui-trace__tool"
+      ],
+      "dataAttributes": [
+        "data-status",
+        "data-ui-trace"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/trace/trace.css"
+      ],
+      "demo": "showcase/demos/trace.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "modal",
+      "title": "Modal",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Модальное окно: focus trap, Escape, возврат фокуса, beforeclose, размеры, форма внутри.",
+      "root": ".ui-modal",
+      "selectors": [
+        ".ui-modal",
+        "[data-ui-modal]"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-field",
+        "ui-icon-btn",
+        "ui-modal",
+        "ui-modal__backdrop",
+        "ui-modal__body",
+        "ui-modal__desc",
+        "ui-modal__foot",
+        "ui-modal__head",
+        "ui-modal__panel",
+        "ui-modal__title"
+      ],
+      "dataAttributes": [
+        "data-modal-close",
+        "data-modal-open",
+        "data-open",
+        "data-size",
+        "data-static",
+        "data-ui-modal",
+        "data-variant"
+      ],
+      "js": [
+        "modal"
+      ],
+      "files": [
+        "src/blocks/modal/modal.css",
+        "src/blocks/modal/modal.js"
+      ],
+      "demo": "showcase/demos/modal.js",
+      "api": [
+        "UIKit.get(el, 'modal') → { open(trigger?), close(reason?), isOpen }. События: ui:modal:open, ui:modal:beforeclose { reason } (cancelable — e.preventDefault() оставит окно открытым), ui:modal:close { reason } (backdrop · escape · close · api)."
+      ],
+      "events": [
+        "ui:modal:beforeclose",
+        "ui:modal:close",
+        "ui:modal:open"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "drawer",
+      "title": "Drawer",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Выдвижная панель справа/слева/снизу: focus trap, Escape, свайп, декларативное открытие.",
+      "root": ".ui-drawer",
+      "selectors": [
+        ".ui-drawer",
+        "[data-ui-drawer]"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-drawer",
+        "ui-drawer__backdrop",
+        "ui-drawer__body",
+        "ui-drawer__desc",
+        "ui-drawer__foot",
+        "ui-drawer__head",
+        "ui-drawer__panel",
+        "ui-drawer__title",
+        "ui-field",
+        "ui-icon-btn"
+      ],
+      "dataAttributes": [
+        "data-drawer-close",
+        "data-drawer-open",
+        "data-no-drag",
+        "data-open",
+        "data-side",
+        "data-static",
+        "data-ui-drawer",
+        "data-variant"
+      ],
+      "js": [
+        "drawer"
+      ],
+      "files": [
+        "src/blocks/drawer/drawer.css",
+        "src/blocks/drawer/drawer.js"
+      ],
+      "demo": "showcase/demos/drawer.js",
+      "api": [
+        "UIKit.get(el, 'drawer') → { open(trigger?), close(reason?), isOpen }. События: ui:drawer:open, ui:drawer:beforeclose { reason } (cancelable), ui:drawer:close { reason } (+ swipe)."
+      ],
+      "events": [
+        "ui:drawer:beforeclose",
+        "ui:drawer:close",
+        "ui:drawer:open"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "alert",
+      "title": "Alert",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Встроенное уведомление: 4 тона, действия, закрытие.",
+      "root": ".ui-alert",
+      "selectors": [
+        ".ui-alert"
+      ],
+      "classes": [
+        "ui-alert",
+        "ui-alert__actions",
+        "ui-alert__body",
+        "ui-alert__close",
+        "ui-alert__icon",
+        "ui-alert__text",
+        "ui-alert__title"
+      ],
+      "dataAttributes": [
+        "data-tone"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/alert/alert.css"
+      ],
+      "demo": "showcase/demos/alert.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "toast",
+      "title": "Toast",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Всплывающие уведомления: UIKit.toast.show, тоны, действия, стек, таймер с паузой.",
+      "root": "[data-ui-toast]",
+      "selectors": [
+        "[data-ui-toast]"
+      ],
+      "classes": [
+        "ui-toast",
+        "ui-toast__action",
+        "ui-toast__bar",
+        "ui-toast__body",
+        "ui-toast__close",
+        "ui-toast__icon",
+        "ui-toast__text",
+        "ui-toast__title",
+        "ui-toast-region"
+      ],
+      "dataAttributes": [
+        "data-action",
+        "data-duration",
+        "data-open",
+        "data-text",
+        "data-title",
+        "data-tone",
+        "data-ui-toast"
+      ],
+      "js": [
+        "toast"
+      ],
+      "files": [
+        "src/blocks/toast/toast.css",
+        "src/blocks/toast/toast.js"
+      ],
+      "demo": "showcase/demos/toast.js",
+      "api": [],
+      "events": [
+        "ui:toast:close",
+        "ui:toast:show"
+      ],
+      "localeKeys": [
+        "toast.close",
+        "toast.region"
+      ]
+    },
+    {
+      "id": "confirm",
+      "title": "Confirm",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Диалог подтверждения: UIKit.confirm → Promise, декларативный триггер, danger-тон.",
+      "root": "UIKit.confirm",
+      "selectors": [
+        "[data-ui-confirm]",
+        "UIKit.confirm"
+      ],
+      "classes": [
+        "ui-confirm",
+        "ui-modal",
+        "ui-modal__desc",
+        "ui-modal__foot",
+        "ui-modal__head",
+        "ui-modal__panel"
+      ],
+      "dataAttributes": [
+        "data-confirm-cancel",
+        "data-confirm-ok",
+        "data-confirm-text",
+        "data-confirm-title",
+        "data-confirm-tone",
+        "data-size",
+        "data-ui-confirm",
+        "data-ui-modal",
+        "data-variant"
+      ],
+      "js": [
+        "confirm"
+      ],
+      "files": [
+        "src/blocks/confirm/confirm.css",
+        "src/blocks/confirm/confirm.js"
+      ],
+      "demo": "showcase/demos/confirm.js",
+      "api": [
+        "UIKit.confirm({ title, text, confirmLabel, cancelLabel, tone: 'danger' | 'primary' }) → Promise<boolean>"
+      ],
+      "events": [
+        "ui:confirm:accept",
+        "ui:confirm:cancel",
+        "ui:modal:close"
+      ],
+      "localeKeys": [
+        "confirm.cancel",
+        "confirm.label",
+        "confirm.ok",
+        "confirm.title"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "title": "Tooltip",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Всплывающая подсказка: 4 стороны, задержка, фокус, Escape, автопереворот.",
+      "root": "[data-ui-tooltip]",
+      "selectors": [
+        "[data-ui-tooltip]"
+      ],
+      "classes": [
+        "ui-tooltip"
+      ],
+      "dataAttributes": [
+        "data-open",
+        "data-side",
+        "data-tooltip",
+        "data-tooltip-delay",
+        "data-tooltip-side",
+        "data-ui-tooltip"
+      ],
+      "js": [
+        "tooltip"
+      ],
+      "files": [
+        "src/blocks/tooltip/tooltip.css",
+        "src/blocks/tooltip/tooltip.js"
+      ],
+      "demo": "showcase/demos/tooltip.js",
+      "api": [
+        "UIKit.get(el, 'tooltip') → { show(), hide(), isOpen }; события ui:tooltip:show, ui:tooltip:hide. Для disabled-кнопок оберни в <span data-ui-tooltip=\"…\">.",
+        "UIKit.get(el, 'tooltip') → { show(), hide(), isOpen }."
+      ],
+      "events": [
+        "ui:tooltip:hide",
+        "ui:tooltip:show"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "popover",
+      "title": "Popover",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Поповер с произвольным контентом: click-outside, Escape, позиционирование, фокус.",
+      "root": "[data-ui-popover]",
+      "selectors": [
+        "[data-ui-popover]"
+      ],
+      "classes": [
+        "ui-popover"
+      ],
+      "dataAttributes": [
+        "data-open",
+        "data-placement",
+        "data-popover-panel",
+        "data-popover-trigger",
+        "data-side",
+        "data-ui-popover",
+        "data-width"
+      ],
+      "js": [
+        "popover"
+      ],
+      "files": [
+        "src/blocks/popover/popover.css",
+        "src/blocks/popover/popover.js"
+      ],
+      "demo": "showcase/demos/popover.js",
+      "api": [
+        "UIKit.get(el, 'popover') → { open(), close(), toggle(), isOpen }; события ui:popover:open, ui:popover:close { reason } (trigger · outside · escape · blur · api).",
+        "{ open(), close(), toggle(), isOpen }."
+      ],
+      "events": [
+        "ui:popover:close",
+        "ui:popover:open"
+      ],
+      "localeKeys": [
+        "popover.label"
+      ]
+    },
+    {
+      "id": "progress",
+      "title": "Progress",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Прогресс: полоса (в т.ч. indeterminate) и кольцо, API set().",
+      "root": "[data-ui-progress]",
+      "selectors": [
+        "[data-ui-progress]"
+      ],
+      "classes": [
+        "ui-progress",
+        "ui-progress__cap",
+        "ui-progress__center",
+        "ui-progress__fill",
+        "ui-progress__head",
+        "ui-progress__label",
+        "ui-progress__num",
+        "ui-progress__ring-fill",
+        "ui-progress__ring-track",
+        "ui-progress__svg",
+        "ui-progress__track",
+        "ui-progress__value",
+        "ui-progress--ring"
+      ],
+      "dataAttributes": [
+        "data-caption",
+        "data-indeterminate",
+        "data-label",
+        "data-max",
+        "data-size",
+        "data-tone",
+        "data-ui-progress",
+        "data-value"
+      ],
+      "js": [
+        "progress"
+      ],
+      "files": [
+        "src/primitives/progress/progress.css",
+        "src/primitives/progress/progress.js"
+      ],
+      "demo": "showcase/demos/progress.js",
+      "api": [
+        "UIKit.get(el, 'progress') → { value, indeterminate, set(v), setIndeterminate(bool), refresh() }; событие ui:progress:change { value, percent }; анимация заполнения — --ui-dur-slow.",
+        "UIKit.get(el, 'progress') → { value, indeterminate, set(v), setIndeterminate(bool), refresh() }."
+      ],
+      "events": [
+        "ui:progress:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "context-menu",
+      "title": "ContextMenu",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Контекстное меню по правому клику и Shift+F10: портал в body, позиция у курсора, roving focus.",
+      "root": "[data-ui-context-menu]",
+      "selectors": [
+        "[data-ui-context-menu]"
+      ],
+      "classes": [
+        "ui-context-menu",
+        "ui-context-menu__area",
+        "ui-context-menu__hint",
+        "ui-context-menu__item",
+        "ui-context-menu__item-label",
+        "ui-context-menu__label",
+        "ui-context-menu__menu",
+        "ui-context-menu__sep"
+      ],
+      "dataAttributes": [
+        "data-context-menu",
+        "data-open",
+        "data-tone",
+        "data-ui-accent",
+        "data-ui-context-menu",
+        "data-ui-theme",
+        "data-value"
+      ],
+      "js": [
+        "context-menu"
+      ],
+      "files": [
+        "src/blocks/context-menu/context-menu.css",
+        "src/blocks/context-menu/context-menu.js"
+      ],
+      "demo": "showcase/demos/context-menu.js",
+      "api": [
+        "UIKit.get(el, 'context-menu') → { open(x, y), close(), isOpen }."
+      ],
+      "events": [
+        "ui:context-menu:close",
+        "ui:context-menu:open",
+        "ui:context-menu:select"
+      ],
+      "localeKeys": [
+        "context-menu.label"
+      ]
+    },
+    {
+      "id": "hover-card",
+      "title": "HoverCard",
+      "category": "overlays",
+      "categoryTitle": "Оверлеи и фидбек",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Карточка-предпросмотр по наведению и фокусу: портал, задержки, «мост» до панели, клавиатура.",
+      "root": "[data-ui-hover-card]",
+      "selectors": [
+        "[data-ui-hover-card]"
+      ],
+      "classes": [
+        "ui-hover-card",
+        "ui-hover-card__avatar",
+        "ui-hover-card__foot",
+        "ui-hover-card__head",
+        "ui-hover-card__panel",
+        "ui-hover-card__stat",
+        "ui-hover-card__stats",
+        "ui-hover-card__sub",
+        "ui-hover-card__text",
+        "ui-hover-card__title",
+        "ui-hover-card__trigger"
+      ],
+      "dataAttributes": [
+        "data-align",
+        "data-close-delay",
+        "data-delay",
+        "data-hover-card-panel",
+        "data-hover-card-trigger",
+        "data-open",
+        "data-side",
+        "data-ui-accent",
+        "data-ui-hover-card",
+        "data-ui-theme",
+        "data-width"
+      ],
+      "js": [
+        "hover-card"
+      ],
+      "files": [
+        "src/blocks/hover-card/hover-card.css",
+        "src/blocks/hover-card/hover-card.js"
+      ],
+      "demo": "showcase/demos/hover-card.js",
+      "api": [
+        "{ open(), close(), isOpen }."
+      ],
+      "events": [
+        "ui:hover-card:close",
+        "ui:hover-card:open"
+      ],
+      "localeKeys": [
+        "hover-card.label"
+      ]
+    },
+    {
+      "id": "reveal",
+      "title": "Reveal",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "Появление при скролле: translateY + blur + opacity, каскад, reduced-motion.",
+      "root": "[data-ui-reveal]",
+      "selectors": [
+        "[data-ui-reveal]"
+      ],
+      "classes": [
+        "ui-reveal"
+      ],
+      "dataAttributes": [
+        "data-delay",
+        "data-reveal-blur",
+        "data-reveal-delay",
+        "data-reveal-once",
+        "data-reveal-state",
+        "data-reveal-y",
+        "data-ui-reveal"
+      ],
+      "js": [
+        "reveal"
+      ],
+      "files": [
+        "src/effects/reveal/reveal.css",
+        "src/effects/reveal/reveal.js"
+      ],
+      "demo": "showcase/demos/reveal.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "odometer",
+      "title": "Odometer",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "Катушки цифр для цен и счётчиков: механический перенос, motion blur, API set().",
+      "root": "[data-ui-odometer]",
+      "selectors": [
+        "[data-ui-odometer]"
+      ],
+      "classes": [
+        "ui-odometer",
+        "ui-odometer__affix",
+        "ui-odometer__col",
+        "ui-odometer__frac",
+        "ui-odometer__point",
+        "ui-odometer__reel",
+        "ui-odometer__reels",
+        "ui-odometer__sep",
+        "ui-odometer__sr"
+      ],
+      "dataAttributes": [
+        "data-animate",
+        "data-decimals",
+        "data-duration",
+        "data-locale",
+        "data-min-digits",
+        "data-prefix",
+        "data-suffix",
+        "data-ui-odometer",
+        "data-value"
+      ],
+      "js": [
+        "odometer"
+      ],
+      "files": [
+        "src/effects/odometer/odometer.css",
+        "src/effects/odometer/odometer.js"
+      ],
+      "demo": "showcase/demos/odometer.js",
+      "api": [
+        "UIKit.get(el, 'odometer') → { value, set(value, { animate, duration, easing }), refresh() }."
+      ],
+      "events": [
+        "ui:odometer:done"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "dot-field",
+      "title": "DotField",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "Canvas-поле точек: купол, свечение карточек, подсветка курсора, зоны через API.",
+      "root": "[data-ui-dot-field]",
+      "selectors": [
+        "[data-ui-dot-field]"
+      ],
+      "classes": [
+        "ui-dot-field",
+        "ui-dot-field__canvas"
+      ],
+      "dataAttributes": [
+        "data-ambient",
+        "data-gap",
+        "data-intensity",
+        "data-layer",
+        "data-pointer",
+        "data-size",
+        "data-speed",
+        "data-ui-dot-field"
+      ],
+      "js": [
+        "dot-field"
+      ],
+      "files": [
+        "src/effects/dot-field/dot-field.css",
+        "src/effects/dot-field/dot-field.js"
+      ],
+      "demo": "showcase/demos/dot-field.js",
+      "api": [
+        "Canvas-поле точек. Контейнеру — position: relative; overflow: hidden (или data-layer=\"background\" — растянется на inset: 0). data-gap (14), data-size (1), data-intensity (1), data-speed (1), data-pointer=\"false\", data-ambient=\"false\". Зоны — только через API:",
+        "// API: { setZones, getZones, setConfig({...}), refresh() }",
+        "UIKit.get(el, 'dot-field') → { setZones(zones), getZones(), setConfig({...}), refresh() }"
+      ],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "glow-chart",
+      "title": "GlowChart",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "SVG-график: прорисовка, свечение, тултип, интерполяция данных, свой formatter.",
+      "root": "[data-ui-glow-chart]",
+      "selectors": [
+        "[data-ui-glow-chart]"
+      ],
+      "classes": [
+        "ui-chart",
+        "ui-chart__dot",
+        "ui-chart__dot-halo",
+        "ui-chart__grid-dot",
+        "ui-chart__hair",
+        "ui-chart__hover",
+        "ui-chart__line",
+        "ui-chart__line-glow",
+        "ui-chart__svg",
+        "ui-chart__tip",
+        "ui-chart__tip-sub"
+      ],
+      "dataAttributes": [
+        "data-animate",
+        "data-aspect",
+        "data-format",
+        "data-labels",
+        "data-ui-glow-chart",
+        "data-values"
+      ],
+      "js": [
+        "glow-chart"
+      ],
+      "files": [
+        "src/effects/glow-chart/glow-chart.css",
+        "src/effects/glow-chart/glow-chart.js"
+      ],
+      "demo": "showcase/demos/glow-chart.js",
+      "api": [
+        "UIKit.get(el, 'glow-chart') → { setValues(values, {animate}), setFormatter(fn), refresh() }"
+      ],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "gauge",
+      "title": "Gauge",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "Кольцевой слайдер: drag, клавиатура, ARIA slider, событие ui:gauge:change.",
+      "root": "[data-ui-gauge]",
+      "selectors": [
+        "[data-ui-gauge]"
+      ],
+      "classes": [
+        "ui-gauge",
+        "ui-gauge__caption",
+        "ui-gauge__center",
+        "ui-gauge__disc",
+        "ui-gauge__knob-dot",
+        "ui-gauge__knob-halo",
+        "ui-gauge__label",
+        "ui-gauge__svg",
+        "ui-gauge__tick",
+        "ui-gauge__track",
+        "ui-gauge__value"
+      ],
+      "dataAttributes": [
+        "data-animate",
+        "data-caption",
+        "data-label",
+        "data-max",
+        "data-min",
+        "data-step",
+        "data-suffix",
+        "data-ui-gauge",
+        "data-value"
+      ],
+      "js": [
+        "gauge"
+      ],
+      "files": [
+        "src/effects/gauge/gauge.css",
+        "src/effects/gauge/gauge.js"
+      ],
+      "demo": "showcase/demos/gauge.js",
+      "api": [
+        "UIKit.get(el, 'gauge') → { value, set(v, { animate, duration, easing, silent }), setLabel(text), setCaption(text) }; set(v) анимирует (ease-out 520ms), { animate: false } — мгновенно.",
+        "UIKit.get(el, 'gauge') → { value, set(value, { animate, duration, easing, silent }), setLabel, setCaption }."
+      ],
+      "events": [
+        "ui:gauge:change"
+      ],
+      "localeKeys": [
+        "gauge.label"
+      ]
+    },
+    {
+      "id": "globe",
+      "title": "Globe",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "Точечный глобус на canvas: инерция, тема/акцент, пауза вне экрана.",
+      "root": "[data-ui-globe]",
+      "selectors": [
+        "[data-ui-globe]"
+      ],
+      "classes": [
+        "ui-globe",
+        "ui-globe__canvas"
+      ],
+      "dataAttributes": [
+        "data-dots",
+        "data-label",
+        "data-radius",
+        "data-speed",
+        "data-tilt",
+        "data-ui-globe"
+      ],
+      "js": [
+        "globe"
+      ],
+      "files": [
+        "src/effects/globe/globe.css",
+        "src/effects/globe/globe.js"
+      ],
+      "demo": "showcase/demos/globe.js",
+      "api": [
+        "UIKit.get(el, 'globe') → { setSpeed(v), spin(v), refresh() }"
+      ],
+      "events": [],
+      "localeKeys": [
+        "globe.label"
+      ]
+    },
+    {
+      "id": "liquid-glass",
+      "title": "LiquidGlass",
+      "category": "effects",
+      "categoryTitle": "Эффекты",
+      "layer": "effects",
+      "status": "ready",
+      "summary": "WebGL2-шейдер жидкого стекла из Liquid Button + CSS-фолбэк.",
+      "root": "[data-ui-liquid-glass]",
+      "selectors": [
+        "[data-ui-liquid-glass]"
+      ],
+      "classes": [
+        "ui-liquid-glass",
+        "ui-liquid-glass__canvas"
+      ],
+      "dataAttributes": [
+        "data-glass",
+        "data-shape",
+        "data-ui-liquid-glass",
+        "data-webgl"
+      ],
+      "js": [
+        "liquid-glass"
+      ],
+      "files": [
+        "src/effects/liquid-glass/liquid-glass.css",
+        "src/effects/liquid-glass/liquid-glass.js"
+      ],
+      "demo": "showcase/demos/liquid-glass.js",
+      "api": [
+        "Жидкое стекло: WebGL2-шейдер + автоматический CSS-фолбэк (data-glass=\"css\"). Контент — обычные DOM-элементы внутри. data-shape=\"panel\" — скруглённая панель вместо пилюли; data-webgl=\"false\" — принудительный CSS-режим. API: UIKit.get(el, 'liquid-glass') → { mode: 'webgl' | 'css', refresh() }.",
+        "UIKit.get(el, 'liquid-glass') → { mode: 'webgl'|'css', refresh() }."
+      ],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "prompt-bar",
+      "title": "PromptBar + PlanCard",
+      "category": "blocks",
+      "categoryTitle": "Блоки",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "AI-промпт-бар: LiquidGlass, ввод, симуляция записи, состояния, PlanCard, события.",
+      "root": "[data-ui-prompt-bar]",
+      "selectors": [
+        "[data-ui-prompt-bar]"
+      ],
+      "classes": [
+        "ui-liquid-glass",
+        "ui-plan-card",
+        "ui-plan-card__eyebrow",
+        "ui-plan-card__list",
+        "ui-plan-card__meta",
+        "ui-plan-card__note",
+        "ui-plan-card__row",
+        "ui-plan-card__text",
+        "ui-plan-card__title",
+        "ui-prompt",
+        "ui-prompt__bar",
+        "ui-prompt__field",
+        "ui-prompt__ic",
+        "ui-prompt__ic--check",
+        "ui-prompt__ic--up",
+        "ui-prompt__icon-btn",
+        "ui-prompt__input",
+        "ui-prompt__rec",
+        "ui-prompt__rec-dot",
+        "ui-prompt__rec-time",
+        "ui-prompt__send",
+        "ui-prompt__spinner",
+        "ui-prompt__wave"
+      ],
+      "dataAttributes": [
+        "data-open",
+        "data-prompt-action",
+        "data-prompt-input",
+        "data-prompt-plan",
+        "data-prompt-rec-time",
+        "data-prompt-send",
+        "data-prompt-status",
+        "data-prompt-wave",
+        "data-state",
+        "data-transcript",
+        "data-ui-prompt-bar"
+      ],
+      "js": [
+        "prompt-bar"
+      ],
+      "files": [
+        "src/blocks/prompt-bar/prompt-bar.css",
+        "src/blocks/prompt-bar/prompt-bar.js"
+      ],
+      "demo": "showcase/demos/prompt-bar.js",
+      "api": [
+        "UIKit.get(form, 'prompt-bar') → { value, state, setValue(text), focus(), setBusy(bool), startRecording(), stopRecording(), showPlan({ eyebrow, title, items:[{ meta, text, note }] }), hidePlan() }.",
+        "value, setValue, focus, setBusy(bool), startRecording, stopRecording, showPlan(opts), hidePlan, state."
+      ],
+      "events": [
+        "ui:prompt-bar:attach",
+        "ui:prompt-bar:planhide",
+        "ui:prompt-bar:planshow",
+        "ui:prompt-bar:recordend",
+        "ui:prompt-bar:recordstart",
+        "ui:prompt-bar:statechange",
+        "ui:prompt-bar:submit"
+      ],
+      "localeKeys": [
+        "prompt-bar.recorded",
+        "prompt-bar.recordEmpty",
+        "prompt-bar.recording",
+        "prompt-bar.sent"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "category": "blocks",
+      "categoryTitle": "Блоки",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Порт Halo: график, глобус, стейкинг, пулы, маршрут; API, события, адаптив.",
+      "root": "[data-ui-dashboard]",
+      "selectors": [
+        "[data-ui-dashboard]"
+      ],
+      "classes": [
+        "ui-dashboard",
+        "ui-dashboard__avatar",
+        "ui-dashboard__brand",
+        "ui-dashboard__call",
+        "ui-dashboard__call--node",
+        "ui-dashboard__calls",
+        "ui-dashboard__canvas",
+        "ui-dashboard__card",
+        "ui-dashboard__card--a",
+        "ui-dashboard__card--c",
+        "ui-dashboard__card--d",
+        "ui-dashboard__card--e",
+        "ui-dashboard__card--f",
+        "ui-dashboard__chart",
+        "ui-dashboard__cs",
+        "ui-dashboard__ct",
+        "ui-dashboard__delta",
+        "ui-dashboard__gauge",
+        "ui-dashboard__globe",
+        "ui-dashboard__hint",
+        "ui-dashboard__hp",
+        "ui-dashboard__hs",
+        "ui-dashboard__hs--1",
+        "ui-dashboard__hs--2",
+        "ui-dashboard__hs--3",
+        "ui-dashboard__label",
+        "ui-dashboard__label--tvl",
+        "ui-dashboard__label--uptime",
+        "ui-dashboard__mist",
+        "ui-dashboard__mist--1",
+        "ui-dashboard__mist--2",
+        "ui-dashboard__mist--a",
+        "ui-dashboard__nav",
+        "ui-dashboard__nav-pill",
+        "ui-dashboard__nl",
+        "ui-dashboard__node",
+        "ui-dashboard__node-label",
+        "ui-dashboard__nodes",
+        "ui-dashboard__orbit",
+        "ui-dashboard__period",
+        "ui-dashboard__period-pill",
+        "ui-dashboard__pil",
+        "ui-dashboard__pils",
+        "ui-dashboard__pv",
+        "ui-dashboard__route",
+        "ui-dashboard__stats",
+        "ui-dashboard__statv",
+        "ui-dashboard__tvl",
+        "ui-dashboard__uptime",
+        "ui-dashboard__viewport",
+        "ui-dashboard__wallet"
+      ],
+      "dataAttributes": [
+        "data-d",
+        "data-fit-min",
+        "data-layout",
+        "data-period",
+        "data-ui-dashboard",
+        "data-value"
+      ],
+      "js": [
+        "dashboard"
+      ],
+      "files": [
+        "src/blocks/dashboard/dashboard.css",
+        "src/blocks/dashboard/dashboard.js"
+      ],
+      "demo": "showcase/demos/dashboard.js",
+      "api": [
+        "UIKit.get(el, 'dashboard') → { setPeriod(i), setPeriods(list), highlight(zone), layout(), period }; зоны highlight: 'tvl' | 'chart' | 'health' | 'pools' | 'stake' | 'route' | null.",
+        "UIKit.get(el, 'dashboard') → { setPeriod(i), setPeriods(list), highlight(zone), layout(), period }."
+      ],
+      "events": [
+        "ui:dashboard:nav",
+        "ui:dashboard:period",
+        "ui:dashboard:stake",
+        "ui:gauge:change"
+      ],
+      "localeKeys": []
+    },
+    {
+      "id": "pricing",
+      "title": "Pricing",
+      "category": "blocks",
+      "categoryTitle": "Блоки",
+      "layer": "blocks",
+      "status": "ready",
+      "summary": "Тарифы: план-данные, Segmented, Odometer, Reveal, DotField, выбор тарифа.",
+      "root": "[data-ui-pricing]",
+      "selectors": [
+        "[data-ui-pricing]"
+      ],
+      "classes": [
+        "ui-pricing",
+        "ui-pricing__badge",
+        "ui-pricing__bg",
+        "ui-pricing__card",
+        "ui-pricing__check",
+        "ui-pricing__cta",
+        "ui-pricing__desc",
+        "ui-pricing__features",
+        "ui-pricing__frame",
+        "ui-pricing__grid",
+        "ui-pricing__head",
+        "ui-pricing__name",
+        "ui-pricing__num",
+        "ui-pricing__per",
+        "ui-pricing__per--m",
+        "ui-pricing__per--y",
+        "ui-pricing__per-item",
+        "ui-pricing__pill",
+        "ui-pricing__price",
+        "ui-pricing__sub",
+        "ui-pricing__sub--m",
+        "ui-pricing__sub--y",
+        "ui-pricing__sub-item",
+        "ui-pricing__switch",
+        "ui-pricing__title",
+        "ui-pricing__top"
+      ],
+      "dataAttributes": [
+        "data-block",
+        "data-duration",
+        "data-index",
+        "data-period",
+        "data-plan",
+        "data-prefix",
+        "data-pricing-grid",
+        "data-reveal-blur",
+        "data-reveal-delay",
+        "data-reveal-state",
+        "data-reveal-y",
+        "data-selected",
+        "data-ui-dot-field",
+        "data-ui-odometer",
+        "data-ui-pricing",
+        "data-ui-reveal",
+        "data-ui-segmented",
+        "data-value",
+        "data-variant"
+      ],
+      "js": [
+        "pricing"
+      ],
+      "files": [
+        "src/blocks/pricing/pricing.css",
+        "src/blocks/pricing/pricing.js"
+      ],
+      "demo": "showcase/demos/pricing.js",
+      "api": [
+        "UIKit.get(el, 'pricing') → { period, selected, plans, setPeriod('monthly'|'yearly'), setPlans(list), select(i), refreshZones() }."
+      ],
+      "events": [
+        "ui:pricing:period",
+        "ui:pricing:select",
+        "ui:segmented:change"
+      ],
+      "localeKeys": []
+    }
+  ]
+}

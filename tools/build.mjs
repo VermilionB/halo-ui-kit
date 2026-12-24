@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* ui-kit · build — сборка dist/ui-kit.css, dist/ui-kit.js и минифицированных .min-версий (dev-only esbuild).
+/* ui-kit · build — сборка dist/ui-kit.css, dist/ui-kit.js, минифицированных .min-версий (dev-only esbuild)
+   и машинно-читаемого реестра dist/registry.json (tools/registry.mjs).
    Порядок: tokens → base → primitives → effects → blocks → utilities (CSS)
             core (core.js первым, затем остальные) → primitives → effects → blocks (JS) */
 import fs from 'node:fs';
@@ -7,6 +8,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
+import { writeRegistry } from './registry.mjs';
+import { writeTypes } from './types.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(rootDir, 'src');
@@ -98,6 +101,8 @@ const cssMin = minBanner + minify(cssFinal, 'css');
 const jsMin = minBanner + minify(jsFinal, 'js');
 fs.writeFileSync(path.join(DIST, 'ui-kit.min.css'), cssMin, 'utf8');
 fs.writeFileSync(path.join(DIST, 'ui-kit.min.js'), jsMin, 'utf8');
+const registry = writeRegistry();
+const dts = writeTypes();
 
 const kb = (s) => (Buffer.byteLength(s, 'utf8') / 1024).toFixed(1) + ' КБ';
 const gz = (s) => (zlib.gzipSync(Buffer.from(s, 'utf8')).length / 1024).toFixed(1) + ' КБ';
@@ -106,6 +111,8 @@ console.log(`  dist/ui-kit.css      ${kb(cssFinal)}  gzip ${gz(cssFinal)}  (${cs
 console.log(`  dist/ui-kit.js       ${kb(jsFinal)}  gzip ${gz(jsFinal)}  (${jsFiles.length} файлов)`);
 console.log(`  dist/ui-kit.min.css  ${kb(cssMin)}  gzip ${gz(cssMin)}`);
 console.log(`  dist/ui-kit.min.js   ${kb(jsMin)}  gzip ${gz(jsMin)}`);
+console.log(`  dist/registry.json   ${registry.counts.components} компонентов (${registry.counts.withJs} с JS), ${registry.counts.localeKeys} ключей локали, ${registry.counts.events} событий`);
+console.log(`  dist/ui-kit.d.ts     ${kb(dts)}  (TypeScript-декларации: UIKit, API, события, ключи локали)`);
 if (!cssFiles.length || !jsFiles.length) {
   console.error('Ошибка: нет исходников для сборки.');
   process.exit(1);

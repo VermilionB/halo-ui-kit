@@ -8,6 +8,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { buildRegistry, serializeRegistry } from './registry.mjs';
+import { buildTypes } from './types.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(rootDir, 'src');
@@ -412,6 +414,40 @@ if (!exists(distCss) || !exists(distJs) || !exists(distCssMin) || !exists(distJs
   gzipJs = zlib.gzipSync(Buffer.from(js, 'utf8')).length;
   if (gzipCss > BUDGET_GZIP_CSS) warn('[budget]', `gzip CSS ${(gzipCss / 1024).toFixed(1)} КБ превышает мягкий бюджет ${BUDGET_GZIP_CSS / 1024} КБ`);
   if (gzipJs > BUDGET_GZIP_JS) warn('[budget]', `gzip JS ${(gzipJs / 1024).toFixed(1)} КБ превышает мягкий бюджет ${BUDGET_GZIP_JS / 1024} КБ`);
+}
+
+/* ── 5b. registry.json: синхронность с манифестом, гайдом и исходниками ── */
+{
+  const regPath = path.join(DIST, 'registry.json');
+  const reg = buildRegistry();
+  if (!exists(regPath)) err('[registry]', 'нет dist/registry.json — запусти node tools/build.mjs');
+  else if (fs.readFileSync(regPath, 'utf8') !== serializeRegistry(reg)) {
+    err('[registry]', 'dist/registry.json устарел — запусти node tools/registry.mjs (или build)');
+  }
+  for (const { name, file } of definedComponents) {
+    if (!reg.components.some((c) => c.js.includes(name))) err(file, `JS-компонент «${name}» не попал в dist/registry.json`);
+  }
+  for (const c of reg.components) {
+    if (!c.files.length) err('[registry]', `у компонента «${c.id}» нет файлов`);
+    if (!c.root) err('[registry]', `у компонента «${c.id}» нет корневого селектора`);
+  }
+}
+
+/* ── 5c. TypeScript-декларации dist/ui-kit.d.ts: свежесть и проверка tsc ── */
+{
+  const dtsPath = path.join(DIST, 'ui-kit.d.ts');
+  const expected = buildTypes();
+  if (!exists(dtsPath)) err('[types]', 'нет dist/ui-kit.d.ts — запусти node tools/build.mjs');
+  else {
+    if (fs.readFileSync(dtsPath, 'utf8') !== expected) err('[types]', 'dist/ui-kit.d.ts устарел — запусти node tools/types.mjs (или build)');
+    const tscBin = path.join(rootDir, 'node_modules', 'typescript', 'bin', 'tsc');
+    if (exists(tscBin)) {
+      const res = spawnSync(process.execPath, [tscBin, '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2020', '--lib', 'ES2020,DOM', dtsPath], { encoding: 'utf8' });
+      if (res.status !== 0) err('[types]', 'ошибка tsc в dist/ui-kit.d.ts:\n' + ((res.stdout || '') + (res.stderr || '')).trim().slice(0, 800));
+    } else {
+      warn('[types]', 'typescript не установлен — синтаксис dist/ui-kit.d.ts не проверен (npm ci)');
+    }
+  }
 }
 
 /* ── 6. RTL: физические CSS-свойства (информационно, не ошибка) ───────── */

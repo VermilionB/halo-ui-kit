@@ -20,11 +20,16 @@
     "components",
     "zero-dependency"
   ],
+  "types": "./dist/ui-kit.d.ts",
   "exports": {
     "./ui-kit.css": "./dist/ui-kit.css",
-    "./ui-kit.js": "./dist/ui-kit.js",
+    "./ui-kit.js": {
+      "types": "./dist/ui-kit.d.ts",
+      "default": "./dist/ui-kit.js"
+    },
     "./ui-kit.min.css": "./dist/ui-kit.min.css",
     "./ui-kit.min.js": "./dist/ui-kit.min.js",
+    "./registry.json": "./dist/registry.json",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
@@ -39,6 +44,8 @@
   ],
   "scripts": {
     "build": "node tools/build.mjs",
+    "registry": "node tools/registry.mjs",
+    "types": "node tools/types.mjs",
     "check": "node tools/check.mjs",
     "verify": "node tools/build.mjs && node tools/check.mjs",
     "demo-audit": "node tools/demo-audit.mjs",
@@ -57,6 +64,7 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
   }
 }

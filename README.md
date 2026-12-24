@@ -12,7 +12,7 @@
 - **Спецификация (источник правды):** [`SPEC.md`](SPEC.md)
 - **Текущий статус и следующие шаги:** [`STATUS.md`](STATUS.md) · [`PLAN.md`](PLAN.md) (живой план итераций 2–4 и техдолга; итерации 2–3 закрыты, идёт итерация 4)
 - **История изменений:** [`CHANGELOG.md`](CHANGELOG.md)
-- **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt)
+- **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt) · машинно-читаемый реестр [`dist/registry.json`](dist/registry.json) (73 компонента: селекторы, data-атрибуты, API, события, локаль) · TypeScript-декларации [`dist/ui-kit.d.ts`](dist/ui-kit.d.ts)
 - **A11y-аудит и контраст:** [`docs/a11y-audit.md`](docs/a11y-audit.md)
 - **Повторный аудит v1.0 и сравнение с shadcn/ui:** [`docs/audit-1.0.md`](docs/audit-1.0.md)
 - **Инструкция для агентов по разработке кита:** [`AGENTS.md`](AGENTS.md)
@@ -157,8 +157,10 @@ demo/          демо-приложение «Halo» на компонента�
 ## Разработка
 
 ```bash
-node tools/build.mjs        # пересобрать dist
-node tools/check.mjs        # конвенции, i18n, синхронизация манифеста/гайда, свежесть сборки
+node tools/build.mjs        # пересобрать dist (css/js/min + registry.json)
+node tools/registry.mjs     # только dist/registry.json — реестр компонентов из манифеста, гайда и исходников
+node tools/types.mjs        # только dist/ui-kit.d.ts — TypeScript-декларации из реестра и ядра (проверка tsc в check)
+node tools/check.mjs        # конвенции, i18n, синхронизация манифеста/гайда/registry, свежесть сборки
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
 node tools/serve.mjs        # http://localhost:4173/showcase/  ·  http://localhost:4173/demo/
 node tools/qa.mjs           # полный QA (или npm test): 17 модулей tools/qa/*.mjs параллельно (QA_JOBS=3, ~3.5 мин): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion
@@ -187,7 +189,7 @@ CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `bu
 - **Итерация 1 (P0, v1.6):** `UIKit.locale` и i18n всех генерируемых микротекстов (50 ключей на тот момент, правило в `check.mjs`); `inert`-фон модальных слоёв (`UIKit.overlays.inertBackground`, вложенные слои, порталы и toast исключены); демо «Halo» переведено на `Header`, `Footer`, `Stat`, `Card`, `Modal`, `Drawer`, `CommandPalette` (⌘K); QA: 390-overflow по всем страницам, light-тема 1440 по всем страницам + демо; `LICENSE` (MIT), `package.json` (`license`, `exports`, `files`, `test`); `docs/audit-1.0.md`.
 - **Итерация 2 (P1, v1.7, волна 6):** 14 новых компонентов — `Toggle`, `ToggleGroup`, `Combobox`, `Calendar`, `DatePicker`, `InputOTP`, `Collapsible`, `AspectRatio`, `ScrollArea`, `Resizable`, `ContextMenu`, `HoverCard`, `NavigationMenu`, `Menubar`. `UIKit.locale` расширен до 67 ключей; QA-блок «Волна 6» (функциональные сценарии + мобильные 390) и прогон всех 68 страниц витрины на 390 и в light-теме 1440; гайд для агентов дополнен разделом 18, манифест/инвентарь — 66 компонентами.
 - **Итерация 3 (P1, v1.8, волна 7):** 7 новых компонентов — данные `DataTable` (сортировка, выбор, пагинация, загрузка, EmptyState) и `Chart` (SVG area/bar/line, оси, легенда, тултип, клавиатура, скрытая таблица); AI-чат — `Message`, `MessageScroller` (автопрокрутка + «К новым сообщениям»), `Attachment`, `CodeBlock` (нумерация строк, копирование с фолбэком), `Trace`. RTL: логические CSS-свойства, зеркалирование порталов (`overlays.place`, Select, ContextMenu), RTL-стрелки Slider/Calendar/NavigationMenu/Menubar, секция «RTL / направление» на `#/tokens` и QA-блок «RTL». `UIKit.locale` расширен до 87 ключей; 73 компонента (46 JS), 75 страниц витрины.
-- **Итерация 4 (в работе, SPEC v1.9):** **4A** — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions, OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. **4B** — QA разбит на 17 параллельных модулей `tools/qa/*.mjs` (~3.5 мин вместо ~12), unit-тесты на `node --test`, axe-core WCAG 2.1/2.2 AA + forced-colors + zoom 200% (`tools/a11y.mjs`, 0 нарушений на 77 страницах), скриншот-регрессия (`tools/visual.mjs`, 24 состояния), ревизия токенов (`docs/tokens-audit.md`), бюджеты размеров и перф-смоук (`tools/perf.mjs`); витрина и демо переведены на `.min`-сборку и ленивую загрузку демо. Дальше по `PLAN.md`: 4C (registry JSON / TypeScript / шрифты / npm), 4D (новые возможности).
+- **Итерация 4 (в работе, SPEC v1.9):** **4A** — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions, OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. **4B** — QA разбит на 17 параллельных модулей `tools/qa/*.mjs` (~3.5 мин вместо ~12), unit-тесты на `node --test`, axe-core WCAG 2.1/2.2 AA + forced-colors + zoom 200% (`tools/a11y.mjs`, 0 нарушений на 77 страницах), скриншот-регрессия (`tools/visual.mjs`, 24 состояния), ревизия токенов (`docs/tokens-audit.md`), бюджеты размеров и перф-смоук (`tools/perf.mjs`); витрина и демо переведены на `.min`-сборку и ленивую загрузку демо. **4C (часть)** — машинно-читаемый реестр `dist/registry.json` (73 компонента: селекторы, data-атрибуты, API, события, локаль) и TypeScript-декларации `dist/ui-kit.d.ts` (типизированные `UIKit`, API, события и ключи локали; проверка `tsc` в `check.mjs`). Дальше по `PLAN.md`: 4C (самохостинг шрифтов, npm/Release, песочница, MCP/CLI), 4D (новые возможности).
 - **Статус:** v1.0.0 (SPEC v1.9) — волны 0–5, итерации 1–3 завершены, идёт итерация 4: 73 компонента (46 JS), 75 страниц showcase, 0 runtime-зависимостей. План и техдолг — в `PLAN.md`.
 
 ## Язык движения
@@ -206,6 +208,19 @@ CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `bu
 Полные требования, инвентарь волн и Definition of Done — в [`SPEC.md`](SPEC.md).
 
 ## Использование в проектах
+
+### TypeScript
+
+Декларации лежат в `dist/ui-kit.d.ts` (экспорт `UIKit` + глобал `window.UIKit`): типизированы `UIKit.theme/accent/locale/motion/util/overlays/toast`, `UIKit.get(el, 'select')` (и ещё 29 документированных API компонентов возвращают точный тип), события `UIKit.EventName`, ключи локали `UIKit.LocaleKey`, id компонентов `UIKit.ComponentId`. Машинно-читаемый реестр — `dist/registry.json`.
+
+```ts
+import UIKit from 'ui-kit/ui-kit.js';           // или <script src="dist/ui-kit.js"> + /// <reference types="ui-kit" />
+UIKit.theme.set('light');                        // 'dark' | 'light' | 'auto'
+const select = UIKit.get(document.querySelector('select'), 'select');
+select?.open();
+UIKit.locale.set({ 'select.placeholder': 'Choose…' });
+UIKit.on(document, 'ui:themechange', (e) => console.log(e.detail.resolved));
+```
 
 ### Чистый HTML
 

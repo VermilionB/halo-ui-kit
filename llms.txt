@@ -5,8 +5,10 @@
 ## Для агентов
 
 - [Гайд для агентов](docs/agent-guide.md) — ГЛАВНЫЙ документ для работы с китом в проекте: правила, токены, инвентарь компонентов, разметка, события, API, локаль `UIKit.locale`, рецепты, анти-паттерны, чек-лист.
+- [Реестр компонентов](dist/registry.json) — машинно-читаемый JSON (`ui-kit/registry@1`): 73 компонента — id, категория, файлы, селекторы, классы, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали; генерируется `tools/registry.mjs`, проверяется `check.mjs`. Удобно для поиска компонента агентом/MCP/CLI.
+- [TypeScript-декларации](dist/ui-kit.d.ts) — `UIKit`, API компонентов (`UIKit.get(el, 'select')` и др.), события `UIKit.EventName`, ключи локали `UIKit.LocaleKey`, id компонентов `UIKit.ComponentId`.
 - [README](README.md) — обзор проекта, состав волн, инструменты разработки.
-- [SPEC](SPEC.md) — полные требования и конвенции (v1.8; источник правды при разработке самого кита).
+- [SPEC](SPEC.md) — полные требования и конвенции (v1.9; источник правды при разработке самого кита).
 - [A11y-аудит](docs/a11y-audit.md) — контраст AA, доступность, `inert`, ручной чек-лист.
 - [Аудит v1.0 и сравнение с shadcn/ui](docs/audit-1.0.md) — сильные стороны, пробелы, план итераций.
 
@@ -34,10 +36,11 @@
 ## Ключевые файлы
 
 - [dist/ui-kit.css](dist/ui-kit.css) — все стили (токены, компоненты, утилиты), слой `@layer`.
-- [dist/ui-kit.js](dist/ui-kit.js) — ядро и JS-компоненты (IIFE, глобал `UIKit`; `UIKit.locale`, `UIKit.overlays.inertBackground`).
+- [dist/ui-kit.js](dist/ui-kit.js) — ядро и JS-компоненты (IIFE, глобал `UIKit`; `UIKit.locale`, `UIKit.overlays.inertBackground`). Минифицированные версии для продакшна/CDN: `dist/ui-kit.min.css` (~32 КБ gzip) и `dist/ui-kit.min.js` (~73 КБ gzip).
+- [dist/registry.json](dist/registry.json) — машинно-читаемый реестр 73 компонентов (селекторы, data-атрибуты, API, события, локаль, файлы).
 - [docs/agent-guide.md](docs/agent-guide.md) — справочник для агента (инвентарь сверяется с манифестом чекером).
 - [showcase/index.html](showcase/index.html) — витрина с живыми примерами: 75 страниц, `#/button`, `#/select`, `#/combobox`, `#/calendar`, `#/date-picker`, `#/data-table`, `#/chart`, `#/message-scroller`, `#/code-block`, `#/tokens` (секция RTL), `#/gauge`, `#/prompt-bar`, `#/dashboard`, `#/pricing`, …
-- [PLAN.md](PLAN.md) — живой план итераций 2–3 и техдолга (итерации 2–3 закрыты, техдолг/P2 — в бэклоге).
+- [PLAN.md](PLAN.md) — живой план итераций 2–4 и техдолга (итерации 2–3 и волны 4A–4B закрыты, идёт волна 4C: DX/агенты).
 - [demo/index.html](demo/index.html) — демо-приложение «Halo» на компонентах кита: Header, Footer, Stat, PromptBar, Dashboard, Pricing, Modal, Drawer, CommandPalette (⌘K).
 - [src/](src/) — исходники компонентов (шапка каждого файла описывает разметку и API).
 - [LICENSE](LICENSE) — MIT.
