@@ -7,7 +7,7 @@
 ### Итерация 4, волна 4C (часть) — реестр и TypeScript (2026-12-24)
 - **Registry JSON:** `dist/registry.json` (`ui-kit/registry@1`, 93.8 КБ) — 73 компонента (46 с JS), 87 ключей локали, 84 события; генератор `tools/registry.mjs`, автозапись в `build.mjs`, проверка синхронности в `check.mjs`, `exports["./registry.json"]`.
 - **TypeScript:** `dist/ui-kit.d.ts` (18.2 КБ) — `UIKit` namespace + глобал, 30 API в `ComponentApiMap`, `LocaleKey`/`EventName`/`ComponentId`/`JsComponentName`; генератор `tools/types.mjs`, проверка `tsc --noEmit --strict` в `check.mjs`, `types`/условный `exports` в `package.json`, раздел TypeScript в README.
-- **Самохостинг шрифтов:** `src/fonts/` → `dist/fonts/` (9 woff2, 95.3 КБ, Geist / Geist Mono, SIL OFL) + `dist/ui-kit.fonts.css`; витрина/демо/лаунчер без Google Fonts (офлайн, 0 внешних запросов), `check.mjs` проверяет шрифты и лицензии; visual-baseline перегенерирован на Geist.
+- **Самохостинг шрифтов:** `src/fonts/` → `dist/fonts/` (9 woff2, 95.3 КБ, Geist / Geist Mono, SIL OFL) + `dist/ui-kit.fonts.css`; витрина/демо/лаунчер без Google Fonts (офлайн, 0 внешних запросов), `check.mjs` проверяет шрифты и лицензии; visual-baseline перегенерирован на Geist; скриншоты README и OG пересняты. Живой перф на Pages: showcase 192.9 КБ / 13 запросов / LCP 1.9 с, demo 184.7 КБ / 11 / 1.5 с (бюджеты ✓). Проверка npm: имя `halo-ui-kit` свободно, но `npm whoami` → ENEEDAUTH (нужен `npm adduser`/токен).
 
 ### Итерация 4, волна 4B — инженерное качество (2026-12-24)
 - **QA-модули:** `tools/qa.mjs` (оркестратор) + `tools/qa/harness.mjs` + 17 модулей `tools/qa/*.mjs`, параллельность `QA_JOBS=3`, буферизованный вывод; **222 ok / 0 fail за 202 с** (было ~12 мин).
@@ -148,7 +148,8 @@
 
 ## Открытые вопросы / Блокеры
 
-- Пока нет. (Для публикации в npm нужно проверить свободное имя пакета `ui-kit` и при необходимости выполнить `npm publish` — metadata `license/files/exports` уже готовы.)
+- **npm-публикация (4C):** имя `halo-ui-kit` свободно (registry 404), метаданные `license/files/exports/types` готовы, но на машине нет авторизации (`npm whoami` → ENEEDAUTH) — нужен `npm adduser` или `NPM_TOKEN` владельца; после публикации — тег `v1.0.0`, GitHub Release с `share/ui-kit-showcase.zip` и CDN-ссылки (jsDelivr/unpkg) в README.
+- **GitHub Release:** требует push тега и токен с правом `contents: write` (или `gh release create`); без него доступен только ручной запуск из вкладки Releases.
 
 ## Журнал решений (дата — решение — причина)
 
