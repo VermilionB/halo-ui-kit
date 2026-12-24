@@ -50,7 +50,14 @@ jobs:
       - name: QA (Playwright + Chrome headless)
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: node tools/qa.mjs
+        run: node tools/qa.mjs 2>&1 | tee qa.log
+
+      - name: QA failure details
+        if: failure()
+        run: |
+          if [ -f qa.log ]; then
+            node -e "const fs=require('fs');const t=fs.readFileSync('qa.log','utf8').replace(/\\x1b\\[[0-9;]*m/g,'');const f=t.split(/\\r?\\n/).filter(l=>l.includes('\\u2717'));const m=f.slice(0,20).join(' | ').replace(/%/g,'%25').replace(/\\r/g,'').replace(/\\n/g,'');console.log('::error title=QA failures::'+m);if(f.length)console.log(f.slice(0,20).join('\\n'));"
+          fi
 
       - name: A11y (axe-core, forced-colors, zoom 200%)
         env:

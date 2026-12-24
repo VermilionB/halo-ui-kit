@@ -18,7 +18,13 @@ export async function run(t) {
     else ok('песочница: кнопка «Песочница» в топбаре (aria-haspopup="dialog", aria-controls)');
 
     await page.locator('#sc-sandbox-open').click();
-    await sleep(500);
+    await page.waitForFunction(() => {
+      const d = document.querySelector('#sc-sandbox[open]');
+      const f = document.querySelector('#sc-sandbox-frame');
+      const st = document.querySelector('#sc-sandbox-status');
+      const doc = f && f.contentDocument;
+      return !!(d && st && /Готово/.test(st.textContent || '') && doc && doc.querySelector('.ui-btn'));
+    }, { timeout: 10000 }).catch(() => {});
     const opened = await page.evaluate(() => {
       const d = document.querySelector('#sc-sandbox');
       return {
@@ -54,7 +60,12 @@ export async function run(t) {
     /* 2. Редактирование разметки и атрибутов: превью обновляется, JS-компоненты монтируются */
     const custom = '<button type="button" class="ui-btn" data-variant="danger" id="sb-test">Песочница ОК</button>\n<div class="ui-slider" data-ui-slider data-min="0" data-max="10" data-value="4" aria-label="Тестовый ползунок"></div>';
     await page.locator('#sc-sandbox-code').fill(custom);
-    await sleep(800);
+    await page.waitForFunction(() => {
+      const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
+      const b = doc && doc.querySelector('#sb-test');
+      const slider = doc && doc.querySelector('.ui-slider');
+      return !!(b && b.getAttribute('data-variant') === 'danger' && b.textContent === 'Песочница ОК' && slider && slider.querySelector('[role="slider"]'));
+    }, { timeout: 10000 }).catch(() => {});
     const edited = await page.evaluate(() => {
       const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
       const b = doc.querySelector('#sb-test');
@@ -70,7 +81,11 @@ export async function run(t) {
 
     /* 3. Сброс возвращает исходный пример */
     await page.locator('#sc-sandbox-reset').click();
-    await sleep(500);
+    await page.waitForFunction(() => {
+      const v = document.querySelector('#sc-sandbox-code').value;
+      const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return /ui-btn/.test(v) && !/sb-test/.test(v) && doc && doc.querySelector('.ui-btn') && !doc.querySelector('#sb-test');
+    }, { timeout: 8000 }).catch(() => {});
     const resetVal = await page.evaluate(() => document.querySelector('#sc-sandbox-code').value);
     if (!/ui-btn/.test(resetVal) || /sb-test/.test(resetVal)) fail('песочница: «Сбросить» не вернул пример');
     else ok('песочница: «Сбросить» возвращает исходный пример разметки');
@@ -88,7 +103,7 @@ export async function run(t) {
 
     /* 5. Смена компонента: навигация витрины + подстановка его примера, диалог остаётся открытым */
     await page.locator('#sc-sandbox-component').selectOption('calendar');
-    await page.waitForFunction(() => location.hash === '#/calendar' && /ui-calendar/.test(document.querySelector('#sc-sandbox-code').value), { timeout: 6000 }).catch(() => {});
+    await page.waitForFunction(() => location.hash === '#/calendar' && /ui-calendar/.test(document.querySelector('#sc-sandbox-code').value), { timeout: 12000 }).catch(() => {});
     const switched = await page.evaluate(() => ({
       hash: location.hash,
       open: !!document.querySelector('#sc-sandbox[open]'),
@@ -101,7 +116,10 @@ export async function run(t) {
 
     /* 6. Тема меняется на лету (ui:themechange → превью перерисовывается) */
     await page.evaluate(() => UIKit.theme.set('light', { persist: false }));
-    await sleep(700);
+    await page.waitForFunction(() => {
+      const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui-theme') === 'light');
+    }, { timeout: 8000 }).catch(() => {});
     const lightTheme = await page.evaluate(() => {
       const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
       return doc && doc.documentElement ? doc.documentElement.getAttribute('data-ui-theme') : '';
@@ -109,11 +127,16 @@ export async function run(t) {
     if (lightTheme !== 'light') fail('песочница: превью не следует за темой (' + lightTheme + ')');
     else ok('песочница: превью следует за темой витрины (light)');
     await page.evaluate(() => UIKit.theme.set('dark', { persist: false }));
-    await sleep(350);
+    await page.waitForFunction(() => {
+      const doc = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui-theme') === 'dark');
+    }, { timeout: 8000 }).catch(() => {});
 
     /* 7. Закрытие по Escape: диалог закрыт, фокус вернулся на кнопку */
     await page.keyboard.press('Escape');
-    await sleep(300);
+    await page.waitForFunction(() => {
+      return !document.querySelector('#sc-sandbox[open]') && !document.documentElement.classList.contains('sc-modal-open') && document.activeElement && document.activeElement.id === 'sc-sandbox-open';
+    }, { timeout: 4000 }).catch(() => {});
     const closed = await page.evaluate(() => ({
       open: !!document.querySelector('#sc-sandbox[open]'),
       locked: document.documentElement.classList.contains('sc-modal-open'),
@@ -138,7 +161,10 @@ export async function run(t) {
     if (!box || box.width < 44 || box.height < 44) fail('песочница 390: кнопка в топбаре меньше тач-таргета 44px ' + JSON.stringify(box));
     else {
       await btn.click();
-      await sleep(450);
+      await page.waitForFunction(() => {
+        const d = document.querySelector('#sc-sandbox[open]');
+        return !!(d && d.querySelector('#sc-sandbox-code').value);
+      }, { timeout: 6000 }).catch(() => {});
       const st = await page.evaluate(() => {
         const d = document.querySelector('#sc-sandbox');
         const r = d ? d.getBoundingClientRect() : null;
