@@ -43,10 +43,10 @@
     }
   ],
   "counts": {
-    "components": 75,
-    "withJs": 47,
-    "localeKeys": 94,
-    "events": 86
+    "components": 76,
+    "withJs": 48,
+    "localeKeys": 95,
+    "events": 88
   },
   "components": [
     {
@@ -1671,6 +1671,58 @@
         "ui:menubar:select"
       ],
       "localeKeys": []
+    },
+    {
+      "id": "tree-view",
+      "title": "TreeView",
+      "category": "navigation",
+      "categoryTitle": "Навигация",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Дерево файлов/навигации: roving tabindex, стрелки, Home/End, сворачивание, single/multiple, API.",
+      "root": ".ui-tree",
+      "selectors": [
+        ".ui-tree",
+        "[data-ui-tree]"
+      ],
+      "classes": [
+        "ui-tree",
+        "ui-tree__chevron",
+        "ui-tree__chevron--leaf",
+        "ui-tree__group",
+        "ui-tree__item",
+        "ui-tree__label",
+        "ui-tree__meta",
+        "ui-tree__row"
+      ],
+      "dataAttributes": [
+        "data-label",
+        "data-multiple",
+        "data-node",
+        "data-open",
+        "data-selected",
+        "data-size",
+        "data-ui-tree",
+        "data-value"
+      ],
+      "js": [
+        "tree-view"
+      ],
+      "files": [
+        "src/primitives/tree-view/tree-view.css",
+        "src/primitives/tree-view/tree-view.js"
+      ],
+      "demo": "showcase/demos/tree-view.js",
+      "api": [
+        "UIKit.get(el, 'tree-view') → { values, select(v), toggle(v), expand(v, open?), collapseAll(), refresh() }."
+      ],
+      "events": [
+        "ui:tree-view:select",
+        "ui:tree-view:toggle"
+      ],
+      "localeKeys": [
+        "tree-view.label"
+      ]
     },
     {
       "id": "card",

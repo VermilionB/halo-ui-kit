@@ -345,7 +345,7 @@ UIKit.locale.set({
       return { interp, missing, removed, viaSetNull, afterReset, unknown: UIKit.locale.t('no.such.key') };
     });
 
-    const okLocale = baseInfo.defaults === 94
+    const okLocale = baseInfo.defaults === 95
       && baseInfo.select.trigLabel === 'Choose a value' && baseInfo.select.placeholder === 'Pick one…' && baseInfo.select.empty === 'No options'
       && baseInfo.stepper.input === 'Number' && baseInfo.stepper.down === 'Decrease' && baseInfo.stepper.up === 'Increase'
       && baseInfo.slider.join('|') === 'Value — min|Value — max'
@@ -374,7 +374,7 @@ UIKit.locale.set({
       && baseInfo.extra.codeCopied === 'Copied' && baseInfo.extra.codeError === 'Copy failed'
       && api.interp === 'One two' && api.missing === 'Page {n}' && api.removed === 'Выберите…' && api.viaSetNull === 'Выберите…' && api.afterReset === 'Выберите…' && api.unknown === 'no.such.key';
     if (!okLocale) fail('i18n: ' + JSON.stringify({ baseInfo, hOpen, hClosed, pagNext, promptStatus, confirmInfo, api }).slice(0, 1800));
-    else ok('i18n: UIKit.locale — 94 дефолта, set() до монтирования переопределяет Select/Stepper/Slider/Pagination/FileUpload/Dropdown/Popover/Gauge/Globe/CommandPalette/Toast/Header/PromptBar/Confirm/Resizable/InputOTP/Combobox/Calendar/DatePicker/ContextMenu/HoverCard/DataTable/Chart/MessageScroller/CodeBlock; {name}-интерполяция, set(null)/reset() возвращают русские дефолты, живой рендер пагинации и confirm используют словарь');
+    else ok('i18n: UIKit.locale — 95 дефолтов, set() до монтирования переопределяет Select/Stepper/Slider/Pagination/FileUpload/Dropdown/Popover/Gauge/Globe/CommandPalette/Toast/Header/PromptBar/Confirm/Resizable/InputOTP/Combobox/Calendar/DatePicker/ContextMenu/HoverCard/DataTable/Chart/MessageScroller/CodeBlock; {name}-интерполяция, set(null)/reset() возвращают русские дефолты, живой рендер пагинации и confirm используют словарь');
     if (errors.length) fail('i18n: ошибки консоли →\n    ' + errors.join('\n    '));
     else ok('i18n: консоль чистая');
     await context.close();

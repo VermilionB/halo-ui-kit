@@ -199,4 +199,95 @@ export async function run(t) {
     else ok('tag-input: консоль чистая');
     await context.close();
   }
+
+  /* TreeView: роли, выбор, клавиатура, сворачивание, multiple, API */
+  log('▸ Волна 4D — TreeView');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    await goto(page, '/showcase/#/tree-view');
+    await sleep(500);
+    const tv = () => page.evaluate(() => {
+      const root = document.querySelector('[data-tv-main]');
+      const multi = document.querySelector('[data-tv-multi]');
+      const info = (r) => r ? {
+        role: r.getAttribute('role'),
+        label: r.getAttribute('aria-label'),
+        multi: r.getAttribute('aria-multiselectable'),
+        items: r.querySelectorAll('.ui-tree__item').length,
+        selected: [...r.querySelectorAll('.ui-tree__item[aria-selected="true"]')].map((x) => x.getAttribute('data-value')),
+        expanded: [...r.querySelectorAll('.ui-tree__item[aria-expanded="true"]')].map((x) => x.getAttribute('data-value')),
+        tabbable: [...r.querySelectorAll('.ui-tree__item[tabindex="0"]')].map((x) => x.getAttribute('data-value')),
+        focus: document.activeElement && document.activeElement.getAttribute('data-value') ? document.activeElement.getAttribute('data-value') : ''
+      } : null;
+      return { main: info(root), multi: info(multi), out: (document.querySelector('[data-tv-out]') || {}).textContent || '' };
+    });
+    let st = await tv();
+    if (!st.main || st.main.role !== 'tree' || st.main.label !== 'Файлы проекта' || st.main.items < 9 || st.main.selected.join(',') !== 'src/app' || !st.main.expanded.includes('src/app') || st.main.tabbable.join(',') !== 'src/app') {
+      fail('tree-view: начальное состояние ' + JSON.stringify(st));
+    } else ok(`tree-view: role="tree", ${st.main.items} пунктов, выбран src/app, roving tabindex, ветки раскрыты по data-open`);
+
+    await page.locator('[data-tv-main] .ui-tree__label', { hasText: 'README.md' }).click();
+    await sleep(150);
+    st = await tv();
+    if (st.main.selected.join(',') !== 'README.md' || st.main.focus !== 'README.md' || !/README\.md/.test(st.out)) fail('tree-view: клик не выбрал README.md ' + JSON.stringify(st));
+    else ok('tree-view: клик по названию выбирает пункт (README.md), single-режим, событие select');
+
+    const compChev = page.locator('[data-tv-main] .ui-tree__item[data-value="src/components"] > .ui-tree__row .ui-tree__chevron');
+    await compChev.click();
+    await sleep(150);
+    st = await tv();
+    if (!st.main.expanded.includes('src/components') || !/раскрыто/.test(st.out)) fail('tree-view: клик по шеврону не раскрыл ветку ' + JSON.stringify(st.main));
+    else ok('tree-view: клик по шеврону раскрывает ветку (src/components), ui:tree-view:toggle');
+
+    await page.locator('[data-tv-main] .ui-tree__item[data-value="src/app"] > .ui-tree__row .ui-tree__label').click();
+    await sleep(120);
+    await page.keyboard.press('ArrowLeft');
+    await sleep(120);
+    st = await tv();
+    if (st.main.expanded.includes('src/app')) fail('tree-view: ArrowLeft не свернул ветку ' + JSON.stringify(st.main));
+    await page.keyboard.press('ArrowLeft');
+    await sleep(100);
+    st = await tv();
+    if (st.main.focus !== 'src') fail('tree-view: повторный ArrowLeft не перевёл фокус на родителя ' + JSON.stringify(st.main));
+    else ok('tree-view: ArrowLeft сворачивает ветку и переводит фокус на родителя');
+
+    await page.keyboard.press('Home');
+    await sleep(80);
+    const homeFocus = (await tv()).main.focus;
+    await page.keyboard.press('ArrowDown');
+    await sleep(80);
+    const downFocus = (await tv()).main.focus;
+    await page.keyboard.press('End');
+    await sleep(80);
+    const endFocus = (await tv()).main.focus;
+    if (homeFocus !== 'src' || downFocus !== 'src/app' || endFocus !== 'README.md') fail('tree-view: Home/ArrowDown/End ' + JSON.stringify({ homeFocus, downFocus, endFocus }));
+    else ok('tree-view: Home/End и стрелки перемещают фокус по видимым пунктам');
+
+    if (st.multi.role !== 'tree' || st.multi.multi !== 'true' || st.multi.selected.sort().join(',') !== 'export,read' || st.multi.tabbable.length !== 1) fail('tree-view: multiple начальное состояние ' + JSON.stringify(st.multi));
+    await page.locator('[data-tv-multi] .ui-tree__label', { hasText: 'Редактирование' }).click();
+    await sleep(120);
+    st = await tv();
+    if (!st.multi.selected.includes('write') || !st.multi.selected.includes('read')) fail('tree-view: multiple не добавляет выбранный ' + JSON.stringify(st.multi.selected));
+    await page.locator('[data-tv-multi] .ui-tree__label', { hasText: 'Чтение' }).click();
+    await sleep(120);
+    st = await tv();
+    if (st.multi.selected.includes('read') || !st.multi.selected.includes('write')) fail('tree-view: multiple не снимает выбранный ' + JSON.stringify(st.multi.selected));
+    else ok('tree-view: data-multiple — aria-multiselectable, клик переключает выбранные (write добавлен, read снят)');
+
+    await page.locator('[data-tv-select]').click();
+    await sleep(100);
+    await page.locator('[data-tv-collapse]').click();
+    await sleep(100);
+    st = await tv();
+    if (st.main.selected.join(',') !== 'README.md' || st.main.expanded.length !== 0) fail('tree-view: API select/collapseAll ' + JSON.stringify(st.main));
+    await page.locator('[data-tv-open]').click();
+    await sleep(100);
+    st = await tv();
+    if (!st.main.expanded.includes('src/components')) fail('tree-view: API expand не раскрыл ветку ' + JSON.stringify(st.main));
+    else ok('tree-view: API select/expand/collapseAll работают, фокус и aria-expanded согласованы');
+
+    if (errors.length) fail('tree-view: ошибки консоли → ' + errors.join('; '));
+    else ok('tree-view: консоль чистая');
+    await context.close();
+  }
 }

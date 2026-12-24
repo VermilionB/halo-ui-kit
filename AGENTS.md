@@ -1,6 +1,6 @@
 # AGENTS.md — инструкция для агента
 
-Проект: **ui-kit** — премиальная zero-dependency UI-библиотека (vanilla HTML/CSS/JS, v1.0.0, лицензия MIT; 75 компонентов, SPEC v1.9) + витрина `showcase/` (77 страниц) + демо-приложение `demo/` («Halo»).
+Проект: **ui-kit** — премиальная zero-dependency UI-библиотека (vanilla HTML/CSS/JS, v1.0.0, лицензия MIT; 76 компонентов, SPEC v1.9) + витрина `showcase/` (78 страниц) + демо-приложение `demo/` («Halo»).
 
 ## Прежде чем писать код
 

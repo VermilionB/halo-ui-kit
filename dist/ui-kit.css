@@ -5211,6 +5211,104 @@
   [dir="rtl"] .ui-trace__detail[open] > summary::before { transform: scaleX(-1) rotate(90deg); }
 }
 
+/* ── src/primitives/tree-view/tree-view.css ──────────────────── */
+/* ui-kit · TreeView (JS) — дерево навигации/файлов: roving tabindex, стрелки, Home/End, сворачивание, single/multiple.
+   Разметка:
+   <ul class="ui-tree" data-ui-tree data-label="Файлы" data-selected="src/app">
+     <li class="ui-tree__item" data-value="src" data-open>
+       <span class="ui-tree__label">src</span>
+       <ul class="ui-tree__group">
+         <li class="ui-tree__item" data-value="src/app"><span class="ui-tree__label">app</span></li>
+       </ul>
+     </li>
+   </ul>
+   Атрибуты: data-label (aria-label дерева), data-selected (значения через запятую), data-multiple
+   (aria-multiselectable + переключение выбранных), data-open у ветки (изначально раскрыта).
+   Клавиатура: ↑/↓ — видимые пункты, → — раскрыть/к первому ребёнку, ← — свернуть/к родителю,
+   Home/End — крайние, Enter — раскрыть/выбрать, Space — выбрать (в multiple — переключить).
+   События: ui:tree-view:select { value, values }, ui:tree-view:toggle { value, expanded }.
+   API: UIKit.get(el, 'tree-view') → { values, select(v), toggle(v), expand(v, open?), collapseAll(), refresh() }. */
+@layer ui.primitives {
+  .ui-tree, .ui-tree__group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--ui-font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ui-text);
+  }
+  .ui-tree__group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-inline-start: 12px;
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--ui-line);
+  }
+  .ui-tree__item[aria-expanded="false"] > .ui-tree__group { display: none; }
+  .ui-tree__row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding-inline: 4px 10px;
+    border-radius: var(--ui-radius-xs);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out), color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tree__row:hover { background-color: var(--ui-surface-hover); }
+  .ui-tree__item[aria-selected="true"] > .ui-tree__row {
+    background-color: var(--ui-accent-soft);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 32%, transparent);
+  }
+  .ui-tree__item:focus { outline: none; }
+  .ui-tree__item:focus-visible > .ui-tree__row {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 1px;
+  }
+  .ui-tree__chevron {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--ui-radius-2xs);
+    color: var(--ui-text-muted);
+    transition: transform var(--ui-dur-fast) var(--ui-ease-out), color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tree__chevron:hover { color: var(--ui-text); background-color: var(--ui-surface-active); }
+  .ui-tree__chevron svg { display: block; width: 14px; height: 14px; }
+  .ui-tree__chevron--leaf { visibility: hidden; pointer-events: none; }
+  .ui-tree__item[aria-expanded="true"] > .ui-tree__row .ui-tree__chevron { transform: rotate(90deg); }
+  .ui-tree__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-tree__meta {
+    flex: none;
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    color: var(--ui-text-dim);
+  }
+  .ui-tree[data-size="sm"] { font-size: 13px; }
+  .ui-tree[data-size="sm"] .ui-tree__row { min-height: 32px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-tree__row, .ui-tree__chevron { transition: none; }
+  }
+}
+
 /* ── src/effects/dot-field/dot-field.css ─────────────────────── */
 /* ui-kit · DotField — canvas-поле точек с подсветкой (SPEC 4.5, паттерн 8).
    Разметка: <div class="ui-dot-field" data-ui-dot-field data-layer="background" aria-hidden="true"></div>

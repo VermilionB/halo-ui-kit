@@ -1,9 +1,9 @@
 # ui-kit — гайд для агентов
 
 > Как пользоваться библиотекой `ui-kit` в проекте: подключение, правила, токены, компоненты, события, API и рецепты.
-> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 75 компонентов из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 2 из 4D: SplitButton, TagInput).
+> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 76 компонентов из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 3 из 4D: SplitButton, TagInput, TreeView).
 > Этот файл сверяется с `showcase/manifest.js` чекером `tools/check.mjs` — не удаляй маркеры `inventory` и не расходись с манифестом.
-> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 75 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
+> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 76 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
 > TypeScript: `dist/ui-kit.d.ts` (`tools/types.mjs`, проверка `tsc` в `check.mjs`) — `UIKit`, API компонентов через `UIKit.get`, события (`UIKit.EventName`), ключи локали (`UIKit.LocaleKey`), id компонентов (`UIKit.ComponentId`).
 > MCP и CLI: `node tools/mcp.mjs` (stdio MCP-сервер: `ui_kit_search`, `ui_kit_list_components`, `ui_kit_get_component`, `ui_kit_get_guide`, `ui_kit_locale_keys`, `ui_kit_setup`) и `node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp` — поиск компонента, его разметка/API/события/локаль/раздел гайда, установка сборки в проект. Живая песочница на витрине — кнопка «Песочница» в топбаре (редактор разметки + превью).
 
@@ -132,8 +132,9 @@ UIKit.locale.get();                          // объединённый сло�
 
 - Плейсхолдеры — `{name}`; `t(key, vars)` — псевдоним `get(key, vars)`; неизвестный ключ возвращает сам ключ.
 - API: `define(map)` (дефолты, обычно в компонентах), `set(map | null)` (переопределения; `null`/`undefined` очищают), `get(key?, vars?)`, `t(key, vars)`, `reset()`.
-- Все 94 ключа по компонентам:
+- Все 95 ключей по компонентам:
   - `tag-input.label | tag-input.placeholder | tag-input.remove` (`{tag}`) `| tag-input.added` (`{tag}`) `| tag-input.removed` (`{tag}`) `| tag-input.limit` (`{max}`) `| tag-input.duplicate` (`{tag}`)
+  - `tree-view.label`
   - `select.label | select.placeholder | select.empty`
   - `stepper.label | stepper.decrease | stepper.increase`
   - `slider.label | slider.rangeMin | slider.rangeMax` (плейсхолдер `{label}`)
@@ -214,7 +215,7 @@ UIKit.locale.get();                          // объединённый сло�
 
 ## 5. Инвентарь компонентов
 
-Все 75 компонентов в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 2 из итерации 4 (волна 4D: SplitButton, TagInput). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
+Все 76 компонентов в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 3 из итерации 4 (волна 4D: SplitButton, TagInput, TreeView). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
 
 <!-- inventory:start -->
 | id | Компонент | Группа | База | Статус |
@@ -287,6 +288,7 @@ UIKit.locale.get();                          // объединённый сло�
 | hover-card | HoverCard | overlays | `[data-ui-hover-card]` | ready |
 | navigation-menu | NavigationMenu | navigation | `[data-ui-navigation-menu]` | ready |
 | menubar | Menubar | navigation | `[data-ui-menubar]` | ready |
+| tree-view | TreeView | navigation | `.ui-tree` | ready |
 | data-table | DataTable | content | `[data-ui-data-table]` | ready |
 | chart | Chart | content | `[data-ui-chart]` | ready |
 | message | Message | ai | `.ui-message` | ready |
@@ -1400,6 +1402,20 @@ CSS-only карточка вложения: `.ui-attachment[data-state="ready|up
 
 ### Trace (`trace`)
 CSS-only трейс шагов агента на нативном `<details class="ui-trace" data-ui-trace open>`: `<summary class="ui-trace__summary">` с `__title`, `__meta` и `__chevron` (svg-стрелка; поворачивается при `open`, зеркалируется в RTL), затем `<ol class="ui-trace__steps">` с `<li class="ui-trace__step" data-status="pending|running|done|error">`. Внутри шага: `__marker` (рисуется CSS: точка / вращающееся кольцо / галочка / крестик; `aria-hidden`), `__step-body` → `__step-title` (можно с чипом `__tool`), `__step-text`, `__step-meta`, вложенный блок `__detail` (`div` или `<details>` с `<summary>` и `<pre>`). Между шагами — вертикальная линия; у `error` заголовок и маркер красные. Меняйте `data-status` в рантайме — перерисовка не нужна. Клавиатура и `open` — нативные (`Enter/Space`). Ключей локали нет.
+
+### TreeView (`tree-view`)
+`.ui-tree[data-ui-tree]` — семантическое дерево файлов/навигации (`role="tree"`, пункты `treeitem`, вложенные списки `group`); JS оборачивает подпись `.ui-tree__label` в `.ui-tree__row` с шевроном `.ui-tree__chevron` (клик по нему сворачивает ветку, клик по названию выбирает). Атрибуты корня: `data-label` (`aria-label`), `data-selected` (значения через запятую), `data-multiple` (`aria-multiselectable="true"`, переключение выбранных), `data-size="sm"`; у ветки `data-open` — изначально раскрыта. Клавиатура: `↑/↓` — видимые пункты, `→` — раскрыть/к первому ребёнку, `←` — свернуть/к родителю, `Home/End` — крайние, `Enter` — раскрыть/выбрать, `Space` — выбрать (в multiple — переключить); roving tabindex. События: `ui:tree-view:select { value, values }`, `ui:tree-view:toggle { value, expanded }`. API `UIKit.get(el, 'tree-view') → { values, select(v), toggle(v), expand(v, open?), collapseAll(), refresh() }`. Ключ локали: `tree-view.label`.
+
+```html
+<ul class="ui-tree" data-ui-tree data-label="Файлы проекта" data-selected="src/app">
+  <li class="ui-tree__item" data-value="src" data-open><span class="ui-tree__label">src</span>
+    <ul class="ui-tree__group">
+      <li class="ui-tree__item" data-value="src/app"><span class="ui-tree__label">app</span></li>
+    </ul>
+  </li>
+  <li class="ui-tree__item" data-value="README.md"><span class="ui-tree__label">README.md</span></li>
+</ul>
+```
 
 ### RTL / направление письма
 - **Включается атрибутом** `dir="rtl"` на `<html>` или на любом контейнере (например, `<section dir="rtl" lang="ar">`). Компоненты используют логические свойства (`inset-inline-*`, `margin-inline-*`, `padding-inline-*`, `border-inline-*`, `border-start-start-radius`, `text-align: start|end`), поэтому зеркалируются без переопределений.

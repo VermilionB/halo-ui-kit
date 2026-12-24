@@ -67,7 +67,8 @@ window.UIKIT_MANIFEST = {
         { id: 'command-palette', title: 'CommandPalette', status: 'ready', wave: 4, summary: 'Командная палитра ⌘K: поиск, группы, клавиатура, focus trap, API команд.' },
         { id: 'footer', title: 'Footer', status: 'ready', wave: 4, summary: 'Подвал сайта: бренд, колонки ссылок, нижняя полоса, адаптив.' },
         { id: 'navigation-menu', title: 'NavigationMenu', status: 'ready', wave: 6, summary: 'Навигация сайта с выпадающими мега-панелями: hover/click, клавиатура, мобильный аккордеон.' },
-        { id: 'menubar', title: 'Menubar', status: 'ready', wave: 6, summary: 'Панель меню приложения (Файл · Правка · Вид): roving focus, выпадающие меню, горячие клавиши.' }
+        { id: 'menubar', title: 'Menubar', status: 'ready', wave: 6, summary: 'Панель меню приложения (Файл · Правка · Вид): roving focus, выпадающие меню, горячие клавиши.' },
+        { id: 'tree-view', title: 'TreeView', status: 'ready', wave: 8, summary: 'Дерево файлов/навигации: roving tabindex, стрелки, Home/End, сворачивание, single/multiple, API.' }
       ]
     },
     {

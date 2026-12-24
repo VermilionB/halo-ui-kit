@@ -44,7 +44,7 @@ test('registry-api: гайд, локаль, setup', () => {
   assert.ok(getGuidePart('tokens').text.includes('## 4.'));
   assert.ok(getGuidePart('component', 'modal').text.includes('### Modal'));
   assert.throws(() => getGuidePart('component'));
-  assert.equal(localeKeys().count, 94);
+  assert.equal(localeKeys().count, 95);
   assert.deepEqual(localeKeys({ component: 'slider' }).keys, ['slider.label', 'slider.rangeMax', 'slider.rangeMin']);
   assert.ok(localeKeys({ query: 'pagination' }).keys.every((k) => k.startsWith('pagination.')));
   const setup = getSetup();
@@ -62,7 +62,7 @@ test('registry-api: installKit копирует сборку, шрифты, ти
     assert.ok(fs.existsSync(path.join(dir, 'fonts', 'geist-cyrillic.woff2')));
     assert.ok(res.snippet.includes('./ui-kit.min.js'));
     const reg = JSON.parse(fs.readFileSync(path.join(dir, 'registry.json'), 'utf8'));
-    assert.equal(reg.counts.components, 75);
+    assert.equal(reg.counts.components, 76);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

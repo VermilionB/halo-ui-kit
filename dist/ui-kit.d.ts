@@ -1,7 +1,7 @@
 /*! ui-kit v1.0.0 | TypeScript declarations for dist/ui-kit.js (global window.UIKit)
    Сгенерировано tools/types.mjs из dist/registry.json и ядра; не редактируй вручную.
    Подключение: `/// <reference types="ui-kit" />` или `import 'ui-kit/ui-kit.js'` (side-effect), затем `UIKit.*`.
-   Реестр компонентов: dist/registry.json (75 компонентов, 94 ключей локали, 89 событий). */
+   Реестр компонентов: dist/registry.json (76 компонентов, 95 ключей локали, 91 событий). */
 
 export as namespace UIKit;
 export = UIKit;
@@ -57,6 +57,7 @@ declare namespace UIKit {
     | "footer"
     | "navigation-menu"
     | "menubar"
+    | "tree-view"
     | "card"
     | "accordion"
     | "table"
@@ -141,7 +142,8 @@ declare namespace UIKit {
     | "toast"
     | "toggle"
     | "toggle-group"
-    | "tooltip";
+    | "tooltip"
+    | "tree-view";
   export type EventName =
     | "ui:accentchange"
     | "ui:accordion:change"
@@ -231,7 +233,9 @@ declare namespace UIKit {
     | "ui:toggle-group:change"
     | "ui:toggle:change"
     | "ui:tooltip:hide"
-    | "ui:tooltip:show";
+    | "ui:tooltip:show"
+    | "ui:tree-view:select"
+    | "ui:tree-view:toggle";
   export type LocaleKey =
     | "calendar.label"
     | "calendar.next"
@@ -326,7 +330,8 @@ declare namespace UIKit {
     | "tag-input.remove"
     | "tag-input.removed"
     | "toast.close"
-    | "toast.region";
+    | "toast.region"
+    | "tree-view.label";
 
   /** RGBA-цвет, как его возвращает UIKit.color()/UIKit.parseColor(). */
   interface Color { r: number; g: number; b: number; a: number }
@@ -334,7 +339,7 @@ declare namespace UIKit {
   interface AccentChangeDetail { accent: Accent }
   interface MotionChangeDetail { reduced: boolean }
 
-  /** Словарь микротекстов (94 ключей по умолчанию, русский). */
+  /** Словарь микротекстов (95 ключей по умолчанию, русский). */
   interface LocaleApi {
     define(map: Record<string, string>): LocaleApi;
     set(map: Record<string, string | null | undefined> | null): LocaleApi;
