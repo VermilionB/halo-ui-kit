@@ -1,8 +1,13 @@
 # STATUS
 
-Волна: 7 — завершена · **v1.0.0 выпущена** · **итерация 1 (P0, SPEC v1.6) завершена** · **итерация 2 (P1, SPEC v1.7, волна 6) завершена** · **итерация 3 (P1, SPEC v1.8, волна 7) завершена** · **итерация 4: волны 4A–4B завершены, 4C завершена (registry, TypeScript, шрифты, MCP/CLI, песочница; npm/GitHub Release отложены)** (73 компонента, 46 JS, 75 страниц витрины, демо «Halo» на компонентах кита, `UIKit.locale` 87 ключей, `inert`-фон, RTL (`dir="rtl"`), гайд для агентов, `dist/registry.json`, `dist/ui-kit.d.ts`, a11y-аудит + axe/forced-colors/zoom, скриншот-регрессия, unit-тесты, перф-смоук, живой план `PLAN.md`) | Обновлено: 2026-12-24
+Волна: 7 — завершена · **v1.0.0 выпущена** · **итерация 1 (P0, SPEC v1.6) завершена** · **итерация 2 (P1, SPEC v1.7, волна 6) завершена** · **итерация 3 (P1, SPEC v1.8, волна 7) завершена** · **итерация 4: волны 4A–4C завершены, 4D в работе (старт: ButtonGroup, SplitButton; npm/GitHub Release отложены)** (75 компонентов, 46 JS, 77 страниц витрины, демо «Halo» на компонентах кита, `UIKit.locale` 87 ключей, `inert`-фон, RTL (`dir="rtl"`), гайд для агентов, `dist/registry.json`, `dist/ui-kit.d.ts`, a11y-аудит + axe/forced-colors/zoom, скриншот-регрессия, unit-тесты, перф-смоук, живой план `PLAN.md`) | Обновлено: 2026-12-24
 
 ## Сделано
+
+### Итерация 4, волна 4D (старт) — ButtonGroup и SplitButton (2026-12-24)
+- **ButtonGroup** (CSS-only): `.ui-btn-group` — группа кнопок в общей пилюле, `data-size`, `data-orientation="vertical"`, `aria-pressed`/`aria-current`/`data-active`, иконки, мультивыбор; страница `#/button-group`.
+- **SplitButton** (CSS-only + DropdownMenu): `.ui-split-btn` — основное действие + шеврон с портальным меню, поворот шеврона, размеры/варианты/loading/disabled; страница `#/split-button`.
+- **Инвентарь:** 75 компонентов (46 JS), 77 страниц; гайд/README/llms/AGENTS обновлены; реестр/типы пересобраны; QA-модуль `wave8` (12 проверок, 19 модулей всего).
 
 ### Итерация 4, волна 4C (часть) — реестр и TypeScript (2026-12-24)
 - **Registry JSON:** `dist/registry.json` (`ui-kit/registry@1`, 93.8 КБ) — 73 компонента (46 с JS), 87 ключей локали, 84 события; генератор `tools/registry.mjs`, автозапись в `build.mjs`, проверка синхронности в `check.mjs`, `exports["./registry.json"]`.
@@ -144,10 +149,10 @@
 
 ## Следующие шаги (по приоритету)
 
-**Все волны 0–5, итерации 1–3 и волна 4C итерации 4 завершены — v1.0.0** (npm-публикация и GitHub Release отложены по решению пользователя). Повторный аудит и сравнение с shadcn/ui — в `docs/audit-1.0.md`. **Живой план — в `PLAN.md`** (следующая — волна 4D). Следующие шаги:
+**Все волны 0–5, итерации 1–3 и волны 4A–4C итерации 4 завершены — v1.0.0; идёт волна 4D** (npm-публикация и GitHub Release отложены по решению пользователя). Повторный аудит и сравнение с shadcn/ui — в `docs/audit-1.0.md`. **Живой план — в `PLAN.md`**. Следующие шаги:
 
-1. **Волна 4D — новые возможности (`PLAN.md`, по запросу):**
-   - **Формы:** `Combobox` с мультивыбором и чипами, `TreeView`, `Carousel`, `ButtonGroup`/`SplitButton`, `TagInput`.
+1. **Волна 4D — новые возможности (`PLAN.md`):**
+   - **Формы:** ✅ `ButtonGroup` / `SplitButton`; осталось: `Combobox` с мультивыбором и чипами, `TreeView`, `Carousel`, `TagInput`.
    - **Данные:** `DataTable` — мультисортировка, закрепление/ресайз колонок, серверная пагинация, inline-редактирование, экспорт CSV; `Chart` — donut/pie, stacked bars, спарклайны для `Stat`, экспорт PNG; `DatePicker` — время, пресеты периодов, несколько месяцев.
    - **AI-чат:** `Questionnaire`, цитаты-маркеры, reasoning-блок, prompt-suggestions, markdown в `Message`.
    - **Темы / i18n / контент:** пользовательский акцент через API, `data-density`, high-contrast; плюрализация `Intl.PluralRules`, локализованные даты, английская витрина; «What's new», рецепты, второе демо.

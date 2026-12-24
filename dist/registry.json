@@ -43,7 +43,7 @@
     }
   ],
   "counts": {
-    "components": 73,
+    "components": 75,
     "withJs": 46,
     "localeKeys": 87,
     "events": 84
@@ -107,6 +107,71 @@
         "src/primitives/icon-button/icon-button.css"
       ],
       "demo": "showcase/demos/icon-button.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "button-group",
+      "title": "ButtonGroup",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Группа кнопок-действий в общей пилюле: размеры, вертикальная, aria-pressed.",
+      "root": ".ui-btn-group",
+      "selectors": [
+        ".ui-btn-group"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-btn-group",
+        "ui-icon-btn"
+      ],
+      "dataAttributes": [
+        "data-active",
+        "data-icon-only",
+        "data-orientation",
+        "data-size"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/button-group/button-group.css"
+      ],
+      "demo": "showcase/demos/button-group.js",
+      "api": [],
+      "events": [],
+      "localeKeys": []
+    },
+    {
+      "id": "split-button",
+      "title": "SplitButton",
+      "category": "primitives",
+      "categoryTitle": "Примитивы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Основное действие + кнопка-шеврон с меню DropdownMenu.",
+      "root": ".ui-split-btn",
+      "selectors": [
+        ".ui-split-btn"
+      ],
+      "classes": [
+        "ui-btn",
+        "ui-split-btn"
+      ],
+      "dataAttributes": [
+        "data-dropdown-menu",
+        "data-dropdown-trigger",
+        "data-placement",
+        "data-size",
+        "data-ui-dropdown",
+        "data-variant"
+      ],
+      "js": [],
+      "files": [
+        "src/primitives/split-button/split-button.css"
+      ],
+      "demo": "showcase/demos/split-button.js",
       "api": [],
       "events": [],
       "localeKeys": []

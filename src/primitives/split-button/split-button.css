@@ -1,0 +1,54 @@
+/* ui-kit · SplitButton (CSS-only) — основное действие + кнопка-шеврон с меню (DropdownMenu).
+   Разметка:
+   <div class="ui-split-btn" data-size="md">
+     <button type="button" class="ui-btn" data-variant="primary">Опубликовать</button>
+     <div data-ui-dropdown data-placement="bottom-end">
+       <button type="button" class="ui-btn ui-icon-btn" data-variant="primary" data-dropdown-trigger
+               aria-label="Другие способы публикации">…шеврон…</button>
+       <div class="ui-dropdown" data-dropdown-menu role="menu" hidden>…пункты…</div>
+     </div>
+   </div>
+   Стилизует связку «пилюля в пилюле»; меню и клавиатуру обеспечивает компонент DropdownMenu ([data-ui-dropdown]).
+   Атрибуты: data-size="sm|lg" (по умолчанию md). События — ui:dropdown-menu:open/close/select. */
+@layer ui.primitives {
+  .ui-split-btn {
+    --ui-split-h: calc(var(--ui-control-h-md) - 6px);
+    --ui-split-fs: 14px;
+    --ui-split-px: var(--ui-space-4);
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-split-btn[data-size="sm"] { --ui-split-h: calc(var(--ui-control-h-sm) - 6px); --ui-split-fs: 13px; --ui-split-px: var(--ui-space-3); }
+  .ui-split-btn[data-size="lg"] { --ui-split-h: calc(var(--ui-control-h-lg) - 6px); --ui-split-fs: 15px; --ui-split-px: var(--ui-space-5); }
+
+  .ui-split-btn > [data-ui-dropdown] { display: inline-flex; align-items: stretch; }
+  .ui-split-btn > .ui-btn,
+  .ui-split-btn [data-dropdown-trigger] {
+    --ui-btn-h: var(--ui-split-h);
+    height: var(--ui-split-h);
+    border-radius: var(--ui-radius-full);
+    font-size: var(--ui-split-fs);
+  }
+  .ui-split-btn > .ui-btn { padding-inline: var(--ui-split-px); }
+  .ui-split-btn [data-dropdown-trigger] {
+    width: var(--ui-split-h);
+    min-width: var(--ui-split-h);
+    padding: 0;
+  }
+  .ui-split-btn [data-dropdown-trigger] svg {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-split-btn [data-dropdown-trigger][aria-expanded="true"] svg { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-split-btn [data-dropdown-trigger] svg { transition: none; }
+  }
+}

@@ -23,10 +23,11 @@ import * as wave5 from './qa/wave5.mjs';
 import * as pages from './qa/pages.mjs';
 import * as fileReduced from './qa/file-reduced.mjs';
 import * as sandbox from './qa/sandbox.mjs';
+import * as wave8 from './qa/wave8.mjs';
 
 await runSuite([
   core, wave1, wave2, demo,
   wave4Overlays, wave4Content, wave4Nav, wave4Forms,
   glass, i18n, wave6, wave7, rtl, search,
-  wave5, pages, fileReduced, sandbox
+  wave5, pages, fileReduced, sandbox, wave8
 ]);

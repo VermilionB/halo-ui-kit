@@ -1,7 +1,7 @@
 /*! ui-kit v1.0.0 | TypeScript declarations for dist/ui-kit.js (global window.UIKit)
    Сгенерировано tools/types.mjs из dist/registry.json и ядра; не редактируй вручную.
    Подключение: `/// <reference types="ui-kit" />` или `import 'ui-kit/ui-kit.js'` (side-effect), затем `UIKit.*`.
-   Реестр компонентов: dist/registry.json (73 компонентов, 87 ключей локали, 87 событий). */
+   Реестр компонентов: dist/registry.json (75 компонентов, 87 ключей локали, 87 событий). */
 
 export as namespace UIKit;
 export = UIKit;
@@ -21,6 +21,8 @@ declare namespace UIKit {
   export type ComponentId =
     | "button"
     | "icon-button"
+    | "button-group"
+    | "split-button"
     | "link"
     | "badge"
     | "avatar"

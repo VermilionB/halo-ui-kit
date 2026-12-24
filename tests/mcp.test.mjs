@@ -62,7 +62,7 @@ test('registry-api: installKit копирует сборку, шрифты, ти
     assert.ok(fs.existsSync(path.join(dir, 'fonts', 'geist-cyrillic.woff2')));
     assert.ok(res.snippet.includes('./ui-kit.min.js'));
     const reg = JSON.parse(fs.readFileSync(path.join(dir, 'registry.json'), 'utf8'));
-    assert.equal(reg.counts.components, 73);
+    assert.equal(reg.counts.components, 75);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
