@@ -1,9 +1,9 @@
 # ui-kit — гайд для агентов
 
 > Как пользоваться библиотекой `ui-kit` в проекте: подключение, правила, токены, компоненты, события, API и рецепты.
-> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 74 компонента из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 1 из 4D: SplitButton).
+> Версия кита: 1.0.0 · Язык интерфейсов: русский · Zero dependencies: vanilla CSS + JS, без сборки, работает с `file://`. Все 75 компонентов из инвентаря готовы (52 из v1.0 + 14 из итерации 2 + 7 из итерации 3 + 2 из 4D: SplitButton, TagInput).
 > Этот файл сверяется с `showcase/manifest.js` чекером `tools/check.mjs` — не удаляй маркеры `inventory` и не расходись с манифестом.
-> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 74 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
+> Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 75 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
 > TypeScript: `dist/ui-kit.d.ts` (`tools/types.mjs`, проверка `tsc` в `check.mjs`) — `UIKit`, API компонентов через `UIKit.get`, события (`UIKit.EventName`), ключи локали (`UIKit.LocaleKey`), id компонентов (`UIKit.ComponentId`).
 > MCP и CLI: `node tools/mcp.mjs` (stdio MCP-сервер: `ui_kit_search`, `ui_kit_list_components`, `ui_kit_get_component`, `ui_kit_get_guide`, `ui_kit_locale_keys`, `ui_kit_setup`) и `node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp` — поиск компонента, его разметка/API/события/локаль/раздел гайда, установка сборки в проект. Живая песочница на витрине — кнопка «Песочница» в топбаре (редактор разметки + превью).
 
@@ -132,7 +132,8 @@ UIKit.locale.get();                          // объединённый сло�
 
 - Плейсхолдеры — `{name}`; `t(key, vars)` — псевдоним `get(key, vars)`; неизвестный ключ возвращает сам ключ.
 - API: `define(map)` (дефолты, обычно в компонентах), `set(map | null)` (переопределения; `null`/`undefined` очищают), `get(key?, vars?)`, `t(key, vars)`, `reset()`.
-- Все 87 ключей по компонентам:
+- Все 94 ключа по компонентам:
+  - `tag-input.label | tag-input.placeholder | tag-input.remove` (`{tag}`) `| tag-input.added` (`{tag}`) `| tag-input.removed` (`{tag}`) `| tag-input.limit` (`{max}`) `| tag-input.duplicate` (`{tag}`)
   - `select.label | select.placeholder | select.empty`
   - `stepper.label | stepper.decrease | stepper.increase`
   - `slider.label | slider.rangeMin | slider.rangeMax` (плейсхолдер `{label}`)
@@ -213,7 +214,7 @@ UIKit.locale.get();                          // объединённый сло�
 
 ## 5. Инвентарь компонентов
 
-Все 74 компонента в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 1 из итерации 4 (волна 4D: SplitButton). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
+Все 75 компонентов в статусе `ready` — можно использовать: 52 из v1.0, 14 из итерации 2 (волна 6: Toggle, ToggleGroup, Combobox, Calendar, DatePicker, InputOTP, Collapsible, AspectRatio, ScrollArea, Resizable, ContextMenu, HoverCard, NavigationMenu, Menubar), 7 из итерации 3 (волна 7: DataTable, Chart, Message, MessageScroller, Attachment, CodeBlock, Trace) и 2 из итерации 4 (волна 4D: SplitButton, TagInput). Таблица сверяется с манифестом чекером (`tools/check.mjs`): при добавлении компонента в манифест его строка должна появиться и здесь.
 
 <!-- inventory:start -->
 | id | Компонент | Группа | База | Статус |
@@ -277,6 +278,7 @@ UIKit.locale.get();                          // объединённый сло�
 | calendar | Calendar | forms | `[data-ui-calendar]` | ready |
 | date-picker | DatePicker | forms | `[data-ui-date-picker]` | ready |
 | input-otp | InputOTP | forms | `[data-ui-input-otp]` | ready |
+| tag-input | TagInput | forms | `.ui-tag-input` | ready |
 | collapsible | Collapsible | content | `[data-ui-collapsible]` | ready |
 | aspect-ratio | AspectRatio | content | `.ui-aspect` | ready |
 | scroll-area | ScrollArea | content | `.ui-scroll-area` | ready |
@@ -1307,6 +1309,14 @@ document.addEventListener('ui:gauge:change', (e) => console.log(e.detail.percent
 
 ### InputOTP (`input-otp`)
 `.ui-otp[data-ui-input-otp][data-length="6"][data-mode="numeric|text"][data-name]` + настоящий `input.ui-otp__input[data-otp-input]` (можно не указывать — JS создаст). Ячейки `.ui-otp__slots` строятся по `data-length`; ввод/вставка/autofill идут через прозрачный input (`autocomplete="one-time-code"`, `inputmode`). Атрибуты: `data-label`, `data-required`, `data-disabled`, `data-readonly`, `aria-invalid="true"` на input. События `ui:input-otp:change { value, complete }`, `ui:input-otp:complete { value }`; API `{ value, set(v, { silent }), clear(opts), focus(), refresh() }`; ключ локали `input-otp.label`.
+
+### TagInput (`tag-input`)
+`.ui-tag-input[data-ui-tag-input]` — поле ввода тегов-чипов (JS строит внутри `.ui-tag-input__control`, чипы `.ui-tag-input__tag` с кнопками удаления и `<input class="ui-tag-input__field">`). Атрибуты корня: `data-value` (начальные теги через запятую), `data-name` (создаёт скрытый `input[type="hidden"]` для формы), `data-max` (лимит: поле получает `data-full`, лишние теги не добавляются), `data-separator` (по умолчанию `,`), `data-placeholder`, `data-label`, `data-size="sm|lg"`, `data-disabled`. Клавиатура: `Enter` или разделитель — добавить, `Backspace` в пустом поле — удалить последний тег, `Tab` — кнопки удаления; вставка списка через запятую/переносы добавляет несколько тегов; дубликаты (без учёта регистра) игнорируются. Событие `ui:tag-input:change { values }`; API `UIKit.get(el, 'tag-input') → { values, add(v), remove(v|index), clear(), refresh() }`. Ключи локали: `tag-input.label/placeholder/remove/added/removed/limit/duplicate`.
+
+```html
+<div class="ui-tag-input" data-ui-tag-input data-name="skills" data-value="Figma, React" data-max="6"
+     data-label="Навыки" data-placeholder="Добавить навык…"></div>
+```
 
 ### Combobox (`combobox`)
 `.ui-combobox[data-ui-combobox][data-mode="strict|free"][data-name][data-value]` → `.ui-combobox__control > input.ui-combobox__input[data-combobox-input]` + `.ui-combobox__popup[data-combobox-list][role="listbox"]` с `.ui-combobox__option[role="option"][data-value]` (внутри `__option-label` и `__option-meta`). JS создаёт кнопки toggle/clear, скрытый input для формы, фильтрует по подстроке (регистр/ё), управляет `aria-activedescendant`, `↑/↓/Home/End/Enter/Esc/Tab`. `strict` (по умолчанию) — только значение из списка; `free` — произвольный текст. Атрибуты: `data-clearable="false"`, `data-size="sm"`, `data-disabled`, `data-required`, `data-options='[{"value","label","meta","keywords"}]'` (если опции не в разметке). События `ui:combobox:open/close/change { value, label, source }`; API `{ value, label, open(), close(), toggle(), setOptions(list), setValue(v, { silent }), refresh() }`; ключи `combobox.*`.

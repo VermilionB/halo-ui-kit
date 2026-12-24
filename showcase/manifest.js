@@ -50,7 +50,8 @@ window.UIKIT_MANIFEST = {
         { id: 'combobox', title: 'Combobox', status: 'ready', wave: 6, summary: 'Поле с фильтруемым списком: strict/free, клавиатура, скрытый input для формы, setOptions/API.' },
         { id: 'calendar', title: 'Calendar', status: 'ready', wave: 6, summary: 'Календарь даты и диапазона: сетка role=grid, min/max, локаль, клавиатура, API.' },
         { id: 'date-picker', title: 'DatePicker', status: 'ready', wave: 6, summary: 'Поле даты/периода с портальным попапом Calendar: single/range, очистка, локализация, API.' },
-        { id: 'input-otp', title: 'InputOTP', status: 'ready', wave: 6, summary: 'Поле одноразового кода с ячейками: numeric/text, вставка, autofill, события change/complete.' }
+        { id: 'input-otp', title: 'InputOTP', status: 'ready', wave: 6, summary: 'Поле одноразового кода с ячейками: numeric/text, вставка, autofill, события change/complete.' },
+        { id: 'tag-input', title: 'TagInput', status: 'ready', wave: 8, summary: 'Поле тегов-чипов: Enter/запятая, Backspace, лимит, дубли, скрытый input для формы, API.' }
       ]
     },
     {

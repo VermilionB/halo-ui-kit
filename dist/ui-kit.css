@@ -4487,6 +4487,113 @@
   }
 }
 
+/* ── src/primitives/tag-input/tag-input.css ──────────────────── */
+/* ui-kit · TagInput (JS) — поле ввода тегов-чипов.
+   Разметка: <div class="ui-tag-input" data-ui-tag-input data-name="skills" data-value="Figma,React"
+                   data-max="6" data-placeholder="Добавить навык…" data-label="Навыки"></div>
+   Атрибуты: data-value (начальные теги через запятую), data-name (скрытый input для формы),
+   data-max (лимит), data-separator (по умолчанию «,»), data-placeholder, data-label,
+   data-size="sm|lg", data-disabled.
+   Клавиатура: Enter или разделитель — добавить тег; Backspace в пустом поле — удалить последний;
+   Tab — переход к кнопкам удаления; клик по полю фокусирует ввод; вставка списка через запятую/переносы.
+   Событие: ui:tag-input:change { values }. API: UIKit.get(el, 'tag-input') → { values, add(v), remove(v|i), clear(), refresh() }. */
+@layer ui.primitives {
+  .ui-tag-input { font-family: var(--ui-font-sans); }
+  .ui-tag-input__control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--ui-control-h-md);
+    padding: 5px 8px;
+    border-radius: var(--ui-radius-md);
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    cursor: text;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tag-input__control:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 34%, var(--ui-line-strong)), var(--ui-shadow-1);
+  }
+  .ui-tag-input__control:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), 0 0 0 3px var(--ui-accent-soft);
+  }
+  .ui-tag-input[data-full] .ui-tag-input__control {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-warning) 50%, var(--ui-line-strong)), var(--ui-shadow-1);
+  }
+  .ui-tag-input[data-disabled] .ui-tag-input__control {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+  .ui-tag-input__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    height: 30px;
+    padding-inline: 10px 4px;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-accent-soft);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 24%, transparent);
+    font-size: 13px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+  }
+  .ui-tag-input__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 220px;
+  }
+  .ui-tag-input__remove {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background-color: transparent;
+    color: inherit;
+    opacity: .65;
+    cursor: pointer;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out), background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tag-input__remove:hover { opacity: 1; background-color: color-mix(in srgb, var(--ui-accent) 18%, transparent); }
+  .ui-tag-input__remove:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 1px; }
+  .ui-tag-input__remove:disabled { cursor: not-allowed; }
+  .ui-tag-input__remove svg { display: block; width: 12px; height: 12px; }
+  .ui-tag-input__field {
+    flex: 1 1 120px;
+    min-width: 90px;
+    height: 32px;
+    padding: 0 4px;
+    border: 0;
+    background-color: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    outline: none;
+  }
+  .ui-tag-input__field::placeholder { color: var(--ui-text-dim); }
+  .ui-tag-input__field:disabled { cursor: not-allowed; }
+  .ui-tag-input[data-size="sm"] .ui-tag-input__control { min-height: var(--ui-control-h-sm); padding: 3px 6px; gap: 4px; }
+  .ui-tag-input[data-size="sm"] .ui-tag-input__tag { height: 26px; padding-inline: 8px 3px; font-size: 12px; }
+  .ui-tag-input[data-size="sm"] .ui-tag-input__remove { width: 20px; height: 20px; }
+  .ui-tag-input[data-size="sm"] .ui-tag-input__field { height: 28px; font-size: 13px; }
+  .ui-tag-input[data-size="lg"] .ui-tag-input__control { min-height: var(--ui-control-h-lg); padding: 7px 10px; }
+  .ui-tag-input[data-size="lg"] .ui-tag-input__tag { height: 34px; font-size: 14px; }
+  .ui-tag-input[data-size="lg"] .ui-tag-input__field { height: 36px; font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-tag-input__control, .ui-tag-input__remove { transition: none; }
+  }
+}
+
 /* ── src/primitives/textarea/textarea.css ────────────────────── */
 /* ui-kit · Textarea — многострочное поле (нативный <textarea class="ui-textarea">).
    Авто-рост: <textarea class="ui-textarea" data-ui-textarea required — JS-компонент textarea (textarea.js).

@@ -43,10 +43,10 @@
     }
   ],
   "counts": {
-    "components": 74,
-    "withJs": 46,
-    "localeKeys": 87,
-    "events": 85
+    "components": 75,
+    "withJs": 47,
+    "localeKeys": 94,
+    "events": 86
   },
   "components": [
     {
@@ -1132,6 +1132,64 @@
       ],
       "localeKeys": [
         "input-otp.label"
+      ]
+    },
+    {
+      "id": "tag-input",
+      "title": "TagInput",
+      "category": "forms",
+      "categoryTitle": "Формы",
+      "layer": "primitives",
+      "status": "ready",
+      "summary": "Поле тегов-чипов: Enter/запятая, Backspace, лимит, дубли, скрытый input для формы, API.",
+      "root": ".ui-tag-input",
+      "selectors": [
+        ".ui-tag-input",
+        "[data-ui-tag-input]"
+      ],
+      "classes": [
+        "ui-tag-input",
+        "ui-tag-input__control",
+        "ui-tag-input__field",
+        "ui-tag-input__remove",
+        "ui-tag-input__tag",
+        "ui-tag-input__text"
+      ],
+      "dataAttributes": [
+        "data-disabled",
+        "data-full",
+        "data-label",
+        "data-max",
+        "data-name",
+        "data-placeholder",
+        "data-separator",
+        "data-size",
+        "data-tag-remove",
+        "data-ui-tag-input",
+        "data-value"
+      ],
+      "js": [
+        "tag-input"
+      ],
+      "files": [
+        "src/primitives/tag-input/tag-input.css",
+        "src/primitives/tag-input/tag-input.js"
+      ],
+      "demo": "showcase/demos/tag-input.js",
+      "api": [
+        "UIKit.get(el, 'tag-input') → { values, add(v), remove(v|i), clear(), refresh() }."
+      ],
+      "events": [
+        "ui:tag-input:change"
+      ],
+      "localeKeys": [
+        "tag-input.added",
+        "tag-input.duplicate",
+        "tag-input.label",
+        "tag-input.limit",
+        "tag-input.placeholder",
+        "tag-input.remove",
+        "tag-input.removed"
       ]
     },
     {

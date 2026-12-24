@@ -113,4 +113,90 @@ export async function run(t) {
     else ok('data-table CSV: консоль чистая');
     await context.close();
   }
+
+  /* TagInput: чипы, Enter/запятая, дубли, Backspace, удаление, лимит, скрытый input, API */
+  log('▸ Волна 4D — TagInput');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    await goto(page, '/showcase/#/tag-input');
+    await sleep(450);
+    const tiInfo = () => page.evaluate(() => {
+      const root = document.querySelector('[data-ti-main]');
+      if (!root) return null;
+      return {
+        chips: [...root.querySelectorAll('.ui-tag-input__tag .ui-tag-input__text')].map((n) => n.textContent),
+        hidden: root.querySelector('input[type="hidden"]') ? root.querySelector('input[type="hidden"]').value : null,
+        out: (document.querySelector('[data-ti-out]') || {}).textContent || '',
+        full: root.hasAttribute('data-full'),
+        status: [...root.querySelectorAll('[role="status"]')].map((n) => n.textContent).join(' '),
+        removeLabel: root.querySelector('.ui-tag-input__remove') ? root.querySelector('.ui-tag-input__remove').getAttribute('aria-label') : '',
+        disabledField: !!document.querySelector('.ui-tag-input[data-disabled] .ui-tag-input__field') && document.querySelector('.ui-tag-input[data-disabled] .ui-tag-input__field').disabled
+      };
+    });
+    const initial = await tiInfo();
+    if (!initial || initial.chips.join(',') !== 'Figma,React' || initial.hidden !== 'Figma,React' || !/Удалить «Figma»/.test(initial.removeLabel) || !initial.disabledField) {
+      fail('tag-input: начальное состояние ' + JSON.stringify(initial));
+    } else ok('tag-input: 2 начальных чипа, скрытый input[name="skills"], aria-label удаления, disabled-поле');
+
+    const mainField = page.locator('[data-ti-main] .ui-tag-input__field');
+    await mainField.fill('Vue');
+    await mainField.press('Enter');
+    await sleep(120);
+    let st = await tiInfo();
+    if (st.chips.join(',') !== 'Figma,React,Vue' || st.hidden !== 'Figma,React,Vue' || !/Vue/.test(st.out)) fail('tag-input: Enter не добавил тег ' + JSON.stringify(st));
+    else ok('tag-input: Enter добавляет тег (Vue), скрытый input и ui:tag-input:change обновлены');
+
+    await mainField.fill('figma');
+    await mainField.press('Enter');
+    await sleep(100);
+    st = await tiInfo();
+    if (st.chips.length !== 3 || !/уже добавлен/.test(st.status)) fail('tag-input: дубликат не отловлен ' + JSON.stringify(st));
+    else ok('tag-input: дубликат (figma) не добавлен, live-статус озвучен');
+
+    await mainField.fill('Svelte');
+    await mainField.press(',');
+    await sleep(120);
+    st = await tiInfo();
+    if (st.chips.join(',') !== 'Figma,React,Vue,Svelte' || st.hidden !== 'Figma,React,Vue,Svelte') fail('tag-input: запятая не добавила тег ' + JSON.stringify(st));
+    else ok('tag-input: запятая добавляет тег (Svelte)');
+
+    await mainField.focus();
+    await mainField.press('Backspace');
+    await sleep(100);
+    st = await tiInfo();
+    if (st.chips.join(',') !== 'Figma,React,Vue') fail('tag-input: Backspace в пустом поле не удалил последний ' + JSON.stringify(st));
+    else ok('tag-input: Backspace в пустом поле удаляет последний тег');
+
+    await page.locator('[data-ti-main] .ui-tag-input__remove').nth(1).click();
+    await sleep(100);
+    st = await tiInfo();
+    if (st.chips.join(',') !== 'Figma,Vue' || !/удалён/.test(st.status)) fail('tag-input: клик по × не удалил React ' + JSON.stringify(st));
+    else ok('tag-input: кнопка × удаляет тег (React), фокус возвращается в поле');
+
+    /* API + лимит data-max="6" */
+    await page.locator('[data-ti-add]').click();
+    await page.locator('[data-ti-add]').click(); // Vue уже есть — дубликат, не добавится
+    await sleep(120);
+    st = await tiInfo();
+    if (st.chips.join(',') !== 'Figma,Vue') fail('tag-input: API add("Vue") ' + JSON.stringify(st));
+    await mainField.fill('Angular'); await mainField.press('Enter');
+    await mainField.fill('Go'); await mainField.press('Enter');
+    await mainField.fill('Rust'); await mainField.press('Enter');
+    await mainField.fill('Zig'); await mainField.press('Enter');
+    await mainField.fill('Extra'); await mainField.press('Enter');
+    await sleep(120);
+    st = await tiInfo();
+    if (st.chips.length !== 6 || !st.full || !/лимит тегов: 6/.test(st.status)) fail('tag-input: лимит data-max=6 ' + JSON.stringify(st));
+    else ok('tag-input: лимит 6 — data-full, седьмой тег не добавлен, live-статус о лимите');
+
+    await page.locator('[data-ti-clear]').click();
+    await sleep(120);
+    st = await tiInfo();
+    if (st.chips.length !== 0 || st.hidden !== '' || st.full) fail('tag-input: API clear() ' + JSON.stringify(st));
+    else ok('tag-input: API clear() очищает чипы, скрытый input и data-full');
+
+    if (errors.length) fail('tag-input: ошибки консоли → ' + errors.join('; '));
+    else ok('tag-input: консоль чистая');
+    await context.close();
+  }
 }

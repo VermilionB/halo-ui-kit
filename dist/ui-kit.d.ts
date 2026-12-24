@@ -1,7 +1,7 @@
 /*! ui-kit v1.0.0 | TypeScript declarations for dist/ui-kit.js (global window.UIKit)
    Сгенерировано tools/types.mjs из dist/registry.json и ядра; не редактируй вручную.
    Подключение: `/// <reference types="ui-kit" />` или `import 'ui-kit/ui-kit.js'` (side-effect), затем `UIKit.*`.
-   Реестр компонентов: dist/registry.json (74 компонентов, 87 ключей локали, 88 событий). */
+   Реестр компонентов: dist/registry.json (75 компонентов, 94 ключей локали, 89 событий). */
 
 export as namespace UIKit;
 export = UIKit;
@@ -46,6 +46,7 @@ declare namespace UIKit {
     | "calendar"
     | "date-picker"
     | "input-otp"
+    | "tag-input"
     | "header"
     | "tabs"
     | "breadcrumbs"
@@ -135,6 +136,7 @@ declare namespace UIKit {
     | "slider"
     | "stepper"
     | "tabs"
+    | "tag-input"
     | "textarea"
     | "toast"
     | "toggle"
@@ -222,6 +224,7 @@ declare namespace UIKit {
     | "ui:slider:input"
     | "ui:stepper:change"
     | "ui:tabs:change"
+    | "ui:tag-input:change"
     | "ui:themechange"
     | "ui:toast:close"
     | "ui:toast:show"
@@ -315,6 +318,13 @@ declare namespace UIKit {
     | "stepper.decrease"
     | "stepper.increase"
     | "stepper.label"
+    | "tag-input.added"
+    | "tag-input.duplicate"
+    | "tag-input.label"
+    | "tag-input.limit"
+    | "tag-input.placeholder"
+    | "tag-input.remove"
+    | "tag-input.removed"
     | "toast.close"
     | "toast.region";
 
@@ -324,7 +334,7 @@ declare namespace UIKit {
   interface AccentChangeDetail { accent: Accent }
   interface MotionChangeDetail { reduced: boolean }
 
-  /** Словарь микротекстов (87 ключей по умолчанию, русский). */
+  /** Словарь микротекстов (94 ключей по умолчанию, русский). */
   interface LocaleApi {
     define(map: Record<string, string>): LocaleApi;
     set(map: Record<string, string | null | undefined> | null): LocaleApi;

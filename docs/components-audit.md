@@ -28,6 +28,7 @@
 | `Stat` / `Odometer` | число-метрика | `Stat` — карточка показателя; `Odometer` — анимированный счётчик (эффект), может использоваться внутри `Stat`/`Pricing` |
 | `Link` / `Button` (`data-variant="link"`) | текстовая ссылка | `Link` — `<a class="ui-link">`; `button`-вариант — действие-кнопка. Разные элементы и поведение |
 | `IconButton` / `Button` | квадратная кнопка-иконка | `IconButton` — CSS-надстройка `.ui-btn.ui-icon-btn` над `Button` (своей логики нет) |
+| `TagInput` / `Combobox` / `Select` / `FileUpload` | чипы/поля с удалением элементов | `TagInput` — свободные теги (ввод, дубликаты, лимит, скрытый input для формы); `Combobox`/`Select` — выбор из готовых опций; `FileUpload` — файлы, не строки |
 | `Message` / `Card` | контейнер контента | `Message` — реплика чата (`data-role`, streaming, группы, вложения); `Card` — универсальная карточка |
 | `Sidebar` / `Drawer` | выдвижная панель на мобильных | `Sidebar` — часть навигационного каркаса страницы; `Drawer` — универсальный оверлей. На мобильном `Sidebar` использует те же `overlays`-хелперы |
 | `Spinner` / `Progress` / `Skeleton` | ожидание | `Spinner` — компактный индикатор; `Progress` — измеримый прогресс; `Skeleton` — плейсхолдер структуры |
