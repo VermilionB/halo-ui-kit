@@ -215,7 +215,7 @@ function checkSelectors(file, css) {
   }
 }
 
-for (const file of walk(SRC).filter((f) => f.endsWith('.css'))) {
+for (const file of walk(SRC).filter((f) => f.endsWith('.css') && !rel(f).startsWith('src/fonts/'))) {
   const css = fs.readFileSync(file, 'utf8');
   const isComponent = COMPONENT_DIRS.some((d) => rel(file).startsWith('src/' + d + '/'));
   const isTokens = rel(file) === 'src/styles/tokens.css';
@@ -446,6 +446,30 @@ if (!exists(distCss) || !exists(distJs) || !exists(distCssMin) || !exists(distJs
       if (res.status !== 0) err('[types]', 'ошибка tsc в dist/ui-kit.d.ts:\n' + ((res.stdout || '') + (res.stderr || '')).trim().slice(0, 800));
     } else {
       warn('[types]', 'typescript не установлен — синтаксис dist/ui-kit.d.ts не проверен (npm ci)');
+    }
+  }
+}
+
+/* ── 5d. Самохостинг шрифтов: dist/fonts/*.woff2 + OFL + dist/ui-kit.fonts.css ── */
+{
+  const fontsSrc = path.join(SRC, 'fonts');
+  const fontsDist = path.join(DIST, 'fonts');
+  const fontsCssSrc = path.join(fontsSrc, 'fonts.css');
+  const fontsCssDist = path.join(DIST, 'ui-kit.fonts.css');
+  if (exists(fontsCssSrc)) {
+    if (!exists(fontsCssDist)) err('[fonts]', 'нет dist/ui-kit.fonts.css — запусти node tools/build.mjs');
+    else {
+      const srcCss = fs.readFileSync(fontsCssSrc, 'utf8');
+      if (fs.readFileSync(fontsCssDist, 'utf8') !== srcCss) err('[fonts]', 'dist/ui-kit.fonts.css устарел — запусти node tools/build.mjs');
+      const faces = (srcCss.match(/@font-face\s*\{/g) || []).length;
+      const files = [...srcCss.matchAll(/url\('\.\/fonts\/([^']+)'\)/g)].map((m) => m[1]);
+      if (faces < 2 || !files.length) err('[fonts]', 'в fonts.css нет @font-face или ссылок на ./fonts/*.woff2');
+      for (const f of new Set(files)) {
+        if (!exists('src/fonts/' + f)) err('[fonts]', `fonts.css ссылается на отсутствующий src/fonts/${f}`);
+        if (!exists('dist/fonts/' + f)) err('[fonts]', `нет dist/fonts/${f} — запусти node tools/build.mjs`);
+      }
+      const ofl = ['OFL-Geist.txt', 'OFL-GeistMono.txt'];
+      for (const f of ofl) if (!exists('dist/fonts/' + f)) err('[fonts]', `нет лицензии dist/fonts/${f}`);
     }
   }
 }

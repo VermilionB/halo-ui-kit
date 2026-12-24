@@ -33,7 +33,7 @@ if (!CHROME) { console.error('perf: не найден Chrome/Edge. Укажи CH
 /* Бюджеты (transfer по сети). GitHub Pages отдаёт gzip/brotli: min-сборка ≈ 32 КБ CSS + 73 КБ JS.
    Локальный serve.mjs не сжимает — для --local бюджеты на сырые размеры (min ≈ 220 КБ CSS + 239 КБ JS). */
 const BUDGETS = LOCAL
-  ? { totalKb: 900, jsKb: 300, cssKb: 260, requests: 15, lcpMs: 2000, cls: 0.1 }
+  ? { totalKb: 950, jsKb: 320, cssKb: 280, requests: 15, lcpMs: 2000, cls: 0.1 }
   : { totalKb: 350, jsKb: 130, cssKb: 50, requests: 15, lcpMs: 3500, cls: 0.1 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

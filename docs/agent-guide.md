@@ -14,8 +14,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Шрифты необязательны: есть системный фолбэк -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+  <!-- Шрифты необязательны: есть системный фолбэк. Самохостинг Geist / Geist Mono (SIL OFL) -->
+  <link rel="stylesheet" href="dist/ui-kit.fonts.css">
   <link rel="stylesheet" href="dist/ui-kit.css">
 </head>
 <body class="ui-root">
@@ -29,7 +29,7 @@
 - `data-ui-accent`: `violet` (по умолчанию) | `mint` | `mono`. Атрибуты можно ставить на `<html>` или на любой контейнер (локальный скоуп).
 - `class="ui-root"` на `<body>` (или корне приложения) включает базовую типографику и сброс.
 - JS-компоненты монтируются автоматически (в т.ч. для HTML, вставленного позже, — через `MutationObserver`). Ручная инициализация не нужна.
-- Шрифты: `Geist` и `Geist Mono` — единственные; без них используется системный стек.
+- Шрифты: `Geist` и `Geist Mono` — единственные; без них используется системный стек. Самохостинг: `dist/ui-kit.fonts.css` + `dist/fonts/*.woff2` (9 сабсетов, ~95 КБ, SIL OFL, ленивая загрузка по `unicode-range`), без Google Fonts.
 
 Анти-FOUC (до первой отрисовки, в `<head>`):
 

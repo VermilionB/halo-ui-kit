@@ -104,6 +104,21 @@ fs.writeFileSync(path.join(DIST, 'ui-kit.min.js'), jsMin, 'utf8');
 const registry = writeRegistry();
 const dts = writeTypes();
 
+/* Самохостинг шрифтов Geist / Geist Mono (SIL OFL): src/fonts/*.woff2 + OFL → dist/fonts/, fonts.css → dist/ui-kit.fonts.css */
+const FONTS_SRC = path.join(SRC, 'fonts');
+const FONTS_DIST = path.join(DIST, 'fonts');
+let fontCount = 0, fontBytes = 0;
+if (exists(FONTS_SRC)) {
+  fs.rmSync(FONTS_DIST, { recursive: true, force: true });
+  fs.mkdirSync(FONTS_DIST, { recursive: true });
+  for (const name of fs.readdirSync(FONTS_SRC).sort((a, b) => a.localeCompare(b, 'en'))) {
+    if (!/\.(woff2|txt)$/.test(name)) continue;
+    fs.copyFileSync(path.join(FONTS_SRC, name), path.join(FONTS_DIST, name));
+    if (name.endsWith('.woff2')) { fontCount++; fontBytes += fs.statSync(path.join(FONTS_SRC, name)).size; }
+  }
+  fs.writeFileSync(path.join(DIST, 'ui-kit.fonts.css'), fs.readFileSync(path.join(FONTS_SRC, 'fonts.css'), 'utf8'), 'utf8');
+}
+
 const kb = (s) => (Buffer.byteLength(s, 'utf8') / 1024).toFixed(1) + ' КБ';
 const gz = (s) => (zlib.gzipSync(Buffer.from(s, 'utf8')).length / 1024).toFixed(1) + ' КБ';
 console.log(`ui-kit build v${pkg.version}`);
@@ -113,6 +128,7 @@ console.log(`  dist/ui-kit.min.css  ${kb(cssMin)}  gzip ${gz(cssMin)}`);
 console.log(`  dist/ui-kit.min.js   ${kb(jsMin)}  gzip ${gz(jsMin)}`);
 console.log(`  dist/registry.json   ${registry.counts.components} компонентов (${registry.counts.withJs} с JS), ${registry.counts.localeKeys} ключей локали, ${registry.counts.events} событий`);
 console.log(`  dist/ui-kit.d.ts     ${kb(dts)}  (TypeScript-декларации: UIKit, API, события, ключи локали)`);
+if (fontCount) console.log(`  dist/ui-kit.fonts.css + dist/fonts/  ${fontCount} woff2 (${(fontBytes / 1024).toFixed(1)} КБ, Geist / Geist Mono, SIL OFL)`);
 if (!cssFiles.length || !jsFiles.length) {
   console.error('Ошибка: нет исходников для сборки.');
   process.exit(1);
