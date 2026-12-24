@@ -92,13 +92,17 @@ export async function run(t) {
 
     /* 4. Ширина превью 390 */
     await page.locator('#sc-sandbox [data-sb-width="390"]').click();
-    await sleep(150);
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame');
+      const r = f ? f.getBoundingClientRect().width : 0;
+      return r >= 380 && r <= 394;
+    }, { timeout: 3000 }).catch(() => {});
     const widthState = await page.evaluate(() => ({
       w: document.querySelector('#sc-sandbox-stage').getAttribute('data-width'),
       pressed: document.querySelector('#sc-sandbox [data-sb-width="390"]').getAttribute('aria-pressed'),
       frameW: Math.round(document.querySelector('#sc-sandbox-frame').getBoundingClientRect().width)
     }));
-    if (widthState.w !== '390' || widthState.pressed !== 'true' || widthState.frameW > 392) fail('песочница: переключатель ширины 390 не сработал ' + JSON.stringify(widthState));
+    if (widthState.w !== '390' || widthState.pressed !== 'true' || widthState.frameW > 396 || widthState.frameW < 360) fail('песочница: переключатель ширины 390 не сработал ' + JSON.stringify(widthState));
     else ok(`песочница: ширина превью переключается (390 → ${widthState.frameW}px)`);
 
     /* 5. Смена компонента: навигация витрины + подстановка его примера, диалог остаётся открытым */
