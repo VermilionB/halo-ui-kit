@@ -447,8 +447,6 @@
         "data-placement",
         "data-size",
         "data-state",
-        "data-ui-accent",
-        "data-ui-theme",
         "data-variant"
       ],
       "js": [
@@ -570,7 +568,6 @@
         "data-block",
         "data-instant",
         "data-size",
-        "data-ui-mounted",
         "data-ui-segmented",
         "data-value"
       ],
@@ -1022,10 +1019,8 @@
         "data-range",
         "data-side",
         "data-today",
-        "data-ui-accent",
         "data-ui-calendar",
         "data-ui-date-picker",
-        "data-ui-theme",
         "data-value",
         "data-week-start"
       ],
@@ -1646,8 +1641,7 @@
         "data-multiple",
         "data-open",
         "data-ready",
-        "data-ui-accordion",
-        "data-ui-mounted"
+        "data-ui-accordion"
       ],
       "js": [
         "accordion"
@@ -1831,7 +1825,6 @@
         "data-open",
         "data-ready",
         "data-ui-collapsible",
-        "data-ui-mounted",
         "data-variant"
       ],
       "js": [
@@ -2782,9 +2775,7 @@
         "data-context-menu",
         "data-open",
         "data-tone",
-        "data-ui-accent",
         "data-ui-context-menu",
-        "data-ui-theme",
         "data-value"
       ],
       "js": [
@@ -2840,9 +2831,7 @@
         "data-hover-card-trigger",
         "data-open",
         "data-side",
-        "data-ui-accent",
         "data-ui-hover-card",
-        "data-ui-theme",
         "data-width"
       ],
       "js": [

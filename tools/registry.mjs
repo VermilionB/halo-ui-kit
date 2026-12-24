@@ -128,7 +128,7 @@ export function buildRegistry() {
       ...[...cssSrc.matchAll(/data-[a-z][a-z0-9-]*/g)].map((m) => m[0]),
       ...[...jsSrc.matchAll(/data-[a-z][a-z0-9-]*/g)].map((m) => m[0]),
       ...(base ? [...base.matchAll(/data-[a-z][a-z0-9-]*/g)].map((m) => m[0]) : [])
-    ]).filter((a) => a !== 'data-ui');
+    ]).filter((a) => !['data-ui', 'data-ui-theme', 'data-ui-accent', 'data-ui-mounted'].includes(a));
 
     /* События: из исходников (все ui:*) + из гайда только с префиксом компонента */
     const events = uniqSorted([

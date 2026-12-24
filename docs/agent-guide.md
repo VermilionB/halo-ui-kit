@@ -5,6 +5,7 @@
 > Этот файл сверяется с `showcase/manifest.js` чекером `tools/check.mjs` — не удаляй маркеры `inventory` и не расходись с манифестом.
 > Машинно-читаемый реестр: `dist/registry.json` (`ui-kit/registry@1`, генерируется `tools/registry.mjs`, синхронность проверяет `tools/check.mjs`) — по каждому из 73 компонентов: id, категория, файлы, корневой селектор, селекторы, классы `.ui-*`, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали. Подключение: `import registry from 'ui-kit/registry.json'` (или `dist/registry.json`).
 > TypeScript: `dist/ui-kit.d.ts` (`tools/types.mjs`, проверка `tsc` в `check.mjs`) — `UIKit`, API компонентов через `UIKit.get`, события (`UIKit.EventName`), ключи локали (`UIKit.LocaleKey`), id компонентов (`UIKit.ComponentId`).
+> MCP и CLI: `node tools/mcp.mjs` (stdio MCP-сервер: `ui_kit_search`, `ui_kit_list_components`, `ui_kit_get_component`, `ui_kit_get_guide`, `ui_kit_locale_keys`, `ui_kit_setup`) и `node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp` — поиск компонента, его разметка/API/события/локаль/раздел гайда, установка сборки в проект. Живая песочница на витрине — кнопка «Песочница» в топбаре (редактор разметки + превью).
 
 ## 1. Подключение (30 секунд)
 

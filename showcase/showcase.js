@@ -333,11 +333,204 @@
     }
 
     window.scrollTo(0, 0);
-    mainEl.focus({ preventScroll: true });
+    if (!document.querySelector('.sc-sandbox[open]')) mainEl.focus({ preventScroll: true });
+  }
+
+  /* ── Песочница: редактор разметки с живым превью ───────────────────── */
+  function initSandbox() {
+    var openBtn = $('#sc-sandbox-open');
+    if (!openBtn || typeof HTMLDialogElement === 'undefined') return;
+    var baseCss = new URL('../dist/ui-kit.min.css', location.href).href;
+    var baseJs = new URL('../dist/ui-kit.min.js', location.href).href;
+    var fontsCss = new URL('../dist/ui-kit.fonts.css', location.href).href;
+    var CLOSE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    var FALLBACK = '<button type="button" class="ui-btn" data-variant="primary">Кнопка</button>';
+    var components = items.filter(function (it) { return it.id !== 'intro' && it.id !== 'tokens'; });
+
+    var dlg = document.createElement('dialog');
+    dlg.className = 'sc-sandbox';
+    dlg.id = 'sc-sandbox';
+    dlg.setAttribute('aria-labelledby', 'sc-sandbox-title');
+    dlg.innerHTML =
+      '<div class="sc-sandbox__head">' +
+        '<div>' +
+          '<h2 class="sc-sandbox__title" id="sc-sandbox-title">Песочница</h2>' +
+          '<p class="sc-sandbox__sub">Редактируйте разметку и атрибуты выбранного компонента — живое превью обновляется на лету. Скрипт кита и компоненты монтируются автоматически.</p>' +
+        '</div>' +
+        '<button type="button" class="ui-btn ui-icon-btn" data-variant="secondary" data-size="sm" id="sc-sandbox-close" aria-label="Закрыть песочницу">' + CLOSE_ICON + '</button>' +
+      '</div>' +
+      '<div class="sc-sandbox__bar">' +
+        '<label class="sc-sandbox__field"><span>Компонент</span><select class="ui-select" id="sc-sandbox-component" data-size="sm" data-native="true"></select></label>' +
+        '<label class="sc-sandbox__field sc-sandbox__field--grow"><span>Пример разметки</span><select class="ui-select" id="sc-sandbox-example" data-size="sm" data-native="true"></select></label>' +
+        '<div class="sc-sandbox__widths" role="group" aria-label="Ширина превью">' +
+          '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-width="full" aria-pressed="true">Авто</button>' +
+          '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-width="768" aria-pressed="false">768</button>' +
+          '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-width="390" aria-pressed="false">390</button>' +
+        '</div>' +
+        '<button type="button" class="ui-btn" data-variant="ghost" data-size="sm" id="sc-sandbox-reset">Сбросить</button>' +
+        '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" id="sc-sandbox-copy">Скопировать разметку</button>' +
+      '</div>' +
+      '<div class="sc-sandbox__body">' +
+        '<div class="sc-sandbox__editor">' +
+          '<label class="sc-sandbox__label" for="sc-sandbox-code">Разметка (HTML)</label>' +
+          '<textarea class="sc-sandbox__code" id="sc-sandbox-code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>' +
+          '<p class="sc-sandbox__hint">Меняйте <code>class</code>, <code>data-variant</code>, <code>data-size</code>, <code>data-ui-*</code> — превью перерисуется. Разметка выполняется в изолированном <code>&lt;iframe&gt;</code>.</p>' +
+        '</div>' +
+        '<div class="sc-sandbox__preview-wrap">' +
+          '<div class="sc-sandbox__preview-head"><span class="sc-sandbox__label">Живое превью</span><span class="sc-sandbox__status" id="sc-sandbox-status" role="status" aria-live="polite"></span></div>' +
+          '<div class="sc-sandbox__stage" id="sc-sandbox-stage" data-width="full"><iframe class="sc-sandbox__frame" id="sc-sandbox-frame" title="Живое превью разметки" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(dlg);
+
+    var compSel = $('#sc-sandbox-component', dlg);
+    var exampleSel = $('#sc-sandbox-example', dlg);
+    var codeEl = $('#sc-sandbox-code', dlg);
+    var frame = $('#sc-sandbox-frame', dlg);
+    var stage = $('#sc-sandbox-stage', dlg);
+    var statusEl = $('#sc-sandbox-status', dlg);
+    var resetBtn = $('#sc-sandbox-reset', dlg);
+    var copyBtn = $('#sc-sandbox-copy', dlg);
+
+    var groupsHtml = '';
+    manifest.groups.forEach(function (g) {
+      var opts = (g.items || []).filter(function (it) { return it.id !== 'intro' && it.id !== 'tokens'; });
+      if (!opts.length) return;
+      groupsHtml += '<optgroup label="' + esc(g.title) + '">' +
+        opts.map(function (it) { return '<option value="' + esc(it.id) + '">' + esc(it.title) + ' · ' + esc(it.id) + '</option>'; }).join('') + '</optgroup>';
+    });
+    compSel.innerHTML = groupsHtml;
+
+    var state = { examples: [], index: 0, poll: 0, timer: 0, copyTimer: 0 };
+
+    function pageExamples() {
+      /* В примерах витрины бывают иллюстративные <script> с плейсхолдером `el` — в песочнице
+         оставляем только разметку: JS-компоненты ядро монтирует само по data-ui-* атрибутам. */
+      return $$('.sc-page-body .sc-example__code code').map(function (n) {
+        return String(n.textContent || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }).filter(Boolean);
+    }
+
+    function srcdocFor(code) {
+      var accent = document.documentElement.getAttribute('data-ui-accent') || UIKit.accent.get() || 'violet';
+      var theme = UIKit.theme.resolved();
+      return '<!doctype html><html lang="ru" data-ui-theme="' + esc(theme) + '" data-ui-accent="' + esc(accent) + '"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<link rel="stylesheet" href="' + esc(fontsCss) + '"><link rel="stylesheet" href="' + esc(baseCss) + '">' +
+        '<style>html,body{margin:0}body{padding:24px;min-height:100vh;box-sizing:border-box;background:var(--ui-bg);color:var(--ui-text);font-family:var(--ui-font-sans)}</style>' +
+        /* Скрипт кита — в head, чтобы inline-скрипты из примера (например, Calendar) могли обращаться к UIKit */
+        '<script src="' + esc(baseJs) + '"><\/script>' +
+        '</head><body class="ui-root">' + code + '</body></html>';
+    }
+
+    function updatePreview() {
+      clearTimeout(state.timer);
+      var code = codeEl.value;
+      statusEl.textContent = 'Обновление…';
+      frame.onload = function () {
+        var lines = code ? code.split('\n').length : 0;
+        statusEl.textContent = 'Готово · ' + lines + ' ' + (lines % 10 === 1 && lines % 100 !== 11 ? 'строка' : (lines % 10 >= 2 && lines % 10 <= 4 && (lines % 100 < 10 || lines % 100 >= 20) ? 'строки' : 'строк'));
+      };
+      frame.srcdoc = srcdocFor(code);
+    }
+
+    function fillExamples(list, reset) {
+      state.examples = list.length ? list.slice() : [FALLBACK];
+      if (reset) state.index = 0;
+      if (state.index >= state.examples.length) state.index = 0;
+      exampleSel.innerHTML = state.examples.map(function (ex, i) {
+        var lines = ex.split('\n').length;
+        return '<option value="' + i + '">Пример ' + (i + 1) + ' · ' + lines + ' строк</option>';
+      }).join('');
+      exampleSel.disabled = state.examples.length < 2;
+      exampleSel.value = String(state.index);
+      codeEl.value = state.examples[state.index];
+      updatePreview();
+    }
+
+    function loadFor(id, focusSelect) {
+      if (!byId[id]) id = 'button';
+      compSel.value = id;
+      clearInterval(state.poll);
+      function grab() {
+        if (currentId() !== id) return false;
+        var ex = pageExamples();
+        if (!ex.length) return false;
+        fillExamples(ex, true);
+        return true;
+      }
+      if (grab()) return;
+      if (currentId() !== id) location.hash = '#/' + id;
+      var tries = 0;
+      state.poll = setInterval(function () {
+        tries++;
+        if (currentId() === id && grab()) { clearInterval(state.poll); return; }
+        if (tries > 100) { clearInterval(state.poll); fillExamples([FALLBACK], true); }
+      }, 50);
+    }
+
+    function openSandbox() {
+      var id = currentId();
+      dlg.showModal();
+      document.documentElement.classList.add('sc-modal-open');
+      statusEl.textContent = '';
+      if (id === 'intro' || id === 'tokens' || !byId[id]) {
+        loadFor('button', true);
+      } else {
+        compSel.value = id;
+        var ex = pageExamples();
+        if (ex.length) fillExamples(ex, true); else loadFor(id, true);
+      }
+    }
+
+    openBtn.addEventListener('click', openSandbox);
+    $('#sc-sandbox-close', dlg).addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('sc-modal-open');
+      clearInterval(state.poll);
+      clearTimeout(state.timer);
+      statusEl.textContent = '';
+    });
+    compSel.addEventListener('change', function () { loadFor(compSel.value, true); });
+    exampleSel.addEventListener('change', function () {
+      state.index = Number(exampleSel.value) || 0;
+      codeEl.value = state.examples[state.index] || '';
+      updatePreview();
+    });
+    codeEl.addEventListener('input', function () {
+      statusEl.textContent = 'Редактирование…';
+      clearTimeout(state.timer);
+      state.timer = setTimeout(updatePreview, 220);
+    });
+    resetBtn.addEventListener('click', function () {
+      clearTimeout(state.timer);
+      codeEl.value = state.examples[state.index] || '';
+      updatePreview();
+    });
+    copyBtn.addEventListener('click', function () {
+      var ok = legacyCopy(codeEl.value);
+      copyBtn.textContent = ok ? 'Скопировано' : 'Не удалось скопировать';
+      clearTimeout(state.copyTimer);
+      state.copyTimer = setTimeout(function () { copyBtn.textContent = 'Скопировать разметку'; }, 1500);
+    });
+    $$('[data-sb-width]', dlg).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var w = b.getAttribute('data-sb-width');
+        stage.setAttribute('data-width', w);
+        $$('[data-sb-width]', dlg).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    document.addEventListener('ui:themechange', function () { if (dlg.open) updatePreview(); });
   }
 
   buildNav();
   syncControls();
+  initSandbox();
   if (!location.hash) history.replaceState(null, '', '#/intro');
   window.addEventListener('hashchange', render);
   /* Первый рендер — после boot ядра (DOMContentLoaded), чтобы авто-монтирование

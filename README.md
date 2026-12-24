@@ -12,7 +12,8 @@
 - **Спецификация (источник правды):** [`SPEC.md`](SPEC.md)
 - **Текущий статус и следующие шаги:** [`STATUS.md`](STATUS.md) · [`PLAN.md`](PLAN.md) (живой план итераций 2–4 и техдолга; итерации 2–3 закрыты, идёт итерация 4)
 - **История изменений:** [`CHANGELOG.md`](CHANGELOG.md)
-- **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt) · машинно-читаемый реестр [`dist/registry.json`](dist/registry.json) (73 компонента: селекторы, data-атрибуты, API, события, локаль) · TypeScript-декларации [`dist/ui-kit.d.ts`](dist/ui-kit.d.ts)
+- **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt) · машинно-читаемый реестр [`dist/registry.json`](dist/registry.json) (73 компонента: селекторы, data-атрибуты, API, события, локаль) · TypeScript-декларации [`dist/ui-kit.d.ts`](dist/ui-kit.d.ts) · MCP-сервер `tools/mcp.mjs` и CLI `tools/cli.mjs` (поиск/список/установка компонентов)
+- **Песочница на витрине:** кнопка «Песочница» в топбаре — редактирование разметки и атрибутов выбранного компонента с живым превью в iframe (тема/акцент следуют за витриной)
 - **A11y-аудит и контраст:** [`docs/a11y-audit.md`](docs/a11y-audit.md)
 - **Повторный аудит v1.0 и сравнение с shadcn/ui:** [`docs/audit-1.0.md`](docs/audit-1.0.md)
 - **Инструкция для агентов по разработке кита:** [`AGENTS.md`](AGENTS.md)
@@ -163,7 +164,7 @@ node tools/types.mjs        # только dist/ui-kit.d.ts — TypeScript-де�
 node tools/check.mjs        # конвенции, i18n, синхронизация манифеста/гайда/registry, свежесть сборки
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
 node tools/serve.mjs        # http://localhost:4173/showcase/  ·  http://localhost:4173/demo/
-node tools/qa.mjs           # полный QA (или npm test): 17 модулей tools/qa/*.mjs параллельно (QA_JOBS=3, ~3.5 мин): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion
+node tools/qa.mjs           # полный QA (или npm test): 18 модулей tools/qa/*.mjs параллельно (QA_JOBS=3, 234 проверки, ~3.3 мин): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion, песочница
 npm run unit                # unit-тесты чистых функций (node --test): pageItems, snapValue, formatSize, даты, interpolate, matchesQuery
 npm run a11y                # axe-core WCAG 2.1/2.2 AA по 75 страницам витрины + демо + лаунчеру, forced-colors, zoom 200%
 npm run visual              # скриншот-регрессия (24 состояния: dark/light/390; эталон — tests/visual/baseline; обновить: npm run visual:update)
@@ -171,6 +172,29 @@ npm run perf                # перф-смоук живой витрины на
 node tools/pages.mjs        # собрать _site/ для GitHub Pages
 node tools/og.mjs           # перегенерировать OG-превью (showcase/og-image.png, demo/og-image.png)
 node tools/screens.mjs      # перегенерировать скриншоты для README (docs/screenshots/)
+node tools/cli.mjs search date   # CLI по реестру: list | search | show | guide | locale | setup | install | mcp
+node tools/mcp.mjs          # MCP-сервер (stdio JSON-RPC 2.0) для Claude Desktop / Cursor / OpenCode
+```
+
+### MCP и CLI для агентов
+
+`tools/mcp.mjs` — MCP-сервер без зависимостей над `dist/registry.json` и `docs/agent-guide.md` (stdio, JSON-RPC 2.0, newline-delimited + Content-Length). Инструменты: `ui_kit_search`, `ui_kit_list_components`, `ui_kit_get_component` (полная карточка + раздел гайда + HTML-примеры), `ui_kit_get_guide` (`setup/rules/tokens/inventory/recipes/checklist/rtl/component`), `ui_kit_locale_keys`, `ui_kit_setup`.
+
+```json
+{
+  "mcpServers": {
+    "ui-kit": { "command": "node", "args": ["D:/Projects/ui-kit/tools/mcp.mjs"] }
+  }
+}
+```
+
+CLI `tools/cli.mjs` (`npm run cli -- ...`) умеет то же из терминала и умеет установить готовую сборку в проект:
+
+```bash
+node tools/cli.mjs search date
+node tools/cli.mjs show select            # селекторы, классы, data-*, API, события, локаль, раздел гайда
+node tools/cli.mjs install ./vendor/ui-kit --fonts   # ui-kit.min.css/js, шрифты, d.ts, registry.json + сниппет
+node tools/cli.mjs list --js --json
 ```
 
 `tools/qa.mjs` (оркестратор + модули `tools/qa/*.mjs`), `a11y.mjs`, `visual.mjs`, `perf.mjs`, `og.mjs`, `screens.mjs` — dev-инструменты (devDependencies: `playwright-core` — использует установленный Chrome/Edge, путь можно задать через `CHROME_PATH`; `axe-core` — WCAG-аудит; `esbuild` — только для минификации при сборке). В потребительскую сборку они не попадают. Витрина и демо подключают минифицированные `dist/ui-kit.min.*`, а демо-страницы витрины грузятся лениво (`showcase/demos/<id>.js`) — первый экран укладывается в ~150 КБ gzip и 8 запросов.
@@ -189,7 +213,7 @@ CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `bu
 - **Итерация 1 (P0, v1.6):** `UIKit.locale` и i18n всех генерируемых микротекстов (50 ключей на тот момент, правило в `check.mjs`); `inert`-фон модальных слоёв (`UIKit.overlays.inertBackground`, вложенные слои, порталы и toast исключены); демо «Halo» переведено на `Header`, `Footer`, `Stat`, `Card`, `Modal`, `Drawer`, `CommandPalette` (⌘K); QA: 390-overflow по всем страницам, light-тема 1440 по всем страницам + демо; `LICENSE` (MIT), `package.json` (`license`, `exports`, `files`, `test`); `docs/audit-1.0.md`.
 - **Итерация 2 (P1, v1.7, волна 6):** 14 новых компонентов — `Toggle`, `ToggleGroup`, `Combobox`, `Calendar`, `DatePicker`, `InputOTP`, `Collapsible`, `AspectRatio`, `ScrollArea`, `Resizable`, `ContextMenu`, `HoverCard`, `NavigationMenu`, `Menubar`. `UIKit.locale` расширен до 67 ключей; QA-блок «Волна 6» (функциональные сценарии + мобильные 390) и прогон всех 68 страниц витрины на 390 и в light-теме 1440; гайд для агентов дополнен разделом 18, манифест/инвентарь — 66 компонентами.
 - **Итерация 3 (P1, v1.8, волна 7):** 7 новых компонентов — данные `DataTable` (сортировка, выбор, пагинация, загрузка, EmptyState) и `Chart` (SVG area/bar/line, оси, легенда, тултип, клавиатура, скрытая таблица); AI-чат — `Message`, `MessageScroller` (автопрокрутка + «К новым сообщениям»), `Attachment`, `CodeBlock` (нумерация строк, копирование с фолбэком), `Trace`. RTL: логические CSS-свойства, зеркалирование порталов (`overlays.place`, Select, ContextMenu), RTL-стрелки Slider/Calendar/NavigationMenu/Menubar, секция «RTL / направление» на `#/tokens` и QA-блок «RTL». `UIKit.locale` расширен до 87 ключей; 73 компонента (46 JS), 75 страниц витрины.
-- **Итерация 4 (в работе, SPEC v1.9):** **4A** — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions, OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. **4B** — QA разбит на 17 параллельных модулей `tools/qa/*.mjs` (~3.5 мин вместо ~12), unit-тесты на `node --test`, axe-core WCAG 2.1/2.2 AA + forced-colors + zoom 200% (`tools/a11y.mjs`, 0 нарушений на 77 страницах), скриншот-регрессия (`tools/visual.mjs`, 24 состояния), ревизия токенов (`docs/tokens-audit.md`), бюджеты размеров и перф-смоук (`tools/perf.mjs`); витрина и демо переведены на `.min`-сборку и ленивую загрузку демо. **4C (часть)** — машинно-читаемый реестр `dist/registry.json` (73 компонента: селекторы, data-атрибуты, API, события, локаль), TypeScript-декларации `dist/ui-kit.d.ts` (типизированные `UIKit`, API, события и ключи локали; проверка `tsc` в `check.mjs`), самохостинг шрифтов Geist / Geist Mono (`dist/ui-kit.fonts.css` + `dist/fonts/*.woff2`, SIL OFL, без Google Fonts). Дальше по `PLAN.md`: 4C (npm/Release, песочница, MCP/CLI), 4D (новые возможности).
+- **Итерация 4 (в работе, SPEC v1.9):** **4A** — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions, OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. **4B** — QA разбит на параллельные модули `tools/qa/*.mjs` (18 модулей, 234 проверки, ~3.3 мин вместо ~12), unit-тесты на `node --test` (12), axe-core WCAG 2.1/2.2 AA + forced-colors + zoom 200% (`tools/a11y.mjs`, 0 нарушений на 77 страницах), скриншот-регрессия (`tools/visual.mjs`, 24 состояния), ревизия токенов (`docs/tokens-audit.md`), бюджеты размеров и перф-смоук (`tools/perf.mjs`); витрина и демо переведены на `.min`-сборку и ленивую загрузку демо. **4C (часть)** — машинно-читаемый реестр `dist/registry.json` (73 компонента: селекторы, data-атрибуты, API, события, локаль), TypeScript-декларации `dist/ui-kit.d.ts` (типизированные `UIKit`, API, события и ключи локали; проверка `tsc` в `check.mjs`), самохостинг шрифтов Geist / Geist Mono (`dist/ui-kit.fonts.css` + `dist/fonts/*.woff2`, SIL OFL, без Google Fonts), MCP-сервер и CLI над реестром, онлайн-песочница на витрине. npm-публикация и GitHub Release отложены (нужен доступ/токен). Дальше по `PLAN.md`: 4D (новые возможности).
 - **Статус:** v1.0.0 (SPEC v1.9) — волны 0–5, итерации 1–3 завершены, идёт итерация 4: 73 компонента (46 JS), 75 страниц showcase, 0 runtime-зависимостей. План и техдолг — в `PLAN.md`.
 
 ## Язык движения

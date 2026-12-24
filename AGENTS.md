@@ -34,10 +34,14 @@ node tools/check.mjs        # линт конвенций, i18n, манифес�
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
 node tools/qa.mjs           # полный Playwright-QA (модули tools/qa/*.mjs параллельно; волны 1–7, RTL, 1440/390, темы, контраст, a11y, file://)
 npm test                    # = node tools/qa.mjs
-npm run unit                # unit-тесты чистых функций (tests/*.test.mjs, node --test)
+npm run unit                # unit-тесты (tests/*.test.mjs, node --test): чистые функции + registry-api/CLI/MCP (12 тестов)
 npm run a11y                # axe-core WCAG 2.1/2.2 AA по всем страницам + forced-colors + zoom 200%
 npm run visual              # скриншот-регрессия (эталон Windows; обновить: npm run visual:update)
 npm run perf                # перф-смоук GitHub Pages (локально: node tools/perf.mjs --local)
+node tools/cli.mjs search date   # CLI по dist/registry.json: list|search|show|guide|locale|setup|install|mcp (--json)
+node tools/mcp.mjs          # MCP-сервер (stdio JSON-RPC 2.0) поверх реестра и гайда — для MCP-клиентов
 ```
+
+Песочница витрины (`#/button` → кнопка «Песочница» в топбаре) — редактор разметки с живым превью в iframe; QA-модуль `tools/qa/sandbox.mjs`. Скриншот-регрессия `visual` привязана к Windows-шрифтам (в CI не запускается); после UI-правок витрины обновляй эталон `npm run visual:update` и скриншоты `npm run screens` / `npm run og`.
 
 Сценарии QA лежат в `tools/qa/*.mjs` (`export const name`, `export async function run(t)`), стенд и пул — `tools/qa/harness.mjs`; `QA_JOBS=3` задаёт параллельность. Чистые функции — в `src/core/pure.js` (`UIKit.util.*`, тесты `tests/pure.test.mjs`); новую чистую логику добавляй туда, а не в замыкание компонента.

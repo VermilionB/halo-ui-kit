@@ -7,6 +7,7 @@
 - [Гайд для агентов](docs/agent-guide.md) — ГЛАВНЫЙ документ для работы с китом в проекте: правила, токены, инвентарь компонентов, разметка, события, API, локаль `UIKit.locale`, рецепты, анти-паттерны, чек-лист.
 - [Реестр компонентов](dist/registry.json) — машинно-читаемый JSON (`ui-kit/registry@1`): 73 компонента — id, категория, файлы, селекторы, классы, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали; генерируется `tools/registry.mjs`, проверяется `check.mjs`. Удобно для поиска компонента агентом/MCP/CLI.
 - [TypeScript-декларации](dist/ui-kit.d.ts) — `UIKit`, API компонентов (`UIKit.get(el, 'select')` и др.), события `UIKit.EventName`, ключи локали `UIKit.LocaleKey`, id компонентов `UIKit.ComponentId`.
+- [MCP-сервер](tools/mcp.mjs) (`node tools/mcp.mjs`, stdio JSON-RPC 2.0) и [CLI](tools/cli.mjs) (`node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp`) — поиск/список/установка компонентов агентом поверх `dist/registry.json`.
 - [README](README.md) — обзор проекта, состав волн, инструменты разработки.
 - [SPEC](SPEC.md) — полные требования и конвенции (v1.9; источник правды при разработке самого кита).
 - [A11y-аудит](docs/a11y-audit.md) — контраст AA, доступность, `inert`, ручной чек-лист.
