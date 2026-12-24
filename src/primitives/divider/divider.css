@@ -1,0 +1,41 @@
+/* ui-kit · Divider — разделитель.
+   <hr class="ui-divider"> · с подписью <div class="ui-divider ui-divider--label" role="separator"><span>или</span></div>
+   вертикальный: ui-divider--vertical (в flex-строке, align-self: stretch). */
+
+@layer ui.primitives {
+  .ui-divider {
+    flex: none;
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--ui-line);
+  }
+
+  .ui-divider--vertical {
+    width: 1px;
+    height: auto;
+    min-height: 1em;
+    align-self: stretch;
+  }
+
+  .ui-divider--label {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    height: auto;
+    background: none;
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-text-caption);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .ui-divider--label::before,
+  .ui-divider--label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ui-line);
+  }
+}

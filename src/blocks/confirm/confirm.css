@@ -1,0 +1,9 @@
+/* ui-kit · Confirm — диалог подтверждения (обёртка над Modal, стили наследует от .ui-modal).
+   Здесь только уточнения для компактного alertdialog: ширина 420px и чуть плотнее ритм. */
+
+@layer ui.blocks {
+  .ui-confirm .ui-modal__panel { --ui-modal-w: 420px; }
+  .ui-confirm .ui-modal__head { padding-bottom: var(--ui-space-1); }
+  .ui-confirm .ui-modal__desc { margin-top: 6px; }
+  .ui-confirm .ui-modal__foot { padding-top: var(--ui-space-2); }
+}

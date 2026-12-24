@@ -1,0 +1,72 @@
+/* ui-kit · Avatar — аватар: инициалы или <img>, статус, группа.
+   Размеры: sm 32 · md 40 (по умолчанию) · lg 48 · xl 64. Тон: accent (по умолчанию) · neutral. */
+
+@layer ui.primitives {
+  .ui-avatar {
+    --ui-avatar-size: 40px;
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-avatar-size);
+    height: var(--ui-avatar-size);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-accent) 15%, var(--ui-surface));
+    color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 24%, transparent);
+    font-family: var(--ui-font-sans);
+    font-size: calc(var(--ui-avatar-size) * .37);
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1;
+    letter-spacing: .02em;
+    vertical-align: middle;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ui-avatar[data-size="sm"] { --ui-avatar-size: 32px; }
+  .ui-avatar[data-size="lg"] { --ui-avatar-size: 48px; }
+  .ui-avatar[data-size="xl"] { --ui-avatar-size: 64px; }
+
+  .ui-avatar > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .ui-avatar[data-tone="neutral"] {
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+
+  .ui-avatar__status {
+    --ui-avatar-status: var(--ui-success);
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: 30%;
+    height: 30%;
+    min-width: 9px;
+    min-height: 9px;
+    border-radius: 50%;
+    background: var(--ui-avatar-status);
+    box-shadow: 0 0 0 2px var(--ui-bg);
+  }
+  .ui-avatar__status[data-status="away"] { --ui-avatar-status: var(--ui-warning); }
+  .ui-avatar__status[data-status="busy"] { --ui-avatar-status: var(--ui-danger); }
+  .ui-avatar__status[data-status="offline"] { --ui-avatar-status: var(--ui-text-dim); }
+
+  .ui-avatar-group { display: inline-flex; align-items: center; vertical-align: middle; }
+  .ui-avatar-group > .ui-avatar { box-shadow: 0 0 0 2px var(--ui-bg), inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 24%, transparent); }
+  .ui-avatar-group > .ui-avatar[data-tone="neutral"] { box-shadow: 0 0 0 2px var(--ui-bg), inset 0 0 0 1px var(--ui-line); }
+  .ui-avatar-group > .ui-avatar + .ui-avatar { margin-inline-start: -10px; }
+  .ui-avatar-group > .ui-avatar--more {
+    background: var(--ui-surface);
+    color: var(--ui-text-muted);
+    box-shadow: 0 0 0 2px var(--ui-bg), inset 0 0 0 1px var(--ui-line-strong);
+    font-size: calc(var(--ui-avatar-size) * .3);
+  }
+}

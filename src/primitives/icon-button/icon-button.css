@@ -1,0 +1,18 @@
+/* ui-kit · IconButton — квадратная кнопка-иконка.
+   Собирается из Button: class="ui-btn ui-icon-btn", тот же data-variant/data-size.
+   Обязательна подпись: aria-label (или sr-only текст). */
+
+@layer ui.primitives {
+  .ui-btn.ui-icon-btn {
+    flex: none;
+    width: var(--ui-btn-h);
+    padding: 0;
+  }
+  .ui-btn.ui-icon-btn .ui-icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+  .ui-btn.ui-icon-btn[data-size="sm"] .ui-icon { width: 17px; height: 17px; }
+  .ui-btn.ui-icon-btn[data-size="lg"] .ui-icon { width: 22px; height: 22px; }
+}

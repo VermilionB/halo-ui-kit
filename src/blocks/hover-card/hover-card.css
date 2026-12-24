@@ -1,0 +1,138 @@
+/* ui-kit · HoverCard — карточка-поповер по наведению/фокусу (JS-компонент [data-ui-hover-card]).
+   Разметка:
+   <div class="ui-hover-card" data-ui-hover-card data-side="bottom|top|left|right" data-align="start|center|end"
+        data-delay="240" data-close-delay="120">
+     <a class="ui-hover-card__trigger" href="#" data-hover-card-trigger>@nova</a>
+     <div class="ui-hover-card__panel" data-hover-card-panel hidden>
+       <div class="ui-hover-card__head"><span class="ui-hover-card__avatar">N</span>
+         <div><div class="ui-hover-card__title">Nova</div><div class="ui-hover-card__sub">Лидер по ликвидности</div></div></div>
+       <p class="ui-hover-card__text">…</p>
+       <div class="ui-hover-card__stats"><div class="ui-hover-card__stat"><b>$2,4 млн</b><span>TVL</span></div>…</div>
+     </div>
+   </div>
+   Панель на время открытия переносится в body (position: fixed, UIKit.overlays.place) и остаётся открытой,
+   пока курсор/фокус внутри триггера или панели; Esc/клик вне/уход фокуса закрывают. data-width / --ui-hover-card-w (320px).
+   События: ui:hover-card:open { reason }, ui:hover-card:close { reason }.
+   API: UIKit.get(el, 'hover-card') → { open(), close(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-hover-card {
+    position: relative;
+    display: inline-block;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-hover-card__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-2xs);
+    background: transparent;
+    color: var(--ui-accent);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: var(--ui-weight-medium);
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-hover-card__trigger:hover { color: var(--ui-accent-hover); text-decoration-style: solid; }
+  .ui-hover-card__trigger:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+  .ui-hover-card__panel {
+    position: fixed;
+    z-index: var(--ui-z-popover);
+    width: var(--ui-hover-card-w, 320px);
+    max-width: calc(100vw - 16px);
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg-elev-2);
+    color: var(--ui-text);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    font-family: var(--ui-font-sans);
+    font-size: 13.5px;
+    line-height: 1.55;
+    opacity: 0;
+    transform: translateY(4px) scale(.98);
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-hover-card__panel[hidden] { display: none; }
+  .ui-hover-card__panel[data-open="true"] { opacity: 1; transform: translateY(0) scale(1); }
+  .ui-hover-card__panel[data-side="top"] { transform-origin: bottom center; }
+  .ui-hover-card__panel[data-side="bottom"] { transform-origin: top center; }
+  .ui-hover-card__panel[data-side="left"] { transform-origin: right center; }
+  .ui-hover-card__panel[data-side="right"] { transform-origin: left center; }
+
+  .ui-hover-card__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ui-hover-card__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 30%, transparent);
+    font-size: 14px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1;
+  }
+  .ui-hover-card__title {
+    font-size: 14px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: var(--ui-tracking-tight);
+    color: var(--ui-text);
+  }
+  .ui-hover-card__sub { font-size: 12.5px; color: var(--ui-text-muted); }
+  .ui-hover-card__text { margin: 0; color: var(--ui-text-muted); }
+  .ui-hover-card__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-4);
+    margin-top: var(--ui-space-3);
+    padding-top: var(--ui-space-3);
+    box-shadow: inset 0 1px 0 var(--ui-line);
+  }
+  .ui-hover-card__stat b {
+    display: block;
+    font-size: 14px;
+    font-weight: var(--ui-weight-semibold);
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-hover-card__stat span {
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-hover-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    margin-top: var(--ui-space-3);
+    font-size: 12.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-hover-card__panel { transition: none; }
+  }
+}

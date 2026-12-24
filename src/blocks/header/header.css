@@ -1,0 +1,140 @@
+/* ui-kit · Header — шапка сайта с мобильным меню (JS-компонент [data-ui-header]).
+   Разметка:
+   <header class="ui-header" data-ui-header>
+     <div class="ui-header__in">
+       <a class="ui-header__brand" href="/">…логотип и название…</a>
+       <nav class="ui-header__nav" aria-label="Основная навигация">
+         <a class="ui-header__link" href="/features" aria-current="page">Возможности</a>…
+       </nav>
+       <div class="ui-header__actions">…кнопки…</div>
+       <button type="button" class="ui-btn ui-icon-btn ui-header__burger" data-header-toggle aria-label="Открыть меню" aria-expanded="false">
+         <svg data-burger="open" …>…</svg><svg data-burger="close" …>…</svg>
+       </button>
+     </div>
+     <!-- [data-header-panel] можно не указывать: JS соберёт панель из ссылок .ui-header__nav -->
+   </header>
+   Десктоп: sticky-шапка с blur, навигация в строку (≤ 900px скрывается). Мобильное меню: панель под шапкой
+   с клонами ссылок навигации, закрывается по клику на ссылку, фону, Esc и при переходе на десктопную ширину.
+   События: ui:header:open {}, ui:header:close {}. API: UIKit.get(el, 'header') → { open(), close(), toggle(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--ui-z-sticky);
+    background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    box-shadow: inset 0 -1px 0 var(--ui-line);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-header__in {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-5);
+    width: 100%;
+    max-width: var(--ui-container-max);
+    height: 64px;
+    margin-inline: auto;
+    padding-inline: var(--ui-gutter);
+  }
+  .ui-header__brand {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ui-text);
+    font-size: 16px;
+    font-weight: var(--ui-weight-semibold);
+    letter-spacing: -.02em;
+    text-decoration: none;
+    border-radius: var(--ui-radius-sm);
+  }
+  .ui-header__brand > svg { display: block; width: 26px; height: 26px; }
+  .ui-header__brand:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 3px; }
+
+  .ui-header__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .ui-header__link {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ui-radius-full);
+    color: var(--ui-text-muted);
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-header__link:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-header__link[aria-current="page"],
+  .ui-header__link[aria-current="true"] { color: var(--ui-text); background: var(--ui-accent-soft); }
+  .ui-header__link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+  .ui-header__actions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    flex: none;
+  }
+
+  .ui-header__burger { display: none; }
+  .ui-header__burger svg {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-header__burger [data-burger="close"] { opacity: 0; transform: rotate(-45deg) scale(.7); }
+  .ui-header__burger[aria-expanded="true"] [data-burger="open"] { opacity: 0; transform: rotate(45deg) scale(.7); }
+  .ui-header__burger[aria-expanded="true"] [data-burger="close"] { opacity: 1; transform: rotate(0) scale(1); }
+
+  .ui-header__panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    padding: var(--ui-space-3) var(--ui-gutter) var(--ui-space-4);
+    background: var(--ui-bg-elev-2);
+    box-shadow: inset 0 -1px 0 var(--ui-line-strong), var(--ui-shadow-3);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-header__panel[hidden] { display: none; }
+  .ui-header__panel[data-open="true"] { opacity: 1; transform: translateY(0); }
+  .ui-header__panel-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--ui-radius-md);
+    color: var(--ui-text);
+    font-size: 15px;
+    font-weight: var(--ui-weight-medium);
+    text-decoration: none;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-header__panel-link:hover { background: var(--ui-surface-hover); }
+  .ui-header__panel-link[aria-current] { color: var(--ui-accent); background: var(--ui-accent-soft); }
+  .ui-header__panel-link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: -2px; }
+
+  @media (max-width: 900px) {
+    .ui-header__in { gap: var(--ui-space-3); }
+    .ui-header__nav { display: none; }
+    .ui-header__burger { display: inline-grid; }
+  }
+}

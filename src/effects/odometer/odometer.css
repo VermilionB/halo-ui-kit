@@ -1,0 +1,75 @@
+/* ui-kit · Odometer — катушки цифр для чисел и цен (SPEC 4.5, паттерн 4).
+   Разметка: <span class="ui-odometer" data-ui-odometer data-value="1430" data-prefix="$">$1 430</span>
+   Наследует шрифт/размер/цвет от родителя; tabular-nums; катушки маскируются сверху и снизу. */
+
+@layer ui.effects {
+  .ui-odometer {
+    display: inline-flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1.1;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  .ui-odometer__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ui-odometer__reels {
+    display: inline-flex;
+    align-items: stretch;
+    line-height: 1.1;
+  }
+
+  .ui-odometer__col {
+    position: relative;
+    display: inline-block;
+    width: 1ch;
+    height: 1.1em;
+    line-height: 1.1em;
+    overflow: hidden;
+    vertical-align: bottom;
+    text-align: center;
+    -webkit-mask-image: linear-gradient(transparent 0, var(--ui-text) 14%, var(--ui-text) 86%, transparent 100%);
+    mask-image: linear-gradient(transparent 0, var(--ui-text) 14%, var(--ui-text) 86%, transparent 100%);
+  }
+
+  .ui-odometer__reel {
+    display: block;
+    width: 100%;
+    will-change: transform;
+  }
+
+  .ui-odometer__reel span {
+    display: block;
+    height: 1.1em;
+    line-height: 1.1em;
+    text-align: center;
+  }
+
+  .ui-odometer__sep {
+    display: inline-block;
+    width: .28em;
+    font-style: normal;
+    text-align: center;
+    opacity: 0;
+    vertical-align: bottom;
+  }
+
+  .ui-odometer__affix,
+  .ui-odometer__point,
+  .ui-odometer__frac {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+}

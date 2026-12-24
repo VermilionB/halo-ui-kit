@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-kit — витрина и демо</title>
+<meta name="description" content="ui-kit — премиальная zero-dependency UI-библиотека: витрина компонентов и демо «Halo».">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="dist/ui-kit.css">
+<style>
+  body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+  .launch { width: min(780px, 100%); display: flex; flex-direction: column; gap: 18px; }
+  .launch__brand { display: flex; align-items: center; gap: 12px; }
+  .launch__mark {
+    inline-size: 40px; block-size: 40px; border-radius: 13px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, var(--ui-accent), color-mix(in srgb, var(--ui-accent) 48%, var(--ui-bg)));
+    box-shadow: var(--ui-glow);
+  }
+  .launch__mark i {
+    inline-size: 11px; block-size: 11px; border-radius: 50%;
+    background: var(--ui-accent-contrast);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-accent-contrast) 14%, transparent);
+  }
+  .launch__brand b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .launch__brand small {
+    display: block; margin-top: 3px;
+    font-family: var(--ui-font-mono); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--ui-text-dim);
+  }
+  .launch__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .launch__list {
+    display: flex; flex-direction: column; gap: 8px; margin: 0; padding-inline-start: 1.2em;
+    font-size: 14px; line-height: 1.55; color: var(--ui-text-muted);
+  }
+  .launch__list b { color: var(--ui-text); font-weight: var(--ui-weight-medium); }
+  .launch__list code, .launch p code, .launch__foot code {
+    padding: 1px 5px; border-radius: var(--ui-radius-2xs);
+    background: var(--ui-surface-active); color: var(--ui-text);
+    font-family: var(--ui-font-mono); font-size: .9em;
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px; align-items: start; }
+    .launch__actions .ui-btn { width: 100%; }
+  }
+</style>
+</head>
+<body class="ui-root">
+  <main class="launch">
+    <div class="launch__brand">
+      <span class="launch__mark" aria-hidden="true"><i></i></span>
+      <span><b>ui·kit</b><small>витрина и демо · v1.0.0</small></span>
+    </div>
+
+    <div>
+      <h1 class="ui-text-h2" style="margin:0 0 6px">Премиальный UI-кит без зависимостей</h1>
+      <p class="ui-text-body" style="margin:0;color:var(--ui-text-muted)">Vanilla CSS + JS: один <code>ui-kit.css</code> и один <code>ui-kit.js</code>. Всё работает прямо из этой папки — без сервера, сборки и установки.</p>
+    </div>
+
+    <div class="launch__actions">
+      <a class="ui-btn" data-variant="primary" data-size="lg" href="showcase/index.html">Открыть витрину компонентов</a>
+      <a class="ui-btn" data-variant="secondary" data-size="lg" href="demo/index.html">Открыть демо «Halo»</a>
+      <a class="ui-btn" data-variant="ghost" data-size="lg" href="showcase/index.html#/tokens">Токены и RTL</a>
+    </div>
+
+    <section class="ui-card" data-padding="sm">
+      <div class="ui-card__head">
+        <h2 class="ui-card__title">Что посмотреть в первую очередь</h2>
+        <p class="ui-card__desc">73 компонента · 75 страниц витрины · 3 темы-акцента · 87 ключей локали · RTL</p>
+      </div>
+      <div class="ui-card__body">
+        <ul class="launch__list">
+          <li><b>Витрина → «Обзор», затем «Токены»</b> — переключите тему и акцент в правом верхнем углу, посмотрите таблицу контраста (138 пар) и секцию «RTL / направление».</li>
+          <li><b>Поиск по компонентам</b> — нажмите <code>/</code> в меню слева: фильтрация по названию, описанию и группе.</li>
+          <li><b>Формы:</b> <a class="ui-link" href="showcase/index.html#/combobox">Combobox</a>, <a class="ui-link" href="showcase/index.html#/date-picker">DatePicker</a>, <a class="ui-link" href="showcase/index.html#/input-otp">InputOTP</a>.</li>
+          <li><b>Данные:</b> <a class="ui-link" href="showcase/index.html#/data-table">DataTable</a> — сортировка, выбор, пагинация и скелетон загрузки; <a class="ui-link" href="showcase/index.html#/chart">Chart</a> — area / bar / line с клавиатурой.</li>
+          <li><b>AI-чат:</b> <a class="ui-link" href="showcase/index.html#/message-scroller">MessageScroller</a> — автопрокрутка, «К новым сообщениям», стриминг, Attachment, CodeBlock, Trace.</li>
+          <li><b>Демо «Halo»</b> — сквозной лендинг на компонентах кита: PromptBar, Dashboard, Pricing, ⌘K-палитра, Modal/Drawer, темы.</li>
+        </ul>
+      </div>
+      <div class="ui-card__foot">
+        <span class="ui-text-caption ui-text-dim">Открывается двойным кликом по <code>index.html</code> (file://). Для публичной ссылки — перетащите эту папку на Netlify Drop или залейте в GitHub Pages / Cloudflare Pages.</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

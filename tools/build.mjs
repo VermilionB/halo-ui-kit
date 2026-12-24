@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/* ui-kit · build — zero-dependency сборка dist/ui-kit.css и dist/ui-kit.js.
+   Порядок: tokens → base → primitives → effects → blocks → utilities (CSS)
+            core (core.js первым, затем остальные) → primitives → effects → blocks (JS) */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = path.join(rootDir, 'src');
+const DIST = path.join(rootDir, 'dist');
+const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+
+const LAYERS = ['primitives', 'effects', 'blocks'];
+
+function exists(p) { try { fs.accessSync(p); return true; } catch { return false; } }
+
+function listFiles(dir, ext) {
+  if (!exists(dir)) return [];
+  let out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out = out.concat(listFiles(full, ext));
+    else if (entry.isFile() && entry.name.endsWith(ext)) out.push(full);
+  }
+  return out.sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+function rel(p) { return path.relative(rootDir, p).replace(/\\/g, '/'); }
+
+const cssFiles = [];
+const jsFiles = [];
+
+for (const f of ['styles/tokens.css', 'styles/base.css']) {
+  const p = path.join(SRC, f);
+  if (exists(p)) cssFiles.push(p);
+}
+for (const layer of LAYERS) {
+  listFiles(path.join(SRC, layer), '.css').forEach((f) => cssFiles.push(f));
+}
+{
+  const p = path.join(SRC, 'styles/utilities.css');
+  if (exists(p)) cssFiles.push(p);
+}
+
+{
+  const coreDir = path.join(SRC, 'core');
+  const coreJs = listFiles(coreDir, '.js');
+  const first = coreJs.filter((f) => path.basename(f) === 'core.js');
+  const rest = coreJs.filter((f) => path.basename(f) !== 'core.js');
+  first.concat(rest).forEach((f) => jsFiles.push(f));
+}
+for (const layer of LAYERS) {
+  listFiles(path.join(SRC, layer), '.js').forEach((f) => jsFiles.push(f));
+}
+
+const now = new Date();
+const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const banner = `/*! ui-kit v${pkg.version} | built ${stamp} | zero-dependency vanilla UI library */\n`;
+
+function concat(files, kind) {
+  return (
+    banner +
+    files
+      .map((f) => {
+        let body = fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '').trimEnd();
+        if (kind === 'js' && !body.endsWith(';')) body += ';';
+        const head = `\n/* ── ${rel(f)} ${'─'.repeat(Math.max(2, 58 - rel(f).length))} */\n`;
+        return head + body + '\n';
+      })
+      .join('')
+  );
+}
+
+fs.mkdirSync(DIST, { recursive: true });
+
+const cssFinal = concat(cssFiles, 'css').trimEnd() + '\n';
+const jsFinal = concat(jsFiles, 'js').trimEnd() + '\n';
+
+fs.writeFileSync(path.join(DIST, 'ui-kit.css'), cssFinal, 'utf8');
+fs.writeFileSync(path.join(DIST, 'ui-kit.js'), jsFinal, 'utf8');
+
+const kb = (s) => (Buffer.byteLength(s, 'utf8') / 1024).toFixed(1) + ' КБ';
+console.log(`ui-kit build v${pkg.version}`);
+console.log(`  dist/ui-kit.css  ${kb(cssFinal)}  (${cssFiles.length} файлов)`);
+console.log(`  dist/ui-kit.js   ${kb(jsFinal)}  (${jsFiles.length} файлов)`);
+if (!cssFiles.length || !jsFiles.length) {
+  console.error('Ошибка: нет исходников для сборки.');
+  process.exit(1);
+}

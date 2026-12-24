@@ -1,0 +1,29 @@
+/* ui-kit · Globe — точечный глобус на canvas, вращается мышью/пальцем с инерцией (SPEC 4.5, паттерн 8).
+   Разметка: <div class="ui-globe" data-ui-globe aria-label="Глобус сети"></div>
+   Размер — через --ui-globe-size (по умолчанию 220px) или ширину контейнера (aspect-ratio 1). */
+
+@layer ui.effects {
+  .ui-globe {
+    position: relative;
+    display: block;
+    width: var(--ui-globe-size, 220px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .ui-globe__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  .ui-globe__canvas:active { cursor: grabbing; }
+  .ui-globe__canvas:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+}

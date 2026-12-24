@@ -1,0 +1,41 @@
+/* ui-kit · Tooltip — всплывающая подсказка (JS-компонент на триггере).
+   Разметка: <button type="button" class="ui-btn" data-ui-tooltip="Текст подсказки" data-tooltip-side="top">…</button>
+   Атрибуты: data-ui-tooltip (текст; псевдоним data-tooltip), data-tooltip-side (top|bottom|left|right, по умолчанию top),
+             data-tooltip-delay (ms при наведении, по умолчанию 260; при фокусе — сразу).
+   Слой .ui-tooltip создаётся в body (position: fixed, z-index --ui-z-tooltip) и позиционируется через UIKit.overlays.place.
+   События: ui:tooltip:show, ui:tooltip:hide. API: UIKit.get(el, 'tooltip') → { show(), hide(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-tooltip {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--ui-z-tooltip);
+    max-width: min(280px, calc(100vw - 24px));
+    padding: 7px 10px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-bg-elev-2);
+    color: var(--ui-text);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-2);
+    font-family: var(--ui-font-sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: start;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px) scale(.98);
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tooltip[data-side="top"] { transform: translateY(4px) scale(.98); }
+  .ui-tooltip[data-side="bottom"] { transform: translateY(-4px) scale(.98); }
+  .ui-tooltip[data-side="left"] { transform: translateX(4px) scale(.98); }
+  .ui-tooltip[data-side="right"] { transform: translateX(-4px) scale(.98); }
+  .ui-tooltip[data-open="true"] { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+  .ui-tooltip[hidden] { display: none; }
+}

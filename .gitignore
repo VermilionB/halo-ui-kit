@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+_site/
+share/ui-kit-showcase/dist/
+share/ui-kit-showcase/showcase/
+share/ui-kit-showcase/demo/

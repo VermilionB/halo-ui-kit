@@ -1,0 +1,68 @@
+/* ui-kit · Radio — настоящий <input type="radio"> внутри <label class="ui-radio">.
+   Разметка:
+   <label class="ui-radio">
+     <input type="radio" name="plan" value="pro" checked>
+     <span>Про</span>
+   </label>
+   Группа объединяется атрибутом name; навигация стрелками — нативная. */
+
+@layer ui.primitives {
+  .ui-radio {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    padding-block: 10px;
+    min-height: var(--ui-tap-min);
+    font-family: var(--ui-font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ui-text);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-radio input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-line-strong);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-radio input::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-accent-contrast);
+    transform: scale(0);
+    transition: transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-radio input:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-accent) 45%, var(--ui-line-strong));
+  }
+  .ui-radio input:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+  .ui-radio input:checked {
+    background-color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), inset 0 1px 0 var(--ui-highlight), 0 4px 14px -6px var(--ui-accent-glow);
+  }
+  .ui-radio input:checked::before { transform: scale(1); }
+  .ui-radio input:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-radio:has(input:disabled) { cursor: not-allowed; color: var(--ui-text-muted); }
+}

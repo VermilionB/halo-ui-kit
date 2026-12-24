@@ -1,0 +1,342 @@
+/* ui-kit · Select — нативный <select class="ui-select"> + кастомный список (JS-улучшение).
+   Без JS: стилизованный нативный select в обёртке .ui-select-wrap (стрелка рисуется обёрткой).
+   С JS (select.js): в обёртке появляется триггер role="combobox", а список открывается
+   порталом в body (listbox в стиле кита). Нативный select остаётся источником значения для формы.
+   Отключить улучшение: data-native="true" на select. */
+
+@layer ui.primitives {
+  .ui-select-wrap {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+  .ui-select-wrap::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 17px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-inline-end: 1.8px solid var(--ui-text-muted);
+    border-block-end: 1.8px solid var(--ui-text-muted);
+    transform: rotate(45deg);
+    pointer-events: none;
+    transition: border-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-select-wrap:focus-within::after { border-color: var(--ui-accent); }
+  .ui-select-wrap[data-size="sm"]::after { inset-inline-end: 13px; }
+  [dir="rtl"] .ui-select-wrap::after { transform: rotate(-45deg); }
+
+  /* ── Нативный select (фолбэк без JS) ─────────────────────────────── */
+  .ui-select {
+    --ui-input-h: var(--ui-control-h-md);
+    --ui-input-px: var(--ui-control-px-md);
+    --ui-input-fs: 14px;
+    --ui-input-radius: var(--ui-radius-md);
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-h);
+    padding-block: 0;
+    padding-inline: var(--ui-input-px) 42px;
+    border: 0;
+    border-radius: var(--ui-input-radius);
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-input-fs);
+    font-weight: var(--ui-weight-regular);
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-select[data-size="sm"] {
+    --ui-input-h: var(--ui-control-h-sm);
+    --ui-input-px: var(--ui-control-px-sm);
+    --ui-input-fs: 13px;
+    --ui-input-radius: var(--ui-radius-sm);
+    padding-inline-end: 36px;
+  }
+  .ui-select[data-size="lg"] {
+    --ui-input-h: var(--ui-control-h-lg);
+    --ui-input-px: var(--ui-control-px-lg);
+    --ui-input-fs: 15px;
+    padding-inline-end: 46px;
+  }
+  .ui-select option { background-color: var(--ui-bg-elev-2); color: var(--ui-text); }
+  .ui-select optgroup { color: var(--ui-text-muted); font-weight: var(--ui-weight-medium); }
+
+  .ui-select:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 34%, var(--ui-line-strong));
+  }
+  .ui-select:focus,
+  .ui-select:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), 0 0 0 4px var(--ui-accent-soft);
+  }
+  .ui-select[aria-invalid="true"],
+  .ui-field[data-state="invalid"] .ui-select {
+    box-shadow: inset 0 0 0 1px var(--ui-danger);
+  }
+  .ui-select:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background-color: var(--ui-surface-hover);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+
+  /* ── Enhanced (JS): прячем нативный select, показываем триггер ───── */
+  /* Стекло для нативного фолбэка (без JS) */
+  .ui-select[data-variant="glass"] {
+    background: var(--ui-glass-bg);
+    box-shadow: inset 0 0 0 1px var(--ui-glass-line), inset 0 1px 0 var(--ui-glass-highlight), var(--ui-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+
+  .ui-select-wrap[data-enhanced]::after { display: none; }
+  .ui-select-wrap[data-enhanced] .ui-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ui-select__trigger {
+    --ui-input-h: var(--ui-control-h-md);
+    --ui-input-px: var(--ui-control-px-md);
+    --ui-input-fs: 14px;
+    --ui-input-radius: var(--ui-radius-md);
+    /* Поверхность как у Input/Textarea: --ui-input-* пробрасываются, data-variant="glass" на .ui-select-wrap включает стекло */
+    --ui-input-bg: var(--ui-surface);
+    --ui-input-bg-disabled: var(--ui-surface-hover);
+    --ui-input-line: var(--ui-line-strong);
+    --ui-input-line-hover: color-mix(in srgb, var(--ui-accent) 34%, var(--ui-line-strong));
+    --ui-input-line-muted: var(--ui-line);
+    --ui-input-gloss: 0 0 0 0 transparent;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-h);
+    padding-block: 0;
+    padding-inline: var(--ui-input-px) 42px;
+    border: 0;
+    border-radius: var(--ui-input-radius);
+    background: var(--ui-input-bg);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px var(--ui-input-line), var(--ui-input-gloss);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-input-fs);
+    font-weight: var(--ui-weight-regular);
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-select__trigger::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 17px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-inline-end: 1.8px solid var(--ui-text-muted);
+    border-block-end: 1.8px solid var(--ui-text-muted);
+    transform: rotate(45deg);
+    pointer-events: none;
+    transition:
+      transform var(--ui-dur-base) var(--ui-ease-out),
+      margin-top var(--ui-dur-base) var(--ui-ease-out),
+      border-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-select__trigger[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+    margin-top: -2px;
+    border-color: var(--ui-accent);
+  }
+  [dir="rtl"] .ui-select__trigger[aria-expanded="true"]::after { transform: rotate(-225deg); }
+  .ui-select__trigger[data-size="sm"] {
+    --ui-input-h: var(--ui-control-h-sm);
+    --ui-input-px: var(--ui-control-px-sm);
+    --ui-input-fs: 13px;
+    --ui-input-radius: var(--ui-radius-sm);
+    padding-inline-end: 36px;
+  }
+  .ui-select__trigger[data-size="sm"]::after { inset-inline-end: 13px; }
+  .ui-select__trigger[data-size="lg"] {
+    --ui-input-h: var(--ui-control-h-lg);
+    --ui-input-px: var(--ui-control-px-lg);
+    --ui-input-fs: 15px;
+    padding-inline-end: 46px;
+  }
+  .ui-select__trigger[data-size="lg"]::after { inset-inline-end: 21px; }
+
+  .ui-select__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-select__trigger[data-empty="true"] .ui-select__value { color: var(--ui-text-placeholder); }
+
+  .ui-select__trigger:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--ui-input-line-hover), var(--ui-input-gloss);
+  }
+  .ui-select__trigger:focus-visible,
+  .ui-select__trigger[aria-expanded="true"] {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), var(--ui-input-gloss), 0 0 0 4px var(--ui-accent-soft);
+  }
+  .ui-select__trigger[aria-invalid="true"],
+  .ui-field[data-state="invalid"] .ui-select__trigger {
+    box-shadow: inset 0 0 0 1px var(--ui-danger), var(--ui-input-gloss);
+  }
+  .ui-field[data-state="invalid"] .ui-select__trigger:focus-visible,
+  .ui-field[data-state="invalid"] .ui-select__trigger[aria-expanded="true"],
+  .ui-select__trigger[aria-invalid="true"]:focus-visible,
+  .ui-select__trigger[aria-invalid="true"][aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--ui-danger), var(--ui-input-gloss), 0 0 0 4px var(--ui-danger-soft);
+  }
+  .ui-select__trigger:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background: var(--ui-input-bg-disabled);
+    box-shadow: inset 0 0 0 1px var(--ui-input-line-muted), var(--ui-input-gloss);
+  }
+  .ui-select__trigger:disabled::after { opacity: .6; }
+
+  /* Стекло для кастомного триггера (атрибут ставит select.js из data-variant на <select>) */
+  .ui-select-wrap[data-variant="glass"] .ui-select__trigger {
+    --ui-input-bg: var(--ui-glass-bg);
+    --ui-input-bg-disabled: var(--ui-glass-bg);
+    --ui-input-line: var(--ui-glass-line);
+    --ui-input-line-hover: color-mix(in srgb, var(--ui-accent) 46%, var(--ui-glass-line));
+    --ui-input-line-muted: var(--ui-glass-line);
+    --ui-input-gloss: inset 0 1px 0 var(--ui-glass-highlight), var(--ui-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+
+  /* ── Всплывающий список (портал в body, position: fixed) ─────────── */
+  .ui-select__popup {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--ui-z-popover, 1300);
+    display: block;
+    min-width: 180px;
+    max-width: min(360px, calc(100vw - 16px));
+    max-height: 288px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border-radius: var(--ui-radius-md);
+    background-color: color-mix(in srgb, var(--ui-bg-elev-2) 94%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    font-family: var(--ui-font-sans);
+    color: var(--ui-text);
+    text-align: start;
+    scrollbar-width: thin;
+    transform-origin: top center;
+    animation: ui-select-in 160ms var(--ui-ease-out);
+  }
+  .ui-select__popup[hidden] { display: none; }
+  .ui-select__popup[data-placement="top"] { transform-origin: bottom center; }
+  /* Стекло для списка (атрибут и токены --ui-glass-* переносит select.js из обёртки) */
+  .ui-select__popup[data-variant="glass"] {
+    background: var(--ui-glass-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-glass-line),
+      inset 0 1px 0 var(--ui-glass-highlight),
+      var(--ui-shadow-3);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+
+  .ui-select__group {
+    padding: 8px 12px 4px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+    white-space: nowrap;
+  }
+
+  .ui-select__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding-block: 6px;
+    padding-inline: 12px 10px;
+    /* Концентрично попапу: radius-md 16 − padding 6 = 10px */
+    border-radius: calc(var(--ui-radius-md) - 6px);
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ui-text);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-select__option-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ui-select__option[data-active="true"],
+  .ui-select__option:hover:not([aria-disabled="true"]) { background-color: var(--ui-surface-hover); }
+  .ui-select__option[aria-selected="true"] {
+    color: var(--ui-accent);
+    font-weight: var(--ui-weight-medium);
+  }
+  .ui-select__option[aria-selected="true"]::after {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 9px;
+    margin-inline-end: 2px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg) translateY(-2px);
+  }
+  .ui-select__option[aria-selected="true"][data-active="true"] { background-color: var(--ui-accent-soft); }
+  .ui-select__option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .ui-select__empty { padding: 10px 12px; font-size: 13px; color: var(--ui-text-muted); }
+
+  @keyframes ui-select-in {
+    from { opacity: 0; transform: translateY(-4px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+}

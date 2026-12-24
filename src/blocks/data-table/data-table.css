@@ -1,0 +1,252 @@
+/* ui-kit · DataTable — таблица данных поверх реальной <table class="ui-table"> (JS-компонент [data-ui-data-table]).
+   Разметка:
+   <div class="ui-data-table" data-ui-data-table data-page-size="5" data-selectable data-sort="apy:desc">
+     <table class="ui-table" data-table-el>
+       <thead><tr><th data-sortable data-key="pool">Пул</th><th data-sortable data-key="apy" data-sort-type="number">APY</th>…</tr></thead>
+       <tbody>
+         <tr data-row-id="nova"><td data-label="Пул">Nova</td><td data-label="APY" data-sort-value="7.4">7,4%</td>…</tr>
+       </tbody>
+     </table>
+   </div>
+   JS добавляет: сортируемые кнопки в th[data-sortable] (цикл asc → desc → none, aria-sort), колонку чекбоксов при data-selectable,
+   панель «Выбрано: N» + сброс, пагинацию (встроенный Pagination через UIKit.mount), пустое состояние EmptyState,
+   скелетон загрузки (setLoading), горизонтальный скролл таблицы внутри поверхности.
+   Атрибуты: data-page-size (5), data-selectable, data-sort="key:asc|desc", data-selected="id1,id2", data-loading="true",
+              data-empty-title / data-empty-text — тексты пустого состояния (по умолчанию из UIKit.locale).
+   События: ui:data-table:sort { key, dir }, ui:data-table:select { selected }, ui:data-table:page { page, pages }.
+   API: UIKit.get(el, 'data-table') → { selected, page, pages, sort, setPage(n), setPageSize(n), setLoading(bool), clearSelection(), refresh() }. */
+
+@layer ui.blocks {
+  .ui-data-table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    width: 100%;
+    font-family: var(--ui-font-sans);
+    color: var(--ui-text);
+  }
+
+  .ui-data-table__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2) var(--ui-space-3);
+    min-height: 36px;
+  }
+  .ui-data-table__bar[hidden] { display: none; }
+  .ui-data-table__summary {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-data-table__summary b { color: var(--ui-text); font-weight: var(--ui-weight-semibold); }
+
+  .ui-data-table__surface {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+  }
+  .ui-data-table__scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .ui-data-table__scroll::-webkit-scrollbar { height: 10px; }
+  .ui-data-table__scroll::-webkit-scrollbar-track { background: transparent; }
+  .ui-data-table__scroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-line-strong);
+    background-clip: content-box;
+  }
+  .ui-data-table__scroll::-webkit-scrollbar-thumb:hover {
+    border: 3px solid transparent;
+    background: var(--ui-text-dim);
+    background-clip: content-box;
+  }
+  .ui-data-table .ui-table { min-width: 640px; }
+  .ui-data-table .ui-table tbody tr.is-selected {
+    background: color-mix(in srgb, var(--ui-accent) 7%, transparent);
+  }
+  .ui-data-table .ui-table tbody tr.is-selected:hover {
+    background: color-mix(in srgb, var(--ui-accent) 11%, transparent);
+  }
+  .ui-data-table .ui-table tbody tr[hidden] { display: none; }
+
+  /* Колонка выбора */
+  .ui-data-table .ui-table th.ui-data-table__check,
+  .ui-data-table .ui-table td.ui-data-table__check {
+    width: 48px;
+    min-width: 48px;
+    padding-inline: 2px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .ui-data-table__check .ui-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    vertical-align: middle;
+  }
+  .ui-data-table__check .ui-checkbox > span { display: none; }
+
+  /* Сортируемые заголовки */
+  .ui-data-table .ui-table th.ui-data-table__th--sortable { padding: 0; }
+  .ui-data-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-data-table__sort:hover { color: var(--ui-text); }
+  .ui-data-table__sort:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--ui-radius-sm);
+  }
+  .ui-data-table__sort-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    color: var(--ui-text-dim);
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-data-table__sort-icon svg { display: block; width: 14px; height: 14px; }
+  .ui-data-table__sort-icon path { opacity: .38; transition: opacity var(--ui-dur-fast) var(--ui-ease-out); }
+  .ui-data-table .ui-table th[aria-sort="ascending"] .ui-data-table__sort,
+  .ui-data-table .ui-table th[aria-sort="descending"] .ui-data-table__sort { color: var(--ui-text); }
+  .ui-data-table .ui-table th[aria-sort="ascending"] .ui-data-table__sort-icon,
+  .ui-data-table .ui-table th[aria-sort="descending"] .ui-data-table__sort-icon { color: var(--ui-accent); }
+  .ui-data-table .ui-table th[aria-sort="ascending"] .ui-data-table__sort-up,
+  .ui-data-table .ui-table th[aria-sort="descending"] .ui-data-table__sort-down { opacity: 1; }
+
+  /* Пустое состояние */
+  .ui-data-table .ui-table tr.ui-data-table__empty-row td {
+    padding: var(--ui-space-4);
+    box-shadow: none;
+    text-align: center;
+  }
+  .ui-data-table .ui-table tr.ui-data-table__empty-row:hover { background: transparent; }
+  .ui-data-table__empty .ui-empty {
+    padding: var(--ui-space-8) var(--ui-space-4);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Загрузка: непрозрачный слой-скелетон повторяет шапку и строки таблицы по колонкам.
+     JS задаёт --ui-data-table-cols как список треков (minmax(0, Nfr)) по ширине колонок шапки. */
+  .ui-data-table__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-surface);
+    overflow: hidden;
+  }
+  .ui-data-table__loading[hidden] { display: none; }
+  .ui-data-table__loading-head,
+  .ui-data-table__loading-row {
+    flex: none;
+    display: grid;
+    grid-template-columns: var(--ui-data-table-cols, repeat(4, minmax(0, 1fr)));
+    align-items: center;
+    min-block-size: var(--ui-data-table-row-h, 44px);
+    box-shadow: inset 0 -1px 0 var(--ui-line);
+  }
+  .ui-data-table__loading-head {
+    min-block-size: var(--ui-data-table-head-h, 40px);
+    box-shadow: inset 0 -1px 0 var(--ui-line-strong);
+  }
+  .ui-data-table__loading-row:last-child { box-shadow: none; }
+  .ui-data-table__loading-cell {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    padding-inline: 14px;
+  }
+  .ui-data-table__loading-cell .ui-skeleton {
+    display: block;
+    inline-size: 100%;
+    block-size: 12px;
+    border-radius: var(--ui-radius-2xs);
+  }
+  .ui-data-table__loading-head .ui-data-table__loading-cell .ui-skeleton {
+    inline-size: 58%;
+    max-inline-size: 64px;
+    block-size: 9px;
+    opacity: .8;
+  }
+  .ui-data-table__loading-row .ui-data-table__loading-cell:nth-child(3n) .ui-skeleton { inline-size: 72%; }
+  .ui-data-table__loading-row .ui-data-table__loading-cell:last-child .ui-skeleton { inline-size: 56%; }
+  .ui-data-table__loading-cell.ui-data-table__loading-check {
+    justify-content: center;
+    padding-inline: 2px;
+  }
+  .ui-data-table__loading-cell.ui-data-table__loading-check .ui-skeleton {
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: var(--ui-radius-2xs);
+    opacity: .9;
+  }
+  .ui-data-table__loading-head .ui-data-table__loading-cell.ui-data-table__loading-check .ui-skeleton {
+    inline-size: 18px;
+    max-inline-size: none;
+    block-size: 18px;
+  }
+
+  /* Подвал: диапазон и пагинация */
+  .ui-data-table__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    min-height: 44px;
+  }
+  .ui-data-table__foot[hidden] { display: none; }
+  .ui-data-table__range {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-data-table__pages { margin-inline-start: auto; max-width: 100%; }
+
+  @media (max-width: 560px) {
+    .ui-data-table__bar { align-items: flex-start; }
+    .ui-data-table__pages { width: 100%; margin-inline-start: 0; }
+    .ui-data-table__pages .ui-pagination { width: 100%; }
+  }
+}

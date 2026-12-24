@@ -1,0 +1,86 @@
+/* ui-kit · Alert — встроенное уведомление (CSS-only).
+   Тоны (data-tone): info (по умолчанию) · success · warning · danger.
+   Разметка: .ui-alert[data-tone] → .ui-alert__icon + .ui-alert__body (.ui-alert__title, .ui-alert__text, .ui-alert__actions)
+             + опциональная кнопка закрытия .ui-alert__close. */
+
+@layer ui.primitives {
+  .ui-alert {
+    --ui-alert-tone: var(--ui-info);
+    --ui-alert-bg: var(--ui-info-soft);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-alert-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-alert-tone) 26%, var(--ui-line));
+    font-family: var(--ui-font-sans);
+  }
+  .ui-alert[data-tone="success"] { --ui-alert-tone: var(--ui-success); --ui-alert-bg: var(--ui-success-soft); }
+  .ui-alert[data-tone="warning"] { --ui-alert-tone: var(--ui-warning); --ui-alert-bg: var(--ui-warning-soft); }
+  .ui-alert[data-tone="danger"] { --ui-alert-tone: var(--ui-danger); --ui-alert-bg: var(--ui-danger-soft); }
+
+  .ui-alert__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    color: var(--ui-alert-tone);
+  }
+  .ui-alert__icon svg { display: block; width: 18px; height: 18px; }
+
+  .ui-alert__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 1px;
+  }
+  .ui-alert__title {
+    font-size: 14px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.4;
+    letter-spacing: -.01em;
+    color: var(--ui-text);
+  }
+  .ui-alert__text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+  .ui-alert__title:empty,
+  .ui-alert__text:empty { display: none; }
+  .ui-alert__text a { color: var(--ui-accent); }
+
+  .ui-alert__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    margin-top: var(--ui-space-2);
+  }
+
+  .ui-alert__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-block: -7px;
+    margin-inline: 0 -9px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-alert__close:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-alert__close:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-alert__close svg { display: block; width: 16px; height: 16px; }
+}

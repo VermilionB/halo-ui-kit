@@ -1,0 +1,51 @@
+{
+  "name": "ui-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency vanilla UI library: design tokens, primitives, effects and blocks with dark/light themes.",
+  "license": "MIT",
+  "homepage": "https://vermilionb.github.io/halo-ui-kit/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VermilionB/halo-ui-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VermilionB/halo-ui-kit/issues"
+  },
+  "keywords": [
+    "ui-kit",
+    "design-system",
+    "vanilla-js",
+    "css",
+    "components",
+    "zero-dependency"
+  ],
+  "exports": {
+    "./ui-kit.css": "./dist/ui-kit.css",
+    "./ui-kit.js": "./dist/ui-kit.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "llms.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs",
+    "verify": "node tools/build.mjs && node tools/check.mjs",
+    "demo-audit": "node tools/demo-audit.mjs",
+    "pages": "node tools/pages.mjs",
+    "serve": "node tools/serve.mjs",
+    "qa": "node tools/qa.mjs",
+    "test": "node tools/qa.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

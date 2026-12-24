@@ -1,0 +1,125 @@
+/* ui-kit · Modal — модальное окно (JS-компонент [data-ui-modal]).
+   Разметка:
+   <div class="ui-modal" data-ui-modal hidden>
+     <div class="ui-modal__backdrop" aria-hidden="true"></div>   ← можно не указывать: JS создаст сам
+     <div class="ui-modal__panel" role="dialog" aria-modal="true" tabindex="-1">
+       <div class="ui-modal__head">
+         <div><h2 class="ui-modal__title">Заголовок</h2><p class="ui-modal__desc">Подзаголовок</p></div>
+         <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-modal-close aria-label="Закрыть">…</button>
+       </div>
+       <div class="ui-modal__body">…</div>
+       <div class="ui-modal__foot">…кнопки…</div>
+     </div>
+   </div>
+   Открытие: API open() или декларативно <button data-modal-open="id-модалки"> (если у .ui-modal есть id).
+   Закрытие: клик по backdrop, Escape, [data-modal-close]; data-static="true" отключает закрытие по backdrop/Escape.
+   События: ui:modal:open {}, ui:modal:beforeclose { reason } (cancelable), ui:modal:close { reason }.
+   API: UIKit.get(el, 'modal') → { open(trigger?), close(reason?), isOpen }. Размер: data-size="sm|lg". */
+
+@layer ui.blocks {
+  .ui-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ui-z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--ui-space-4);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-modal[hidden] { display: none; }
+
+  .ui-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--ui-overlay);
+    -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+    backdrop-filter: blur(var(--ui-blur-sm));
+    opacity: 0;
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-modal[data-open="true"] .ui-modal__backdrop { opacity: 1; }
+
+  .ui-modal__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--ui-modal-w, 480px);
+    max-height: calc(100vh - var(--ui-space-8));
+    max-height: calc(100dvh - var(--ui-space-8));
+    overflow: hidden;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+    transition:
+      opacity var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-modal[data-open="true"] .ui-modal__panel { opacity: 1; transform: translateY(0) scale(1); }
+  .ui-modal[data-size="sm"] .ui-modal__panel { --ui-modal-w: 400px; }
+  .ui-modal[data-size="lg"] .ui-modal__panel { --ui-modal-w: 720px; }
+  .ui-modal__panel:focus { outline: none; }
+  .ui-modal__panel:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+  .ui-modal__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-5) var(--ui-space-5) 0;
+  }
+  .ui-modal__head > div { min-width: 0; flex: 1; }
+  .ui-modal__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    color: var(--ui-text);
+  }
+  .ui-modal__desc {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+  .ui-modal__head .ui-btn.ui-icon-btn { margin: -4px -6px 0 0; }
+
+  .ui-modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4) var(--ui-space-5);
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-modal__head + .ui-modal__body { padding-top: var(--ui-space-3); }
+  .ui-modal__body > p { margin: 0; }
+  .ui-modal__body > .ui-field { width: 100%; }
+
+  .ui-modal__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-5);
+  }
+  .ui-modal__body:last-child { padding-bottom: var(--ui-space-5); }
+
+  @media (max-width: 560px) {
+    .ui-modal { padding: var(--ui-space-3); align-items: flex-end; }
+    .ui-modal__panel { max-height: calc(100dvh - var(--ui-space-6)); }
+    .ui-modal__head { padding: var(--ui-space-4) var(--ui-space-4) 0; }
+    .ui-modal__body { padding: var(--ui-space-3) var(--ui-space-4); }
+    .ui-modal__foot { padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4); }
+    .ui-modal__foot .ui-btn { flex: 1 1 auto; }
+  }
+}

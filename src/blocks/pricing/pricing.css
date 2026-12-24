@@ -1,0 +1,292 @@
+/* ==========================================================================
+   ui-kit · Pricing — секция тарифов (потоковая раскладка по мотивам Lumora).
+   Карточки рендерит JS из данных (setPlans), использует Segmented, Odometer, Reveal, DotField.
+   Разметка-шаблон — в showcase/demos/pricing.js. Контейнер: .ui-pricing (container-type: inline-size).
+   ========================================================================== */
+
+@layer ui.blocks {
+  .ui-pricing {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding-block: clamp(48px, 7vw, 96px);
+    container-type: inline-size;
+    font-family: var(--ui-font-sans);
+    color: var(--ui-text);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .ui-pricing__bg {
+    z-index: 0;
+  }
+
+  .ui-pricing__head,
+  .ui-pricing__grid {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Шапка ─────────────────────────────────────────────────────────── */
+  .ui-pricing__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+
+  .ui-pricing__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--ui-radius-full);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-accent) 22%, transparent), color-mix(in srgb, var(--ui-accent) 8%, transparent));
+    box-shadow: inset 0 1px 0 var(--ui-highlight), inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 30%, transparent);
+    color: color-mix(in srgb, var(--ui-accent) 82%, var(--ui-text));
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .ui-pricing__pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ui-accent);
+    box-shadow: 0 0 8px var(--ui-accent);
+  }
+
+  .ui-pricing__title {
+    max-width: 18ch;
+    margin: 0;
+    padding-bottom: 4px;
+    font-size: clamp(2rem, 1.55rem + 2.6cqw, 3.25rem);
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.06;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+    color: var(--ui-text);
+    background: linear-gradient(180deg, var(--ui-text) 22%, color-mix(in srgb, var(--ui-text) 55%, var(--ui-accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ui-pricing__switch { margin-top: 6px; }
+
+  /* ── Сетка карточек ────────────────────────────────────────────────── */
+  .ui-pricing__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.2cqw, 28px);
+    align-items: stretch;
+    margin-top: clamp(32px, 5cqw, 52px);
+  }
+
+  .ui-pricing__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 28px 26px;
+    border-radius: var(--ui-radius-xl);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-surface) 80%, transparent), color-mix(in srgb, var(--ui-bg-elev-1) 86%, transparent));
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-2);
+    backdrop-filter: blur(var(--ui-blur-sm));
+    -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+    transition:
+      transform var(--ui-dur-base) var(--ui-ease-out),
+      box-shadow var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-pricing__card:not([data-reveal-state="out"]):hover {
+    transform: translateY(-6px);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-3), 0 24px 60px -30px var(--ui-accent-glow);
+  }
+
+  .ui-pricing__card.is-featured {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-accent) 16%, var(--ui-surface)), color-mix(in srgb, var(--ui-accent) 6%, var(--ui-bg-elev-1)) 55%, color-mix(in srgb, var(--ui-bg-elev-1) 88%, transparent));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 26%, var(--ui-line)),
+      inset 0 1px 0 var(--ui-line-glass),
+      0 30px 80px -30px var(--ui-accent-glow),
+      var(--ui-shadow-2);
+  }
+  .ui-pricing__card.is-featured:not([data-reveal-state="out"]):hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 36%, var(--ui-line)),
+      inset 0 1px 0 var(--ui-line-glass),
+      0 34px 90px -28px var(--ui-accent-glow),
+      var(--ui-shadow-3);
+  }
+
+  /* Градиентная рамка (hairline) */
+  .ui-pricing__frame {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--ui-frame-gradient);
+    -webkit-mask: linear-gradient(var(--ui-text) 0 0) content-box, linear-gradient(var(--ui-text) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(var(--ui-text) 0 0) content-box, linear-gradient(var(--ui-text) 0 0);
+    mask-composite: exclude;
+    opacity: .72;
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-pricing__card:hover .ui-pricing__frame,
+  .ui-pricing__card[data-selected="true"] .ui-pricing__frame { opacity: 1; }
+
+  .ui-pricing__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ui-pricing__name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    color: var(--ui-text);
+  }
+  .ui-pricing__badge {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 28%, transparent);
+    color: var(--ui-accent);
+    font-family: var(--ui-font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .ui-pricing__desc {
+    margin: 6px 0 0;
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+
+  .ui-pricing__price {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .ui-pricing__num {
+    display: inline-flex;
+    font-size: clamp(2.5rem, 2rem + 2cqw, 3.5rem);
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    color: var(--ui-text);
+    text-shadow: 0 0 30px var(--ui-accent-glow);
+  }
+  .ui-pricing__per {
+    display: inline-grid;
+    align-items: end;
+    height: 34px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ui-text-muted);
+    white-space: nowrap;
+  }
+  .ui-pricing__per-item {
+    grid-area: 1 / 1;
+    align-self: end;
+    transition:
+      opacity var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-pricing__per--y { opacity: 0; transform: translateY(8px); }
+  .ui-pricing[data-period="yearly"] .ui-pricing__per--m { opacity: 0; transform: translateY(-8px); }
+  .ui-pricing[data-period="yearly"] .ui-pricing__per--y { opacity: 1; transform: none; }
+
+  .ui-pricing__sub {
+    display: grid;
+    margin-top: 8px;
+    min-height: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+  .ui-pricing__sub-item {
+    grid-area: 1 / 1;
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-pricing__sub--y { opacity: 0; }
+  .ui-pricing[data-period="yearly"] .ui-pricing__sub--m { opacity: 0; }
+  .ui-pricing[data-period="yearly"] .ui-pricing__sub--y { opacity: 1; }
+
+  .ui-pricing__cta { margin-top: 24px; }
+  .ui-pricing__cta[aria-pressed="true"] {
+    --ui-btn-bg: var(--ui-accent-soft);
+    --ui-btn-ink: var(--ui-accent);
+    --ui-btn-bg-hover: var(--ui-accent-soft);
+    --ui-btn-bg-active: var(--ui-accent-soft);
+    --ui-btn-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, transparent);
+    --ui-btn-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, transparent);
+  }
+
+  .ui-pricing__features {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-pricing__features li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 36px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ui-text-muted);
+  }
+  .ui-pricing__features li.is-hl { color: var(--ui-text); }
+  .ui-pricing__check {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 30%, transparent);
+  }
+  .ui-pricing__check::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 6px;
+    inset-block-start: 5px;
+    width: 6px;
+    height: 9px;
+    border: solid var(--ui-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg);
+  }
+
+  /* ── Адаптив через container queries ──────────────────────────────── */
+  @container (max-width: 880px) {
+    .ui-pricing__grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    .ui-pricing__desc { min-height: 0; }
+  }
+
+  @container (max-width: 460px) {
+    .ui-pricing__card { padding: 24px 20px 22px; }
+  }
+}

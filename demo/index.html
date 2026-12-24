@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ru" data-ui-accent="violet" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo — портфель под управлением AI</title>
+<meta name="description" content="Halo — демо-приложение на ui-kit: AI-ассистент для портфеля ликвидности.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script>
+/* Анти-FOUC: применяем сохранённые тему и акцент до первой отрисовки */
+(function () {
+  try {
+    var d = document.documentElement;
+    var t = localStorage.getItem('ui-kit:theme');
+    if (t === 'dark' || t === 'light') d.setAttribute('data-ui-theme', t);
+    var a = localStorage.getItem('ui-kit:accent');
+    if (a === 'mint' || a === 'mono') d.setAttribute('data-ui-accent', a);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../dist/ui-kit.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body class="ui-root dm">
+
+<header class="ui-header" data-ui-header>
+  <div class="ui-header__in">
+    <a class="ui-header__brand" href="#top" aria-label="Halo — наверх">
+      <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="var(--ui-accent)"/></svg>
+      Halo
+    </a>
+
+    <nav class="ui-header__nav" aria-label="Разделы">
+      <a class="ui-header__link" href="#assistant">Ассистент</a>
+      <a class="ui-header__link" href="#portfolio">Портфель</a>
+      <a class="ui-header__link" href="#pricing">Тарифы</a>
+    </nav>
+
+    <div class="ui-header__actions">
+      <div class="dm-swatches" role="group" aria-label="Акцентный цвет">
+        <button type="button" class="dm-swatch" data-accent-value="violet" aria-label="Акцент violet" aria-pressed="true"><span data-ui-accent="violet"><i></i></span></button>
+        <button type="button" class="dm-swatch" data-accent-value="mint" aria-label="Акцент mint" aria-pressed="false"><span data-ui-accent="mint"><i></i></span></button>
+        <button type="button" class="dm-swatch" data-accent-value="mono" aria-label="Акцент mono" aria-pressed="false"><span data-ui-accent="mono"><i></i></span></button>
+      </div>
+      <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-cmd-open aria-label="Командная палитра" title="Командная палитра · ⌘K">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+      <button type="button" class="ui-btn ui-icon-btn dm-theme" id="dm-theme" data-variant="secondary" aria-label="Переключить тему">
+        <svg class="dm-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="dm-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="ui-btn" data-variant="primary" data-size="sm" data-dm-cta>Попробовать</button>
+      <button type="button" class="ui-btn ui-icon-btn ui-header__burger" data-variant="secondary" data-header-toggle aria-label="Открыть меню" aria-expanded="false">
+        <svg data-burger="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <svg data-burger="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ══ Hero: ассистент ══════════════════════════════════════════════ -->
+  <section class="dm-hero" id="assistant" aria-labelledby="dm-title">
+    <div class="dm-hero__dots ui-dot-field" data-ui-dot-field data-layer="background" data-gap="18" data-intensity="0.65" aria-hidden="true"></div>
+    <div class="dm-hero__mist" aria-hidden="true"></div>
+    <div class="ui-container dm-hero__in">
+      <span class="dm-badge"><i aria-hidden="true"></i>AI-копайлот для портфеля</span>
+      <h1 class="ui-text-display-1 ui-text-gradient dm-hero__title" id="dm-title">Портфель под управлением AI</h1>
+      <p class="ui-text-lead dm-hero__lead">Спросите Halo о доходности, рисках и пулах — и получите ответ прямо в цифрах.</p>
+
+      <form class="ui-prompt dm-prompt" id="dm-prompt" data-ui-prompt-bar data-transcript="Покажи портфель за месяц" novalidate aria-label="Запрос к ассистенту Halo">
+        <div class="ui-prompt__bar ui-liquid-glass" data-ui-liquid-glass>
+          <button type="button" class="ui-prompt__icon-btn" data-prompt-action="attach" aria-label="Добавить вложение">
+            <span class="ui-prompt__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="ui-prompt__field">
+            <textarea class="ui-prompt__input" data-prompt-input rows="1" placeholder="Спросите Halo о портфеле…" aria-label="Запрос к ассистенту"></textarea>
+            <div class="ui-prompt__rec" aria-hidden="true">
+              <span class="ui-prompt__rec-dot"></span>
+              <span class="ui-prompt__rec-time" data-prompt-rec-time>0:00</span>
+              <span class="ui-prompt__wave" data-prompt-wave></span>
+            </div>
+          </div>
+          <button type="button" class="ui-prompt__icon-btn" data-prompt-action="mic" aria-label="Голосовой ввод" aria-pressed="false">
+            <span class="ui-prompt__ic ui-prompt__ic--mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span>
+            <span class="ui-prompt__ic ui-prompt__ic--stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></span>
+          </button>
+          <button type="submit" class="ui-prompt__send" data-prompt-send aria-label="Отправить запрос">
+            <span class="ui-prompt__ic ui-prompt__ic--up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+            <span class="ui-prompt__ic ui-prompt__ic--check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="ui-prompt__spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ui-plan-card" data-prompt-plan hidden></div>
+        <p class="ui-sr-only" data-prompt-status role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="dm-chips" role="group" aria-label="Подсказки запросов">
+        <button type="button" class="dm-chip" data-dm-prompt="Покажи портфель за месяц">Покажи портфель за месяц</button>
+        <button type="button" class="dm-chip" data-dm-prompt="Где сейчас лучший APY?">Где сейчас лучший APY?</button>
+        <button type="button" class="dm-chip" data-dm-prompt="Сколько я заработал за год?">Сколько я заработал за год?</button>
+        <button type="button" class="dm-chip" data-dm-prompt="Пересчитай стейкинг">Что со стейкингом?</button>
+      </div>
+
+      <div class="dm-answer" data-dm-answer role="status" aria-live="polite" aria-atomic="true">
+        <span class="dm-answer__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span>
+        <p data-dm-answer-text>Спросите Halo о доходности, рисках и пулах — или выберите подсказку выше. Ответ появится здесь и в дашборде ниже.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Портфель: дашборд + инсайты ══════════════════════════════════ -->
+  <section class="dm-section" id="portfolio" aria-labelledby="dm-portfolio-title">
+    <div class="ui-container">
+      <div class="dm-section__head">
+        <span class="dm-eyebrow">Портфель</span>
+        <h2 class="ui-text-h2" id="dm-portfolio-title">Портфель в реальном времени</h2>
+        <p class="ui-text-muted">Дашборд отвечает на запросы ассистента и остаётся полностью интерактивным: переключайте периоды, наводите на график, крутите глобус, тяните шкалу стейкинга.</p>
+        <div class="dm-section__actions">
+          <button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-modal-open="dm-route-modal">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h6l3-10h7"/><path d="M17 4l3 3-3 3"/></svg>
+            Маршрут NOVA → USDX
+          </button>
+          <button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-drawer-open="dm-notifications">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+            Уведомления
+            <span class="dm-actions__badge" aria-hidden="true">3</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ui-dashboard" data-ui-dashboard data-dm-dashboard>
+        <div class="ui-dashboard__viewport">
+          <div class="ui-dashboard__canvas">
+            <div class="ui-dashboard__mist ui-dashboard__mist--1" data-d="m1"></div>
+            <div class="ui-dashboard__mist ui-dashboard__mist--2" data-d="m2"></div>
+
+            <div class="ui-dashboard__brand" data-d="mark">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="var(--ui-accent)"/></svg>
+              <span>Halo</span>
+            </div>
+            <div class="ui-dashboard__nav" data-d="navs" role="tablist" aria-label="Разделы дашборда">
+              <div class="ui-dashboard__nav-pill" data-d="navOn" aria-hidden="true"></div>
+              <button type="button" role="tab" aria-selected="true">Обзор</button>
+              <button type="button" role="tab" aria-selected="false">Ликвидность</button>
+              <button type="button" role="tab" aria-selected="false">Маршруты</button>
+              <button type="button" role="tab" aria-selected="false">Доход</button>
+            </div>
+            <div class="ui-dashboard__wallet"><i aria-hidden="true"></i>0x7a…f3</div>
+            <div class="ui-dashboard__avatar" aria-hidden="true">MR</div>
+
+            <div class="ui-dashboard__label ui-dashboard__label--tvl">Общая заблокированная стоимость</div>
+            <div class="ui-dashboard__tvl" data-d="tvl"><span data-d="tvlN">$4 820 316</span><span class="ui-dashboard__delta" data-d="tvlP">+12,6%</span></div>
+            <div class="ui-dashboard__hs ui-dashboard__hs--1"><span class="ui-dashboard__label">Активные маршруты</span><b data-d="hs1">128</b></div>
+            <div class="ui-dashboard__hs ui-dashboard__hs--2"><span class="ui-dashboard__label">Средний APY</span><b data-d="hs2">7,4%</b></div>
+            <div class="ui-dashboard__hs ui-dashboard__hs--3"><span class="ui-dashboard__label">Валидаторы</span><b>1 284</b></div>
+
+            <section class="ui-dashboard__card ui-dashboard__card--a" data-d="cA" aria-label="Доходность">
+              <div class="ui-dashboard__mist ui-dashboard__mist--a" data-d="mA"></div>
+              <h3 class="ui-dashboard__ct">Доходность</h3>
+              <p class="ui-dashboard__cs" data-d="perfSub">Рост 12,6% за неделю</p>
+              <div class="ui-dashboard__period" data-d="per" role="tablist" aria-label="Период">
+                <div class="ui-dashboard__period-pill" data-d="perOn" aria-hidden="true"></div>
+                <button type="button" role="tab" aria-selected="false">24Ч</button>
+                <button type="button" role="tab" aria-selected="true">7Д</button>
+                <button type="button" role="tab" aria-selected="false">30Д</button>
+                <button type="button" role="tab" aria-selected="false">1Г</button>
+              </div>
+              <svg class="ui-dashboard__chart" data-d="chart" width="856" height="200" viewBox="0 0 856 200" role="img" aria-label="График доходности"></svg>
+              <div class="ui-dashboard__calls" data-d="calls"></div>
+            </section>
+
+            <section class="ui-dashboard__card ui-dashboard__card--c" data-d="cC" aria-label="Здоровье сети">
+              <h3 class="ui-dashboard__ct">Здоровье сети</h3>
+              <p class="ui-dashboard__cs">По всему миру</p>
+              <div class="ui-dashboard__hp" data-d="hp">0%</div>
+              <div class="ui-dashboard__label ui-dashboard__label--uptime">Аптайм за месяц</div>
+              <div class="ui-dashboard__uptime" data-d="up" aria-hidden="true"></div>
+              <div class="ui-globe ui-dashboard__globe" data-ui-globe data-d="globe" data-dots="420" data-speed="0.32" data-tilt="0.35" data-label="Глобус сети Halo"></div>
+              <svg class="ui-dashboard__orbit" data-d="orbit" width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"></svg>
+              <div class="ui-dashboard__call ui-dashboard__call--node" data-d="gn1">Нода · Франкфурт <b>12 мс</b></div>
+              <div class="ui-dashboard__call ui-dashboard__call--node" data-d="gn2">Нода · Лиссабон <b>18 мс</b></div>
+            </section>
+
+            <section class="ui-dashboard__card ui-dashboard__card--d" data-d="cD" aria-label="Ликвидность пулов">
+              <h3 class="ui-dashboard__ct">Ликвидность</h3>
+              <p class="ui-dashboard__cs">По пулам · USD</p>
+              <div class="ui-dashboard__pils" data-d="pils"></div>
+            </section>
+
+            <section class="ui-dashboard__card ui-dashboard__card--e" data-d="cE" aria-label="Стейкинг">
+              <h3 class="ui-dashboard__ct">Стейкинг</h3>
+              <div class="ui-gauge ui-dashboard__gauge" data-ui-gauge data-d="gauge" data-value="58" data-label="Шаг 02" data-caption="заблокировано" aria-label="Доля застейканного капитала"></div>
+              <div class="ui-dashboard__stats">
+                <div><div class="ui-dashboard__label">APY</div><div class="ui-dashboard__statv" data-d="apy">8,3%</div></div>
+                <div><div class="ui-dashboard__label">Награды</div><div class="ui-dashboard__statv" data-d="rw">$18 421</div></div>
+                <div><div class="ui-dashboard__label">Разблокировка</div><div class="ui-dashboard__statv">14 дней</div></div>
+              </div>
+            </section>
+
+            <section class="ui-dashboard__card ui-dashboard__card--f" data-d="cF" aria-label="Лучший маршрут">
+              <h3 class="ui-dashboard__ct">Лучший маршрут</h3>
+              <p class="ui-dashboard__cs" data-d="rsub">NOVA → USDX · 3 пула</p>
+              <svg class="ui-dashboard__route" data-d="route" width="384" height="200" viewBox="0 0 384 200" aria-hidden="true"></svg>
+              <div class="ui-dashboard__nodes" data-d="rnodes"></div>
+            </section>
+          </div>
+        </div>
+        <p class="ui-dashboard__hint" aria-hidden="true">Проведите в сторону, чтобы увидеть весь дашборд →</p>
+      </div>
+
+      <div class="dm-insights" aria-label="Ключевые показатели выбранного периода">
+        <article class="ui-stat dm-insight">
+          <div class="ui-stat__head"><span class="ui-stat__label">Доходность периода</span></div>
+          <div class="ui-stat__value" data-insight="return">+12,6%</div>
+          <div class="ui-stat__note" data-insight-note="return">7 дней</div>
+          <i class="dm-insight__bar" aria-hidden="true"></i>
+        </article>
+        <article class="ui-stat dm-insight">
+          <div class="ui-stat__head"><span class="ui-stat__label">Лучший пул</span></div>
+          <div class="ui-stat__value" data-insight="pool">Nova · $2,4 млн</div>
+          <div class="ui-stat__note" data-insight-note="pool">Лидер по ликвидности</div>
+          <i class="dm-insight__bar" aria-hidden="true"></i>
+        </article>
+        <article class="ui-stat dm-insight">
+          <div class="ui-stat__head"><span class="ui-stat__label">Средний APY</span></div>
+          <div class="ui-stat__value" data-insight="apy">7,4%</div>
+          <div class="ui-stat__note" data-insight-note="apy">7 дней</div>
+          <i class="dm-insight__bar" aria-hidden="true"></i>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Тарифы ══════════════════════════════════════════════════════ -->
+  <section class="dm-section dm-section--last" id="pricing" aria-labelledby="dm-pricing-title">
+    <div class="ui-container">
+      <section class="ui-pricing dm-pricing" data-ui-pricing data-dm-pricing>
+        <div class="ui-dot-field ui-pricing__bg" data-ui-dot-field data-gap="14" aria-hidden="true"></div>
+        <header class="ui-pricing__head">
+          <span class="ui-pricing__pill"><i aria-hidden="true"></i>Планы для любой команды</span>
+          <h2 class="ui-pricing__title" id="dm-pricing-title">Простые тарифы. Серьёзный результат.</h2>
+          <div class="ui-pricing__switch">
+            <div class="ui-segmented" data-ui-segmented role="radiogroup" aria-label="Период оплаты">
+              <span class="ui-segmented__knob" aria-hidden="true"><span class="ui-segmented__knob-in"></span></span>
+              <button type="button" class="ui-segmented__item" role="radio" aria-checked="true" data-value="monthly">Помесячно</button>
+              <button type="button" class="ui-segmented__item" role="radio" aria-checked="false" data-value="yearly">За год <em>−20%</em></button>
+            </div>
+          </div>
+        </header>
+        <div class="ui-pricing__grid" data-pricing-grid></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="ui-footer dm-footer">
+  <div class="ui-footer__in">
+    <div class="ui-footer__brand">
+      <a class="ui-footer__logo" href="#top" aria-label="Halo — наверх">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="6" fill="var(--ui-accent)"/></svg>
+        Halo
+      </a>
+      <p class="ui-footer__about">AI-ассистент для портфеля ликвидности: следит за доходностью, рисками и маршрутами обмена.</p>
+    </div>
+    <nav class="ui-footer__cols" aria-label="Подвал">
+      <div class="ui-footer__col">
+        <div class="ui-footer__title">Продукт</div>
+        <a class="ui-footer__link" href="#assistant">Ассистент</a>
+        <a class="ui-footer__link" href="#portfolio">Портфель</a>
+        <a class="ui-footer__link" href="#pricing">Тарифы</a>
+      </div>
+      <div class="ui-footer__col">
+        <div class="ui-footer__title">Демо</div>
+        <button type="button" class="ui-footer__link dm-footer__action" data-modal-open="dm-route-modal">Детали маршрута</button>
+        <button type="button" class="ui-footer__link dm-footer__action" data-drawer-open="dm-notifications">Уведомления</button>
+        <button type="button" class="ui-footer__link dm-footer__action" data-cmd-open>Командная палитра</button>
+      </div>
+      <div class="ui-footer__col">
+        <div class="ui-footer__title">ui-kit</div>
+        <a class="ui-footer__link" href="../showcase/index.html">Витрина компонентов</a>
+        <a class="ui-footer__link" href="../showcase/index.html#/tokens">Токены и темы</a>
+        <a class="ui-footer__link" href="../showcase/index.html#/intro">Обзор кита</a>
+      </div>
+    </nav>
+  </div>
+  <div class="ui-footer__bottom">
+    <div class="ui-footer__in ui-footer__bottom-in">
+      <span>© 2026 Halo · демо-приложение на <b>ui-kit</b></span>
+      <div class="ui-footer__legal">
+        <span class="ui-footer__status"><i aria-hidden="true"></i>uptime 99,98%</span>
+        <a class="ui-footer__link" href="../showcase/index.html">Витрина компонентов →</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ Оверлеи демо: детали маршрута (Modal) и уведомления (Drawer) ══════ -->
+<div class="ui-modal" data-ui-modal id="dm-route-modal" hidden>
+  <div class="ui-modal__panel" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="ui-modal__head">
+      <div>
+        <h2 class="ui-modal__title">Маршрут NOVA → USDX</h2>
+        <p class="ui-modal__desc">Лучший маршрут за 7 дней · 3 пула · расчётное время 14 с</p>
+      </div>
+      <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-modal-close aria-label="Закрыть">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="ui-modal__body">
+      <ol class="ui-steps ui-steps--vertical">
+        <li class="ui-steps__item" data-state="done">
+          <span class="ui-steps__marker" aria-hidden="true">1</span>
+          <div class="ui-steps__content"><span class="ui-steps__title">Aqua</span><span class="ui-steps__text">42% объёма · комиссия 0,02%</span></div>
+        </li>
+        <li class="ui-steps__item" data-state="done">
+          <span class="ui-steps__marker" aria-hidden="true">2</span>
+          <div class="ui-steps__content"><span class="ui-steps__title">Delta</span><span class="ui-steps__text">35% объёма · комиссия 0,02%</span></div>
+        </li>
+        <li class="ui-steps__item" data-state="active" aria-current="step">
+          <span class="ui-steps__marker" aria-hidden="true">3</span>
+          <div class="ui-steps__content"><span class="ui-steps__title">Lyra</span><span class="ui-steps__text">23% объёма · комиссия 0,01%</span></div>
+        </li>
+      </ol>
+      <article class="ui-card" data-variant="glass" data-padding="sm">
+        <div class="ui-card__head">
+          <h3 class="ui-card__title">Итоговая комиссия — 0,05%</h3>
+          <p class="ui-card__desc">Курс фиксируется в момент подписи транзакции в кошельке.</p>
+        </div>
+      </article>
+    </div>
+    <div class="ui-modal__foot">
+      <button type="button" class="ui-btn" data-variant="secondary" data-modal-close>Закрыть</button>
+      <button type="button" class="ui-btn" data-variant="primary" data-modal-close data-dm-route-apply>Применить маршрут</button>
+    </div>
+  </div>
+</div>
+
+<div class="ui-drawer" data-ui-drawer data-side="right" id="dm-notifications" hidden>
+  <div class="ui-drawer__panel" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="ui-drawer__head">
+      <div>
+        <h2 class="ui-drawer__title">Уведомления</h2>
+        <p class="ui-drawer__desc">3 новых события за неделю</p>
+      </div>
+      <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-drawer-close aria-label="Закрыть">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="ui-drawer__body">
+      <div class="ui-alert" data-tone="success">
+        <span class="ui-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="ui-alert__body">
+          <div class="ui-alert__title">Nova — лидер по ликвидности</div>
+          <div class="ui-alert__text">Пул вырос до $2,4 млн (+18% за неделю).</div>
+        </div>
+      </div>
+      <div class="ui-alert" data-tone="info">
+        <span class="ui-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span>
+        <div class="ui-alert__body">
+          <div class="ui-alert__title">Маршрут NOVA → USDX обновлён</div>
+          <div class="ui-alert__text">Комиссия снизилась до 0,05% — маршрут стал быстрее.</div>
+        </div>
+      </div>
+      <div class="ui-alert" data-tone="warning">
+        <span class="ui-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4zM12 10v4M12 17h.01"/></svg></span>
+        <div class="ui-alert__body">
+          <div class="ui-alert__title">Разблокировка через 14 дней</div>
+          <div class="ui-alert__text">Награды стейкинга: $18 421 · APY 8,4%.</div>
+        </div>
+      </div>
+    </div>
+    <div class="ui-drawer__foot">
+      <button type="button" class="ui-btn" data-variant="secondary" data-drawer-close>Закрыть</button>
+      <button type="button" class="ui-btn" data-variant="primary" data-drawer-close data-dm-notify-read>Прочитать все</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CommandPalette: ⌘K / Ctrl+K или кнопка в шапке ══════════════════ -->
+<div class="ui-cmd" data-ui-command-palette hidden>
+  <div class="ui-cmd__dialog" role="dialog" aria-modal="true" aria-label="Командная палитра">
+    <div class="ui-cmd__search">
+      <span class="ui-cmd__search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+      <input class="ui-cmd__input" data-cmd-input type="text" placeholder="Поиск команд…" aria-label="Поиск команд">
+      <kbd class="ui-kbd ui-cmd__esc" data-size="sm">Esc</kbd>
+    </div>
+    <div class="ui-cmd__list" data-cmd-list role="listbox" aria-label="Команды"></div>
+    <div class="ui-cmd__foot">
+      <span class="ui-cmd__foot-item"><kbd class="ui-kbd" data-size="sm">↑</kbd><kbd class="ui-kbd" data-size="sm">↓</kbd> выбрать</span>
+      <span class="ui-cmd__foot-item"><kbd class="ui-kbd" data-size="sm">↵</kbd> выполнить</span>
+      <span class="ui-cmd__foot-brand">Halo · ui-kit</span>
+    </div>
+  </div>
+</div>
+
+<script src="../dist/ui-kit.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* ui-kit · ScrollArea — область прокрутки с кастомным скроллбаром (CSS-only).
+   Разметка:
+   <div class="ui-scroll-area" tabindex="0" role="region" aria-label="Журнал операций">
+     <div class="ui-scroll-area__inner">…</div>
+   </div>
+   Настройка: --ui-scroll-max-h (280px), data-orientation="vertical|horizontal|both",
+   data-padding="none" — без внутренних отступов, data-size="sm" — компактнее.
+   Содержимое без .ui-scroll-area__inner не получает паддингов и flex-раскладки. */
+
+@layer ui.primitives {
+  .ui-scroll-area {
+    --ui-scroll-max-h: 280px;
+    position: relative;
+    max-height: var(--ui-scroll-max-h);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ui-scroll-area[data-orientation="horizontal"] {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .ui-scroll-area[data-orientation="both"] {
+    overflow: auto;
+  }
+  .ui-scroll-area:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .ui-scroll-area::-webkit-scrollbar { width: 10px; height: 10px; }
+  .ui-scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .ui-scroll-area::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-line-strong);
+    background-clip: content-box;
+  }
+  .ui-scroll-area::-webkit-scrollbar-thumb:hover {
+    border: 3px solid transparent;
+    background: var(--ui-text-dim);
+    background-clip: content-box;
+  }
+  .ui-scroll-area::-webkit-scrollbar-corner { background: transparent; }
+
+  .ui-scroll-area > .ui-scroll-area__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4);
+  }
+  .ui-scroll-area[data-orientation="horizontal"] > .ui-scroll-area__inner {
+    flex-direction: row;
+    align-items: stretch;
+    width: max-content;
+    min-width: 100%;
+  }
+  .ui-scroll-area[data-padding="none"] > .ui-scroll-area__inner { padding: 0; }
+  .ui-scroll-area[data-size="sm"] > .ui-scroll-area__inner {
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-3);
+  }
+}

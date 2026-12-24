@@ -1,0 +1,218 @@
+/* ==========================================================================
+   ui-kit · Button — эталонный компонент (SPEC 5.2)
+   Варианты: primary (по умолчанию) · secondary · ghost · glass · danger · link
+   Размеры:  sm · md (по умолчанию) · lg
+   Состояния: hover · active · focus-visible · disabled · loading (data-state="loading")
+   Модификаторы: data-block, data-icon-only; иконка — <svg class="ui-icon">.
+   ========================================================================== */
+
+@layer ui.primitives {
+  .ui-btn {
+    --ui-btn-h: var(--ui-control-h-md);
+    --ui-btn-px: var(--ui-control-px-md);
+    --ui-btn-fs: 14px;
+    --ui-btn-ink: var(--ui-text);
+    --ui-btn-bg: var(--ui-surface);
+    --ui-btn-bg-hover: var(--ui-surface-hover);
+    --ui-btn-bg-active: var(--ui-surface-active);
+    --ui-btn-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    --ui-btn-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, var(--ui-line-strong)), var(--ui-shadow-2);
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    height: var(--ui-btn-h);
+    padding: 0 var(--ui-btn-px);
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-btn-bg);
+    color: var(--ui-btn-ink);
+    box-shadow: var(--ui-btn-shadow);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-btn-fs);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+
+  .ui-btn .ui-icon {
+    flex: none;
+    width: 1.18em;
+    height: 1.18em;
+    margin: 0 -1px;
+  }
+
+  /* ── Размеры ─────────────────────────────────────────────────────── */
+  .ui-btn[data-size="sm"] { --ui-btn-h: var(--ui-control-h-sm); --ui-btn-px: var(--ui-control-px-sm); --ui-btn-fs: 13px; }
+  .ui-btn[data-size="lg"] { --ui-btn-h: var(--ui-control-h-lg); --ui-btn-px: var(--ui-control-px-lg); --ui-btn-fs: 15px; }
+
+  /* ── Hover / press ───────────────────────────────────────────────── */
+  .ui-btn:hover {
+    background-color: var(--ui-btn-bg-hover);
+    box-shadow: var(--ui-btn-shadow-hover);
+    transform: translateY(-1px);
+  }
+  .ui-btn:active {
+    background-color: var(--ui-btn-bg-active);
+    transform: translateY(1px) scale(.985);
+    transition-duration: var(--ui-dur-instant);
+  }
+
+  /* ── Варианты ────────────────────────────────────────────────────── */
+  .ui-btn,
+  .ui-btn[data-variant="secondary"] {
+    --ui-btn-ink: var(--ui-text);
+    --ui-btn-bg: var(--ui-surface);
+    --ui-btn-bg-hover: var(--ui-surface-hover);
+    --ui-btn-bg-active: var(--ui-surface-active);
+    --ui-btn-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    --ui-btn-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, var(--ui-line-strong)), var(--ui-shadow-2);
+  }
+
+  .ui-btn[data-variant="primary"] {
+    --ui-btn-ink: var(--ui-accent-contrast);
+    --ui-btn-bg: var(--ui-accent);
+    --ui-btn-bg-hover: var(--ui-accent-hover);
+    --ui-btn-bg-active: var(--ui-accent-active);
+    --ui-btn-shadow: var(--ui-glow), inset 0 1px 0 var(--ui-highlight);
+    --ui-btn-shadow-hover: var(--ui-glow), inset 0 1px 0 var(--ui-highlight);
+  }
+
+  .ui-btn[data-variant="ghost"] {
+    --ui-btn-ink: var(--ui-text-muted);
+    --ui-btn-bg: transparent;
+    --ui-btn-bg-hover: var(--ui-surface-hover);
+    --ui-btn-bg-active: var(--ui-surface-active);
+    --ui-btn-shadow: none;
+    --ui-btn-shadow-hover: none;
+  }
+  .ui-btn[data-variant="ghost"]:hover { --ui-btn-ink: var(--ui-text); }
+
+  .ui-btn[data-variant="glass"] {
+    --ui-btn-ink: var(--ui-text);
+    --ui-btn-bg: var(--ui-surface-glass);
+    --ui-btn-bg-hover: var(--ui-surface-glass-strong);
+    --ui-btn-bg-active: var(--ui-surface-active);
+    --ui-btn-shadow: inset 0 0 0 1px var(--ui-glass-line), inset 0 1px 0 var(--ui-glass-highlight), var(--ui-shadow-1);
+    --ui-btn-shadow-hover: inset 0 0 0 1px var(--ui-glass-line), inset 0 1px 0 var(--ui-glass-highlight), var(--ui-shadow-2), 0 8px 28px -12px var(--ui-accent-glow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+
+  .ui-btn[data-variant="danger"] {
+    --ui-btn-ink: var(--ui-danger-contrast);
+    --ui-btn-bg: var(--ui-danger);
+    --ui-btn-bg-hover: color-mix(in srgb, var(--ui-danger) 88%, var(--ui-text));
+    --ui-btn-bg-active: color-mix(in srgb, var(--ui-danger) 78%, var(--ui-text));
+    --ui-btn-shadow: 0 10px 30px -12px color-mix(in srgb, var(--ui-danger) 55%, transparent), inset 0 1px 0 var(--ui-highlight);
+    --ui-btn-shadow-hover: 0 12px 34px -12px color-mix(in srgb, var(--ui-danger) 65%, transparent), inset 0 1px 0 var(--ui-highlight);
+  }
+
+  .ui-btn[data-variant="link"] {
+    --ui-btn-ink: var(--ui-accent);
+    --ui-btn-bg: transparent;
+    --ui-btn-bg-hover: transparent;
+    --ui-btn-bg-active: transparent;
+    --ui-btn-shadow: none;
+    --ui-btn-shadow-hover: none;
+    height: auto;
+    padding: 2px;
+    border-radius: var(--ui-radius-2xs);
+    overflow: visible;
+  }
+  .ui-btn[data-variant="link"]:hover {
+    --ui-btn-ink: var(--ui-accent-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .2em;
+    transform: none;
+  }
+  .ui-btn[data-variant="link"]:active {
+    --ui-btn-ink: var(--ui-accent-active);
+    transform: none;
+  }
+
+  /* ── Модификаторы ────────────────────────────────────────────────── */
+  .ui-btn[data-block] { display: flex; width: 100%; }
+
+  /* Короткий блик по primary/glass на hover (как .cta:after в Lumora) */
+  .ui-btn::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 52%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, var(--ui-highlight), transparent);
+    opacity: 0;
+    transform: translateX(-170%) skewX(-14deg);
+    transition: transform 620ms var(--ui-ease-out), opacity var(--ui-dur-fast) linear;
+  }
+  .ui-btn[data-variant="primary"]:hover::after,
+  .ui-btn[data-variant="glass"]:hover::after {
+    opacity: .9;
+    transform: translateX(310%) skewX(-14deg);
+  }
+
+  [dir="rtl"] .ui-btn::after { transform: translateX(170%) skewX(-14deg); }
+  [dir="rtl"] .ui-btn[data-variant="primary"]:hover::after,
+  [dir="rtl"] .ui-btn[data-variant="glass"]:hover::after { transform: translateX(-310%) skewX(-14deg); }
+
+  /* ── Состояния ───────────────────────────────────────────────────── */
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled="true"] {
+    opacity: .48;
+    filter: saturate(.55);
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+    box-shadow: var(--ui-btn-shadow);
+    background-color: var(--ui-btn-bg);
+  }
+
+  .ui-btn[data-state="loading"] {
+    color: transparent;
+    pointer-events: none;
+    cursor: progress;
+  }
+  .ui-btn[data-state="loading"]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    width: 1.15em;
+    height: 1.15em;
+    margin-block-start: -.575em;
+    margin-inline-start: -.575em;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--ui-btn-ink) 24%, transparent);
+    border-top-color: var(--ui-btn-ink);
+    animation: ui-spin .8s linear infinite;
+  }
+  .ui-btn[data-state="loading"] .ui-icon { visibility: hidden; }
+
+  /* ── Политика reduced-motion: блик и подъём не нужны, состояния — мгновенно ── */
+  @media (prefers-reduced-motion: reduce) {
+    .ui-btn::after { display: none; }
+    .ui-btn:hover,
+    .ui-btn:active { transform: none; }
+  }
+}

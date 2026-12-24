@@ -1,0 +1,148 @@
+/* ui-kit · Sidebar — боковая панель приложения (JS-компонент [data-ui-sidebar]).
+   Разметка:
+   <aside class="ui-sidebar" data-ui-sidebar id="app-sidebar" aria-label="Навигация">
+     <div class="ui-sidebar__head">
+       <span class="ui-sidebar__title">Halo</span>
+       <button type="button" class="ui-btn ui-icon-btn ui-sidebar__close" data-variant="ghost" data-sidebar-close aria-label="Закрыть меню">…</button>
+     </div>
+     <nav class="ui-sidebar__nav">
+       <div class="ui-sidebar__group">
+         <div class="ui-sidebar__label">Портфель</div>
+         <a class="ui-sidebar__link" href="/" aria-current="page"><!-- svg --> Обзор</a>
+         <a class="ui-sidebar__link" href="/pools"><!-- svg --> Пулы <span class="ui-sidebar__badge">6</span></a>
+       </div>
+     </nav>
+     <div class="ui-sidebar__foot">…</div>
+   </aside>
+   Десктоп: колонка в потоке (ширина --ui-sidebar-w, 248px). На ≤ 900px — off-canvas: выезжает слева
+   поверх контента с затемнением (backdrop создаёт JS), блокирует прокрутку, запирает фокус, закрывается
+   по Esc, фону, крестику [data-sidebar-close], клику по ссылке и при переходе на десктопную ширину.
+   Кнопка-переключатель в контенте: <button data-sidebar-toggle="app-sidebar"> (значение = id сайдбара).
+   События: ui:sidebar:open {}, ui:sidebar:close {}. API: UIKit.get(el, 'sidebar') → { open(), close(), toggle(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-sidebar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: var(--ui-sidebar-w, 248px);
+    background: var(--ui-bg-elev-1);
+    box-shadow: inset -1px 0 0 var(--ui-line);
+    font-family: var(--ui-font-sans);
+  }
+  @media (min-width: 901px) {
+    [dir="rtl"] .ui-sidebar { box-shadow: inset 1px 0 0 var(--ui-line); }
+  }
+  .ui-sidebar__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding-block: 0;
+    padding-inline: var(--ui-space-5) var(--ui-space-4);
+  }
+  .ui-sidebar__title {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: var(--ui-weight-semibold);
+    letter-spacing: -.015em;
+    color: var(--ui-text);
+  }
+  .ui-sidebar__close { display: none; margin-inline-start: auto; }
+
+  .ui-sidebar__nav {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    overflow-y: auto;
+    padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-4);
+  }
+  .ui-sidebar__group { display: flex; flex-direction: column; gap: 2px; }
+  .ui-sidebar__label {
+    padding: 6px 10px 4px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.3;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-sidebar__link svg { flex: none; width: 18px; height: 18px; display: block; }
+  .ui-sidebar__link:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-sidebar__link[aria-current="page"],
+  .ui-sidebar__link[aria-current="true"] { color: var(--ui-accent); background: var(--ui-accent-soft); }
+  .ui-sidebar__link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: -2px; }
+  .ui-sidebar__link:disabled { opacity: .45; cursor: not-allowed; }
+  .ui-sidebar__badge {
+    margin-inline-start: auto;
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    color: var(--ui-text-dim);
+  }
+
+  .ui-sidebar__foot {
+    padding: var(--ui-space-4) var(--ui-space-5);
+    box-shadow: inset 0 1px 0 var(--ui-line);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+  .ui-sidebar__backdrop { display: none; }
+
+  @media (max-width: 900px) {
+    .ui-sidebar {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: var(--ui-z-drawer);
+      width: min(300px, 86vw);
+      transform: translateX(-100%);
+      transition: transform var(--ui-dur-base) var(--ui-ease-out);
+      box-shadow: var(--ui-shadow-3);
+    }
+    .ui-sidebar[data-open="true"] { transform: translateX(0); }
+    [dir="rtl"] .ui-sidebar { transform: translateX(100%); }
+    [dir="rtl"] .ui-sidebar[data-open="true"] { transform: translateX(0); }
+    .ui-sidebar__close { display: inline-grid; }
+    .ui-sidebar__link { min-height: 44px; }
+    .ui-sidebar__backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--ui-z-drawer) - 1);
+      background: var(--ui-overlay);
+      -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+      backdrop-filter: blur(var(--ui-blur-sm));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+    }
+    .ui-sidebar__backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+  }
+}

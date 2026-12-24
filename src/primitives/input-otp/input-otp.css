@@ -1,0 +1,109 @@
+/* ui-kit · InputOTP — поле одноразового кода с ячейками (JS-компонент [data-ui-input-otp]).
+   Разметка:
+   <div class="ui-otp" data-ui-input-otp data-length="6" data-mode="numeric" data-name="code">
+     <input class="ui-otp__input" data-otp-input name="code" type="text" inputmode="numeric"
+            autocomplete="one-time-code" aria-label="Код подтверждения">
+   </div>
+   JS строит .ui-otp__slots (ячейки) по data-length; ввод/вставка/удаление идут через настоящий input
+   (прозрачный поверх ячеек, z-index 2), поэтому работают autofill, name/value и мобильная клавиатура.
+   data-mode="numeric" (по умолчанию, только цифры) | "text" (буквы/цифры, верхний регистр).
+   Состояния: data-complete="true", data-invalid / aria-invalid="true" на input, disabled/readonly.
+   События: ui:input-otp:change { value, complete }, ui:input-otp:complete { value }.
+   API: UIKit.get(el, 'input-otp') → { value, set(v, { silent }), clear(opts), focus(), refresh() }. */
+
+@layer ui.primitives {
+  .ui-otp {
+    --ui-otp-slot-w: 46px;
+    --ui-otp-slot-h: 56px;
+    --ui-otp-gap: 8px;
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-otp__slots {
+    display: flex;
+    gap: var(--ui-otp-gap);
+    max-width: 100%;
+  }
+  .ui-otp__slot {
+    flex: 0 1 var(--ui-otp-slot-w);
+    display: grid;
+    place-items: center;
+    width: var(--ui-otp-slot-w);
+    max-width: 56px;
+    min-width: 0;
+    height: var(--ui-otp-slot-h);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-1);
+    font-family: var(--ui-font-mono);
+    font-size: 22px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-otp__slot.is-filled { background: var(--ui-bg-elev-2); }
+  .ui-otp:focus-within .ui-otp__slot.is-active {
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1.5px var(--ui-accent),
+      0 0 0 3px color-mix(in srgb, var(--ui-accent) 20%, transparent);
+    transform: translateY(-1px);
+  }
+  .ui-otp[data-complete="true"] .ui-otp__slot {
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-success) 55%, var(--ui-line-strong)),
+      inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-otp[data-complete="true"]:focus-within .ui-otp__slot.is-active {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ui-success),
+      0 0 0 3px color-mix(in srgb, var(--ui-success) 20%, transparent);
+  }
+  .ui-otp:has(.ui-otp__input[aria-invalid="true"]) .ui-otp__slot {
+    background: color-mix(in srgb, var(--ui-danger) 7%, var(--ui-surface));
+    color: var(--ui-danger);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-danger) 55%, var(--ui-line-strong)),
+      inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-otp:has(.ui-otp__input:disabled) { opacity: .5; }
+
+  .ui-otp__input {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    opacity: 0;
+    font-size: 16px;
+    cursor: text;
+  }
+  .ui-otp__input:disabled { cursor: not-allowed; }
+  .ui-otp__input::selection { background: transparent; color: transparent; }
+
+  @media (max-width: 420px) {
+    .ui-otp { --ui-otp-slot-h: 52px; --ui-otp-gap: 6px; }
+    .ui-otp__slot { font-size: 20px; }
+  }
+}

@@ -1,0 +1,103 @@
+/* ui-kit · Accordion — аккордеон с плавным раскрытием (JS-компонент [data-ui-accordion]).
+   Разметка:
+   <div class="ui-accordion" data-ui-accordion>                         ← data-multiple="true" — можно открывать несколько
+     <div class="ui-accordion__item" data-open>                        ← data-open — открыт изначально
+       <button type="button" class="ui-accordion__trigger">Вопрос</button>
+       <div class="ui-accordion__panel"><div class="ui-accordion__content"><p>Ответ…</p></div></div>
+     </div>
+   </div>
+   JS сам добавляет шеврон (.ui-accordion__icon), id, aria-controls/expanded, role="region"; клавиатура: ↑/↓/Home/End.
+   Без JS (до монтирования) все панели раскрыты. Событие ui:accordion:change { index, open, openIndexes }.
+   API: UIKit.get(el, 'accordion') → { open(i), close(i), toggle(i), openIndexes }. */
+
+@layer ui.primitives {
+  .ui-accordion {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+    overflow: hidden;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-accordion__item + .ui-accordion__item { box-shadow: inset 0 1px 0 var(--ui-line); }
+
+  .ui-accordion__trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    width: 100%;
+    min-height: 52px;
+    padding: 14px var(--ui-space-5);
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-accordion__trigger:hover { background: var(--ui-surface-hover); }
+  .ui-accordion__trigger:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--ui-radius-md);
+  }
+  .ui-accordion__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-inline-end: -6px;
+    border-radius: 50%;
+    color: var(--ui-text-muted);
+    transition:
+      transform var(--ui-dur-base) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-accordion__icon svg { display: block; width: 16px; height: 16px; }
+  .ui-accordion__item.is-open .ui-accordion__icon {
+    transform: rotate(180deg);
+    color: var(--ui-accent);
+    background: var(--ui-accent-soft);
+  }
+
+  /* Плавное раскрытие: grid-template-rows 0fr → 1fr; до монтирования JS панели раскрыты */
+  .ui-accordion__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .ui-accordion[data-ui-mounted] .ui-accordion__panel { grid-template-rows: 0fr; }
+  .ui-accordion[data-ui-mounted] .ui-accordion__item.is-open .ui-accordion__panel { grid-template-rows: 1fr; }
+  .ui-accordion[data-ready] .ui-accordion__panel {
+    transition: grid-template-rows var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-accordion__content {
+    min-height: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-accordion__content > p { margin: 0; }
+  .ui-accordion__inner {
+    padding: 0 var(--ui-space-5) var(--ui-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+  }
+  .ui-accordion__inner > :first-child { margin-top: 0; }
+  .ui-accordion__inner > :last-child { margin-bottom: 0; }
+  .ui-accordion__content > .ui-accordion__inner:only-child,
+  .ui-accordion__content > p { padding: 0 var(--ui-space-5) var(--ui-space-4); }
+  .ui-accordion__content > p:last-child { margin-bottom: 0; }
+}

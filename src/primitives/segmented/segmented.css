@@ -1,0 +1,116 @@
+/* ui-kit · Segmented — сегментный переключатель с «жидким» бегунком (SPEC 4.5, паттерн 3).
+   Разметка:
+   <div class="ui-segmented" data-ui-segmented role="radiogroup" aria-label="Период">
+     <span class="ui-segmented__knob" aria-hidden="true"><span class="ui-segmented__knob-in"></span></span>
+     <button type="button" class="ui-segmented__item" role="radio" aria-checked="true" data-value="monthly">Помесячно</button>
+     <button type="button" class="ui-segmented__item" role="radio" aria-checked="false" data-value="yearly">За год <em>−20%</em></button>
+   </div>
+   Размеры: sm · md (по умолчанию) · lg. data-block — на всю ширину. Без JS: активный сегмент залит акцентом. */
+
+@layer ui.primitives {
+  .ui-segmented {
+    --ui-seg-h: var(--ui-control-h-md);
+    --ui-seg-pad: 4px;
+    --ui-seg-fs: 14px;
+    --ui-seg-px: 16px;
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+    height: var(--ui-seg-h);
+    padding: var(--ui-seg-pad);
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    font-family: var(--ui-font-sans);
+    isolation: isolate;
+    vertical-align: middle;
+  }
+  .ui-segmented[data-size="sm"] { --ui-seg-h: var(--ui-control-h-sm); --ui-seg-fs: 13px; --ui-seg-px: 12px; --ui-seg-pad: 3px; }
+  .ui-segmented[data-size="lg"] { --ui-seg-h: var(--ui-control-h-lg); --ui-seg-fs: 15px; --ui-seg-px: 20px; }
+  .ui-segmented[data-block] { display: flex; width: 100%; }
+  .ui-segmented[data-block] .ui-segmented__item { flex: 1; }
+
+  .ui-segmented__knob {
+    position: absolute;
+    top: var(--ui-seg-pad);
+    bottom: var(--ui-seg-pad);
+    left: 0;
+    z-index: 0;
+    width: var(--ui-seg-w, 0px);
+    transform: translateX(var(--ui-seg-x, 0px));
+    pointer-events: none;
+  }
+  /* Плавный «жидкий» проезд включается только после первого позиционирования */
+  .ui-segmented[data-ui-mounted] .ui-segmented__knob {
+    transition:
+      transform var(--ui-dur-liquid) var(--ui-ease-liquid),
+      width var(--ui-dur-liquid) var(--ui-ease-liquid);
+  }
+  .ui-segmented[data-instant] .ui-segmented__knob { transition: none; }
+
+  .ui-segmented__knob-in {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-accent);
+    box-shadow: inset 0 1px 0 var(--ui-highlight), 0 6px 18px -6px var(--ui-accent-glow);
+    transform-origin: center;
+    will-change: transform;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out), box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+  }
+
+  .ui-segmented__item {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0 var(--ui-seg-px);
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    font-size: var(--ui-seg-fs);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ui-segmented__item:hover { color: var(--ui-text); }
+  .ui-segmented__item[aria-checked="true"],
+  .ui-segmented__item[aria-checked="true"]:hover { color: var(--ui-accent-contrast); }
+  .ui-segmented__item:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-segmented__item:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* Бейдж-скидка внутри пункта */
+  .ui-segmented__item em {
+    font-style: normal;
+    font-size: .78em;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out), color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-segmented__item[aria-checked="true"] em {
+    background: color-mix(in srgb, var(--ui-accent-contrast) 16%, transparent);
+    color: var(--ui-accent-contrast);
+  }
+
+  /* Без JS: активный сегмент всё равно виден */
+  .ui-segmented:not([data-ui-mounted]) .ui-segmented__knob { display: none; }
+  .ui-segmented:not([data-ui-mounted]) .ui-segmented__item[aria-checked="true"] {
+    background-color: var(--ui-accent);
+    color: var(--ui-accent-contrast);
+  }
+}

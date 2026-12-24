@@ -1,0 +1,28 @@
+/* ui-kit · Reveal — появление при скролле (SPEC 4.5, паттерн 1).
+   Разметка: <div class="ui-reveal" data-ui-reveal data-reveal-y="28" data-reveal-blur="6" data-reveal-delay="70">
+   Без JS и при reduced-motion атрибуты состояния не выставляются — контент виден сразу. */
+
+@layer ui.effects {
+  .ui-reveal[data-reveal-state="out"] {
+    opacity: 0;
+    transform: translateY(var(--ui-reveal-y, 24px));
+    filter: blur(var(--ui-reveal-blur, 0px));
+  }
+
+  .ui-reveal[data-reveal-state="in"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity var(--ui-dur-reveal) var(--ui-ease-out) var(--ui-reveal-delay, 0ms),
+      transform var(--ui-dur-reveal) var(--ui-ease-out) var(--ui-reveal-delay, 0ms),
+      filter var(--ui-dur-reveal) var(--ui-ease-out) var(--ui-reveal-delay, 0ms);
+  }
+
+  /* После завершения: состояние покоя без will-change/transition */
+  .ui-reveal[data-reveal-state="done"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

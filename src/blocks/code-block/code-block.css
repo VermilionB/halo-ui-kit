@@ -1,0 +1,203 @@
+/* ui-kit · CodeBlock — блок кода с шапкой (язык/заголовок), нумерацией строк и копированием (JS [data-ui-code-block]).
+   Разметка:
+   <div class="ui-code" data-ui-code-block data-language="JS" data-title="Подключение">
+     <pre><code>…</code></pre>
+   </div>
+   JS строит шапку, кнопку копирования (с фолбэком), жёлоб нумерации строк (data-line-numbers="false" — выключить),
+   live-статус (role="status") и переносит исходный <pre> в тело с горизонтальной прокруткой.
+   События: ui:code-block:copy { code }, ui:code-block:error { code, error }.
+   API: UIKit.get(el, 'code-block') → { copy() → Promise<boolean>, code }. */
+
+@layer ui.blocks {
+  .ui-code {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg-sunken);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line),
+      var(--ui-shadow-1);
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+    overflow: hidden;
+  }
+
+  .ui-code__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    min-block-size: 44px;
+    padding-block: 6px;
+    padding-inline: 14px 8px;
+    background: color-mix(in srgb, var(--ui-bg-elev-1) 62%, transparent);
+    border-block-end: 1px solid var(--ui-line);
+  }
+  .ui-code__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+  .ui-code__lang {
+    flex: none;
+    padding-block: 2px;
+    padding-inline: 6px;
+    border-radius: var(--ui-radius-2xs);
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.4;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ui-code__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ui-text-muted);
+  }
+
+  .ui-code__copy {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 32px;
+    padding-block: 0;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-sans);
+    font-size: 12px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-code__copy:hover {
+    color: var(--ui-text);
+    background: var(--ui-surface-hover);
+  }
+  .ui-code__copy:active { background: var(--ui-surface-active); }
+  .ui-code__copy:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+  .ui-code__copy svg { display: block; flex: none; inline-size: 14px; block-size: 14px; }
+  .ui-code__copy .ui-code__icon-check { display: none; }
+  .ui-code__copy[data-copied="true"] {
+    color: var(--ui-success);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-success) 42%, transparent);
+  }
+  .ui-code__copy[data-copied="true"] .ui-code__icon-copy { display: none; }
+  .ui-code__copy[data-copied="true"] .ui-code__icon-check { display: block; }
+
+  .ui-code__body {
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    background: var(--ui-bg-sunken);
+  }
+
+  .ui-code__gutter {
+    flex: none;
+    display: block;
+    padding-block: 12px;
+    padding-inline: 14px 10px;
+    border-inline-end: 1px solid var(--ui-line);
+    background: color-mix(in srgb, var(--ui-bg-elev-1) 46%, transparent);
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: pre;
+    user-select: none;
+    -webkit-user-select: none;
+    direction: ltr;
+  }
+  .ui-code__gutter[hidden] { display: none; }
+
+  .ui-code .ui-code__pre {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: 12px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    tab-size: 2;
+    white-space: pre;
+    direction: ltr;
+    text-align: start;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ui-code .ui-code__pre::-webkit-scrollbar { block-size: 10px; }
+  .ui-code .ui-code__pre::-webkit-scrollbar-track { background: transparent; }
+  .ui-code .ui-code__pre::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-line-strong);
+    background-clip: content-box;
+  }
+  .ui-code .ui-code__pre::-webkit-scrollbar-thumb:hover {
+    border: 3px solid transparent;
+    background: var(--ui-text-dim);
+    background-clip: content-box;
+  }
+  .ui-code .ui-code__pre code {
+    display: block;
+    min-inline-size: max-content;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: inherit;
+    tab-size: inherit;
+  }
+
+  .ui-code__status.ui-sr-only { position: absolute; }
+
+  @media (max-width: 560px) {
+    .ui-code__head { padding-inline: 12px 6px; }
+    .ui-code__copy { min-block-size: var(--ui-tap-min); padding-inline: 12px; }
+    .ui-code__gutter { padding-inline: 10px 8px; }
+    .ui-code .ui-code__pre { padding-inline: 12px; }
+    .ui-code__title { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-code__copy { transition: none; }
+  }
+}

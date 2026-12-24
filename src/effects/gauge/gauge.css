@@ -1,0 +1,94 @@
+/* ui-kit · Gauge — кольцевой индикатор с перетаскиванием и клавиатурой (SPEC 4.5, паттерн 5).
+   Разметка: <div class="ui-gauge" data-ui-gauge data-value="58" data-label="Шаг 02" data-caption="заблокировано"></div>
+   Доступность: role="slider" на полотне (клавиатура ←/→, PageUp/PageDown, Home/End). */
+
+@layer ui.effects {
+  .ui-gauge {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: var(--ui-gauge-size, 240px);
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+    font-family: var(--ui-font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-gauge__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 50%;
+  }
+  .ui-gauge__svg:active,
+  .ui-gauge.is-drag .ui-gauge__svg { cursor: grabbing; }
+  .ui-gauge__svg:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 4px;
+  }
+
+  .ui-gauge__track {
+    fill: none;
+    stroke: var(--ui-line);
+    stroke-width: 1.5;
+  }
+
+  .ui-gauge__tick {
+    stroke: var(--ui-line-strong);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .ui-gauge__tick.is-on { stroke: var(--ui-accent); stroke-width: 3; }
+  .ui-gauge__tick.is-head { stroke: var(--ui-text); stroke-width: 3; }
+
+  .ui-gauge__disc {
+    stroke: var(--ui-line);
+    stroke-width: 1;
+  }
+
+  .ui-gauge__knob-halo { fill: var(--ui-accent-soft); }
+  .ui-gauge__knob-dot { fill: var(--ui-text); }
+  .ui-gauge.is-drag .ui-gauge__knob-dot { fill: var(--ui-accent); }
+
+  .ui-gauge__center {
+    position: absolute;
+    inset: 0;
+    padding: 20%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .ui-gauge__label {
+    font-family: var(--ui-font-mono);
+    font-size: clamp(9px, 4.6cqw, 11px);
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--ui-text-muted);
+  }
+  .ui-gauge__label:empty { display: none; }
+  .ui-gauge__value {
+    font-size: clamp(22px, 13.5cqw, 32px);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ui-gauge__caption {
+    font-size: clamp(10px, 5cqw, 12px);
+    line-height: 1.3;
+    color: var(--ui-text-muted);
+  }
+  .ui-gauge__caption:empty { display: none; }
+}

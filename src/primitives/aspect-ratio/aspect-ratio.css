@@ -1,0 +1,62 @@
+/* ui-kit · AspectRatio — контейнер с фиксированным соотношением сторон (CSS-only).
+   Разметка:
+   <div class="ui-aspect" style="--ui-aspect: 16 / 9">
+     <img src="…" alt="…">  или  <div class="ui-aspect__content">…</div>
+   </div>
+   Настройка: --ui-aspect (по умолчанию 16 / 9), --ui-aspect-fit (cover | contain), --ui-aspect-radius.
+   Варианты: data-fit="contain|cover", data-variant="plain|circle". Внешних margin нет. */
+
+@layer ui.primitives {
+  .ui-aspect {
+    --ui-aspect: 16 / 9;
+    --ui-aspect-fit: cover;
+    --ui-aspect-radius: var(--ui-radius-lg);
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--ui-aspect);
+    overflow: hidden;
+    border-radius: var(--ui-aspect-radius);
+    background: var(--ui-bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-aspect[data-fit="contain"] { --ui-aspect-fit: contain; }
+  .ui-aspect[data-fit="cover"] { --ui-aspect-fit: cover; }
+  .ui-aspect[data-variant="plain"] { --ui-aspect-radius: var(--ui-radius-sm); box-shadow: none; }
+  .ui-aspect[data-variant="circle"] { --ui-aspect-radius: var(--ui-radius-full); }
+
+  .ui-aspect > img,
+  .ui-aspect > video,
+  .ui-aspect > iframe,
+  .ui-aspect > svg,
+  .ui-aspect > canvas,
+  .ui-aspect > .ui-aspect__content {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ui-aspect > img,
+  .ui-aspect > video { object-fit: var(--ui-aspect-fit); }
+  .ui-aspect > iframe { border: 0; }
+  .ui-aspect > svg { object-fit: var(--ui-aspect-fit); }
+
+  .ui-aspect > .ui-aspect__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-4);
+    color: var(--ui-text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ui-aspect__label {
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-text-caption);
+    letter-spacing: var(--ui-tracking-wide);
+    text-transform: uppercase;
+    color: var(--ui-text-muted);
+  }
+}

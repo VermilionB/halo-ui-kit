@@ -1,0 +1,102 @@
+/* ui-kit · Stepper — числовое поле со счётчиком (JS-компонент [data-ui-stepper]).
+   Разметка:
+   <div class="ui-stepper" data-ui-stepper data-min="1" data-max="12" data-step="1" data-value="3"
+        data-label="Количество маршрутов"></div>
+   Атрибуты: data-min, data-max (если нет — без верхней границы), data-step (1), data-value, data-suffix, data-label,
+             data-disabled. JS строит кнопки «−/+» и поле ввода (role="spinbutton").
+   Клавиатура в поле: ↑/→ — плюс шаг, ↓/← — минус шаг, PageUp/PageDown — ×10, Home/End — границы, Enter — применить,
+   Esc — вернуть текущее значение. Кнопки блокируются на границах. Размер: data-size="sm".
+   Событие: ui:stepper:change { value, previous }. API: UIKit.get(el, 'stepper') → { value, set(v, {silent}), stepUp(), stepDown(), refresh() }. */
+
+@layer ui.primitives {
+  .ui-stepper {
+    --ui-stepper-bg: var(--ui-surface);
+    --ui-stepper-line: var(--ui-line-strong);
+    --ui-stepper-gloss: var(--ui-shadow-1);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-stepper-bg);
+    box-shadow: inset 0 0 0 1px var(--ui-stepper-line), var(--ui-stepper-gloss);
+    font-family: var(--ui-font-sans);
+    transition: box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-stepper:focus-within {
+    box-shadow:
+      inset 0 0 0 1px var(--ui-accent),
+      var(--ui-stepper-gloss),
+      0 0 0 3px var(--ui-accent-soft);
+  }
+  .ui-stepper[data-variant="glass"] {
+    --ui-stepper-bg: var(--ui-glass-bg);
+    --ui-stepper-line: var(--ui-glass-line);
+    --ui-stepper-gloss: inset 0 1px 0 var(--ui-glass-highlight), var(--ui-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+  .ui-stepper[data-disabled] { opacity: .55; }
+
+  .ui-stepper__btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-stepper__btn svg { display: block; width: 16px; height: 16px; }
+  .ui-stepper__btn:hover:not(:disabled) { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-stepper__btn:active:not(:disabled) { transform: scale(.92); }
+  .ui-stepper__btn:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-stepper__btn:disabled { opacity: .32; cursor: not-allowed; }
+
+  .ui-stepper__input {
+    width: 56px;
+    height: 36px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    outline: none;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font-mono);
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: center;
+  }
+  .ui-stepper__input:focus-visible { outline: none; }
+  .ui-stepper__input::selection { background: var(--ui-selection); }
+
+  .ui-stepper__unit {
+    flex: none;
+    margin-block: 0;
+    margin-inline: -2px 6px;
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+  }
+
+  .ui-stepper[data-size="sm"] { padding: 2px; }
+  .ui-stepper[data-size="sm"] .ui-stepper__btn { width: 32px; height: 32px; }
+  .ui-stepper[data-size="sm"] .ui-stepper__btn svg { width: 14px; height: 14px; }
+  .ui-stepper[data-size="sm"] .ui-stepper__input { width: 46px; height: 32px; font-size: 13px; }
+
+  @media (max-width: 560px) {
+    .ui-stepper:not([data-size="sm"]) .ui-stepper__btn { width: 40px; height: 40px; }
+    .ui-stepper:not([data-size="sm"]) .ui-stepper__input { height: 40px; }
+  }
+}

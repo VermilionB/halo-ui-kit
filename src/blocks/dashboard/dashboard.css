@@ -1,0 +1,491 @@
+/* ==========================================================================
+   ui-kit · Dashboard — финансовый дашборд Halo (порт из dashboard/component).
+   Дизайн-канвас 1440×880: при ширине ≥ 1024px масштабируется под контейнер,
+   при < 1024px — натуральная ширина во внутреннем горизонтальном скролле.
+   Палитра — только токены (тема и акцент применяются автоматически).
+   ========================================================================== */
+
+@layer ui.blocks {
+  .ui-dashboard {
+    --ui-dash-radius: var(--ui-radius-xl);
+    position: relative;
+    display: block;
+    width: 100%;
+    font-family: var(--ui-font-sans);
+    color: var(--ui-text);
+    text-align: left;
+    line-height: normal;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-dashboard__viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--ui-radius-2xl);
+    box-shadow: var(--ui-shadow-3);
+    background: var(--ui-bg-elev-1);
+  }
+  .ui-dashboard[data-layout="scroll"] .ui-dashboard__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 880px;
+    scrollbar-width: thin;
+  }
+
+  .ui-dashboard__canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1440px;
+    height: 880px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    border-radius: var(--ui-radius-2xl);
+    background: var(--ui-bg-elev-1);
+    box-shadow: inset 0 0 0 1px var(--ui-line), inset 0 1px 0 var(--ui-line-strong);
+  }
+  .ui-dashboard[data-layout="scroll"] .ui-dashboard__canvas {
+    position: relative;
+    transform: none;
+  }
+
+  .ui-dashboard__hint {
+    display: none;
+    margin: 10px 2px 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ui-text-dim);
+  }
+  .ui-dashboard[data-layout="scroll"] .ui-dashboard__hint { display: block; }
+
+  .ui-dashboard__canvas button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ui-dashboard__canvas button:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--ui-radius-full);
+  }
+
+  /* ── Атмосфера ─────────────────────────────────────────────────────── */
+  .ui-dashboard__mist {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .ui-dashboard__mist--1 { left: -160px; top: -220px; width: 900px; height: 560px; background: var(--ui-mist-2); }
+  .ui-dashboard__mist--2 { left: 920px; top: 580px; width: 760px; height: 520px; background: var(--ui-mist-1); opacity: .7; }
+  .ui-dashboard__mist--a { left: 420px; top: 40px; width: 520px; height: 300px; background: var(--ui-mist-2); filter: blur(50px); }
+
+  /* ── Шапка ─────────────────────────────────────────────────────────── */
+  .ui-dashboard__brand {
+    position: absolute;
+    left: 32px;
+    top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    line-height: 32px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: -.01em;
+  }
+  .ui-dashboard__brand svg { display: block; }
+
+  .ui-dashboard__nav {
+    position: absolute;
+    left: 492px;
+    top: 24px;
+    width: 456px;
+    height: 40px;
+    padding: 4px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    display: flex;
+  }
+  .ui-dashboard__nav button {
+    position: relative;
+    z-index: 1;
+    width: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--ui-text-muted);
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-dashboard__nav button:hover { color: var(--ui-text); }
+  .ui-dashboard__nav button[aria-selected="true"] { color: var(--ui-bg); }
+  .ui-dashboard__nav-pill {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 112px;
+    height: 32px;
+    border-radius: 16px;
+    background: var(--ui-text);
+    box-shadow: var(--ui-shadow-1);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .ui-dashboard__wallet {
+    position: absolute;
+    right: 96px;
+    top: 24px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ui-text-muted);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+  .ui-dashboard__wallet i { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent-glow); }
+  .ui-dashboard__avatar {
+    position: absolute;
+    right: 32px;
+    top: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--ui-surface-active);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+  }
+
+  .ui-dashboard__label { font-size: 14px; line-height: 16px; color: var(--ui-text-muted); }
+  .ui-dashboard__label--tvl { position: absolute; left: 40px; top: 104px; }
+  .ui-dashboard__label--uptime { position: absolute; left: 28px; top: 172px; }
+
+  .ui-dashboard__tvl {
+    position: absolute;
+    left: 40px;
+    top: 124px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 48px;
+    line-height: 56px;
+    letter-spacing: -1.6px;
+    font-weight: var(--ui-weight-regular);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border-radius: 14px;
+    outline: 0 solid transparent;
+    outline-offset: 8px;
+    transition: outline-color var(--ui-dur-slow) var(--ui-ease-out), outline-offset var(--ui-dur-slow) var(--ui-ease-out);
+  }
+  .ui-dashboard__delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--ui-success);
+    background: var(--ui-success-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-success) 28%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-dashboard__delta svg { width: 14px; height: 14px; display: block; }
+
+  .ui-dashboard__hs { position: absolute; top: 124px; }
+  .ui-dashboard__hs--1 { left: 880px; }
+  .ui-dashboard__hs--2 { left: 1060px; }
+  .ui-dashboard__hs--3 { left: 1220px; }
+  .ui-dashboard__hs b {
+    display: block;
+    margin-top: 8px;
+    font-weight: var(--ui-weight-regular);
+    font-size: 20px;
+    line-height: 24px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Карточки ──────────────────────────────────────────────────────── */
+  .ui-dashboard__card {
+    position: absolute;
+    border-radius: 28px;
+    background: linear-gradient(180deg, var(--ui-bg-elev-2), var(--ui-surface));
+    box-shadow: inset 0 0 0 1px var(--ui-line), inset 0 1px 0 var(--ui-line-strong), var(--ui-shadow-1);
+    overflow: hidden;
+    outline: 0 solid transparent;
+    outline-offset: 6px;
+    transition: outline-color var(--ui-dur-slow) var(--ui-ease-out), outline-offset var(--ui-dur-slow) var(--ui-ease-out);
+  }
+  .ui-dashboard__card--a { left: 40px; top: 216px; width: 904px; height: 308px; }
+  .ui-dashboard__card--c { left: 968px; top: 216px; width: 432px; height: 308px; }
+  .ui-dashboard__card--d { left: 40px; top: 548px; width: 440px; height: 308px; }
+  .ui-dashboard__card--e { left: 504px; top: 548px; width: 440px; height: 308px; }
+  .ui-dashboard__card--f { left: 968px; top: 548px; width: 432px; height: 308px; transition: outline-color var(--ui-dur-slow) var(--ui-ease-out), outline-offset var(--ui-dur-slow) var(--ui-ease-out), box-shadow var(--ui-dur-slow) var(--ui-ease-out); }
+  .ui-dashboard__card--f.is-hot {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, var(--ui-line)), inset 0 1px 0 var(--ui-line-strong), 0 0 60px color-mix(in srgb, var(--ui-accent) 20%, transparent), var(--ui-shadow-1);
+  }
+
+  /* Подсветка зоны (highlight) */
+  .ui-dashboard__tvl.is-hl,
+  .ui-dashboard__card.is-hl {
+    outline-width: 2px;
+    outline-color: var(--ui-accent);
+    outline-offset: 4px;
+  }
+
+  .ui-dashboard__ct {
+    position: absolute;
+    left: 28px;
+    top: 24px;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: var(--ui-weight-medium);
+    color: var(--ui-text);
+  }
+  .ui-dashboard__cs {
+    position: absolute;
+    left: 28px;
+    top: 52px;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--ui-text-muted);
+    white-space: nowrap;
+  }
+
+  /* ── A: Доходность ─────────────────────────────────────────────────── */
+  .ui-dashboard__period {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 224px;
+    height: 36px;
+    padding: 3px;
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    display: flex;
+  }
+  .ui-dashboard__period button {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--ui-text-muted);
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-dashboard__period button:hover { color: var(--ui-text); }
+  .ui-dashboard__period button[aria-selected="true"] { color: var(--ui-text); }
+  .ui-dashboard__period-pill {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 54px;
+    height: 30px;
+    border-radius: 15px;
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, transparent);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .ui-dashboard__chart {
+    position: absolute;
+    left: 24px;
+    top: 84px;
+    display: block;
+  }
+  .ui-dashboard__chart text { user-select: none; }
+
+  .ui-dashboard__calls { position: absolute; inset: 0; pointer-events: none; }
+  .ui-dashboard__call {
+    position: absolute;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--ui-bg-elev-1) 86%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--ui-text);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .ui-dashboard__call b { font-weight: var(--ui-weight-regular); color: var(--ui-accent); }
+
+  /* ── C: Здоровье сети ──────────────────────────────────────────────── */
+  .ui-dashboard__hp {
+    position: absolute;
+    left: 28px;
+    top: 112px;
+    font-size: 48px;
+    line-height: 56px;
+    letter-spacing: -1.6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-dashboard__uptime {
+    position: absolute;
+    left: 28px;
+    top: 236px;
+    display: flex;
+    gap: 6px;
+  }
+  .ui-dashboard__uptime i {
+    display: block;
+    width: 8px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--ui-accent);
+    opacity: 0;
+    transform-origin: center bottom;
+  }
+  .ui-dashboard__uptime i.is-light { background: var(--ui-text); }
+
+  .ui-dashboard__globe {
+    position: absolute;
+    left: 196px;
+    top: 64px;
+    width: 220px;
+    height: 220px;
+    --ui-globe-size: 220px;
+  }
+  .ui-dashboard__orbit {
+    position: absolute;
+    left: 176px;
+    top: 44px;
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .ui-dashboard__call--node { height: 26px; font-size: 11.5px; }
+  .ui-dashboard__call--node b { color: var(--ui-accent); }
+
+  /* ── D: Ликвидность (столбцы) ──────────────────────────────────────── */
+  .ui-dashboard__pils { position: absolute; inset: 0; }
+  .ui-dashboard__pil {
+    position: absolute;
+    bottom: 28px;
+    width: 40px;
+    border-radius: 20px 20px 8px 8px;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--ui-accent) 14%, var(--ui-text)) 0%,
+      color-mix(in srgb, var(--ui-accent) 52%, transparent) 10%,
+      color-mix(in srgb, var(--ui-accent) 16%, transparent) 46%,
+      color-mix(in srgb, var(--ui-text) 4%, transparent) 100%);
+    box-shadow: inset 0 0 0 1px var(--ui-line-glass);
+    cursor: pointer;
+    transition: filter var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-dashboard__pil::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: -18px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--ui-accent-glow), transparent);
+    filter: blur(4px);
+    pointer-events: none;
+  }
+  .ui-dashboard__pv {
+    position: absolute;
+    width: 64px;
+    margin-left: -12px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-dashboard__nl {
+    position: absolute;
+    bottom: 8px;
+    width: 40px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ui-text-muted);
+  }
+
+  /* ── E: Стейкинг ───────────────────────────────────────────────────── */
+  .ui-dashboard__gauge {
+    position: absolute;
+    left: 36px;
+    top: 52px;
+    width: 240px;
+    max-width: none;
+    --ui-gauge-size: 240px;
+  }
+  .ui-dashboard__stats {
+    position: absolute;
+    left: 296px;
+    right: 28px;
+    top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ui-dashboard__statv {
+    margin-top: 6px;
+    font-size: 24px;
+    line-height: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── F: Маршрут ────────────────────────────────────────────────────── */
+  .ui-dashboard__route {
+    position: absolute;
+    left: 24px;
+    top: 84px;
+    display: block;
+  }
+  .ui-dashboard__nodes { position: absolute; inset: 0; pointer-events: none; }
+  .ui-dashboard__node {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--ui-bg-elev-2);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), inset 0 1px 0 var(--ui-line);
+    color: var(--ui-text);
+  }
+  .ui-dashboard__node.is-end { background: var(--ui-text); color: var(--ui-bg); }
+  .ui-dashboard__node-label {
+    position: absolute;
+    width: 80px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ui-text-muted);
+  }
+}

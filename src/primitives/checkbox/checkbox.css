@@ -1,0 +1,83 @@
+/* ui-kit · Checkbox — настоящий <input type="checkbox"> внутри <label class="ui-checkbox">.
+   Разметка:
+   <label class="ui-checkbox">
+     <input type="checkbox" name="news" checked>
+     <span>Получать новости</span>
+   </label>
+   Состояния: :checked, :indeterminate, :disabled, :focus-visible, :user-invalid. Тач-таргет ≥ 44px. */
+
+@layer ui.primitives {
+  .ui-checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    padding-block: 10px;
+    min-height: var(--ui-tap-min);
+    font-family: var(--ui-font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ui-text);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-checkbox input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-2xs);
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-line-strong);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-checkbox input::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--ui-accent-contrast);
+    clip-path: polygon(14% 46%, 0 62%, 40% 100%, 100% 18%, 82% 2%, 40% 68%);
+    transform: scale(0);
+    transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-checkbox input:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-accent) 45%, var(--ui-line-strong));
+  }
+  .ui-checkbox input:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+  .ui-checkbox input:checked {
+    background-color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-checkbox input:checked::before { transform: scale(1); }
+  .ui-checkbox input:indeterminate {
+    background-color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent);
+  }
+  .ui-checkbox input:indeterminate::before {
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    clip-path: none;
+    transform: scale(1);
+  }
+  .ui-checkbox input:user-invalid:not(:checked),
+  .ui-checkbox input[aria-invalid="true"]:not(:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--ui-danger);
+  }
+  .ui-checkbox input:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-checkbox:has(input:disabled) { cursor: not-allowed; color: var(--ui-text-muted); }
+}

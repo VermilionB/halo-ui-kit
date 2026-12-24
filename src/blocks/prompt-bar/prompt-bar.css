@@ -1,0 +1,284 @@
+/* ui-kit · PromptBar + PlanCard — AI-промпт-бар с «жидким стеклом», записью голоса (симуляция) и планом (SPEC 4.5).
+   Разметка — см. showcase/demos/prompt-bar.js. Компонент: [data-ui-prompt-bar] на <form class="ui-prompt">.
+   Состояния: data-state="idle|recording|sending". */
+
+@layer ui.blocks {
+  .ui-prompt {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 720px;
+    font-family: var(--ui-font-sans);
+  }
+
+  /* Геометрия: паддинг 6px + ряд 44px = 56px; все круглые кнопки 44×44, поле min-height 44px —
+     по одной оси, без «съезжания» вниз/вверх */
+  .ui-prompt__bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 6px;
+  }
+  .ui-prompt__bar.ui-liquid-glass { box-shadow: var(--ui-shadow-3); }
+  .ui-prompt__bar:focus-within { box-shadow: var(--ui-shadow-3), 0 0 0 3px var(--ui-accent-soft); }
+
+  .ui-prompt__icon-btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-prompt__icon-btn:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-prompt__icon-btn:active { transform: scale(.94); }
+  .ui-prompt__icon-btn:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-prompt__icon-btn svg { width: 20px; height: 20px; display: block; }
+
+  /* Иконки состояний: стопка в grid, смена через opacity + scale/rotate (SPEC 4.5, паттерн 9) */
+  .ui-prompt__ic {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out), transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+
+  .ui-prompt__field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+
+  .ui-prompt__input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    max-height: 148px;
+    padding: 11px 6px;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    letter-spacing: 0;
+    overflow-y: hidden;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-prompt__input::placeholder { color: var(--ui-text-placeholder); opacity: 1; }
+  .ui-prompt__input:focus-visible { outline: none; }
+
+  /* Запись голоса (симуляция) */
+  .ui-prompt__rec {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    color: var(--ui-text);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-prompt[data-state="recording"] .ui-prompt__rec { opacity: 1; visibility: visible; }
+  .ui-prompt[data-state="recording"] .ui-prompt__input { opacity: 0; pointer-events: none; }
+
+  .ui-prompt__rec-dot {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ui-danger);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--ui-danger) 60%, transparent);
+    animation: ui-prompt-pulse 1.2s var(--ui-ease-in-out) infinite;
+  }
+  .ui-prompt__rec-time {
+    flex: none;
+    min-width: 34px;
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text-muted);
+  }
+  .ui-prompt__wave {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    overflow: hidden;
+  }
+  .ui-prompt__wave i {
+    flex: 1;
+    min-width: 2px;
+    max-width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--ui-text-muted);
+    opacity: .6;
+    transform: scaleY(.25);
+    transform-origin: center;
+    animation: ui-prompt-wave .9s var(--ui-ease-in-out) infinite alternate;
+    animation-delay: calc(var(--ui-prompt-i, 0) * -53ms);
+    animation-play-state: paused;
+  }
+  .ui-prompt[data-state="recording"] .ui-prompt__wave i { animation-play-state: running; }
+
+  /* Кнопка отправки: стрелка → галочка (запись) → спиннер (отправка) */
+  .ui-prompt__send {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    color: var(--ui-accent-contrast);
+    box-shadow: inset 0 1px 0 var(--ui-highlight), 0 8px 22px -8px var(--ui-accent-glow);
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-prompt__send:hover { background: var(--ui-accent-hover); }
+  .ui-prompt__send:active { transform: scale(.95); }
+  .ui-prompt__send:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-prompt__send:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-prompt__send svg { width: 20px; height: 20px; display: block; }
+
+  .ui-prompt__send .ui-prompt__ic--check,
+  .ui-prompt__send .ui-prompt__spinner { opacity: 0; transform: scale(.6); }
+  .ui-prompt__send .ui-prompt__ic--check { transform: scale(.6) rotate(-30deg); }
+  .ui-prompt[data-state="recording"] .ui-prompt__send .ui-prompt__ic--up,
+  .ui-prompt[data-state="sending"] .ui-prompt__send .ui-prompt__ic--up { opacity: 0; transform: scale(.6); }
+  .ui-prompt[data-state="recording"] .ui-prompt__send .ui-prompt__ic--check { opacity: 1; transform: none; }
+
+  .ui-prompt__spinner {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--ui-accent-contrast) 28%, transparent);
+    border-top-color: var(--ui-accent-contrast);
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out), transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-prompt[data-state="sending"] .ui-prompt__spinner {
+    opacity: 1;
+    transform: none;
+    animation: ui-spin .8s linear infinite;
+  }
+
+  /* ── PlanCard ──────────────────────────────────────────────────────── */
+  .ui-plan-card {
+    position: relative;
+    margin-top: 12px;
+    padding: 20px 22px 10px;
+    border-radius: var(--ui-radius-xl);
+    background: color-mix(in srgb, var(--ui-surface) 88%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-2);
+    backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--ui-blur-md)) saturate(140%);
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+    transition:
+      opacity var(--ui-dur-slow) var(--ui-ease-out),
+      transform var(--ui-dur-slow) var(--ui-ease-out),
+      filter var(--ui-dur-slow) var(--ui-ease-out);
+    pointer-events: none;
+  }
+  .ui-plan-card[data-open="true"] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .ui-plan-card[hidden] { display: none; }
+
+  .ui-plan-card__eyebrow {
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-plan-card__title {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.25;
+    letter-spacing: -.015em;
+    color: var(--ui-text);
+  }
+  .ui-plan-card__list { margin-top: 8px; display: flex; flex-direction: column; }
+  .ui-plan-card__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ui-text);
+  }
+  .ui-plan-card__row + .ui-plan-card__row { border-top: 1px solid var(--ui-line); }
+  .ui-plan-card__meta {
+    flex: none;
+    width: 48px;
+    font-family: var(--ui-font-mono);
+    font-size: 11.5px;
+    color: var(--ui-text-muted);
+  }
+  .ui-plan-card__text { flex: 1; min-width: 0; }
+  .ui-plan-card__note {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: var(--ui-radius-full);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    color: var(--ui-text-muted);
+    white-space: nowrap;
+  }
+
+  .ui-plan-card__eyebrow,
+  .ui-plan-card__title,
+  .ui-plan-card__row {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+    transition-delay: calc(var(--ui-plan-i, 0) * 70ms);
+  }
+  .ui-plan-card[data-open="true"] .ui-plan-card__eyebrow,
+  .ui-plan-card[data-open="true"] .ui-plan-card__title,
+  .ui-plan-card[data-open="true"] .ui-plan-card__row {
+    opacity: 1;
+    transform: none;
+  }
+  .ui-plan-card[data-open="false"] .ui-plan-card__eyebrow,
+  .ui-plan-card[data-open="false"] .ui-plan-card__title,
+  .ui-plan-card[data-open="false"] .ui-plan-card__row {
+    transition-delay: 0ms;
+  }
+
+  @keyframes ui-prompt-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .35; transform: scale(.8); }
+  }
+  @keyframes ui-prompt-wave {
+    0% { transform: scaleY(.22); }
+    100% { transform: scaleY(1); }
+  }
+}

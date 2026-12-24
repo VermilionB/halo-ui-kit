@@ -1,0 +1,38 @@
+/* ui-kit · Link — текстовые ссылки.
+   Тоны: accent (по умолчанию) · muted · text. data-underline — подчёркивание всегда. */
+
+@layer ui.primitives {
+  .ui-link {
+    color: var(--ui-accent);
+    font-weight: var(--ui-weight-medium);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .2em;
+    border-radius: var(--ui-radius-2xs);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      text-decoration-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-link:hover { color: var(--ui-accent-hover); text-decoration-color: currentColor; }
+  .ui-link:active { color: var(--ui-accent-active); }
+
+  .ui-link[data-underline] { text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); }
+  .ui-link[data-underline]:hover { text-decoration-color: currentColor; }
+
+  .ui-link[data-tone="muted"] { color: var(--ui-text-muted); }
+  .ui-link[data-tone="muted"]:hover { color: var(--ui-text); text-decoration-color: currentColor; }
+  .ui-link[data-tone="text"] { color: var(--ui-text); }
+  .ui-link[data-tone="text"]:hover { color: var(--ui-accent); }
+
+  .ui-link .ui-icon {
+    display: inline-block;
+    width: 1.08em;
+    height: 1.08em;
+    margin-inline-start: 2px;
+    vertical-align: -.18em;
+  }
+
+  .ui-link[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+}

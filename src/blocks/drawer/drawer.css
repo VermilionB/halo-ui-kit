@@ -1,0 +1,123 @@
+/* ui-kit · Drawer — выдвижная панель сбоку или снизу (JS-компонент [data-ui-drawer]).
+   Разметка:
+   <div class="ui-drawer" data-ui-drawer data-side="right" hidden>   ← data-side: right (по умолчанию) | left | bottom
+     <div class="ui-drawer__panel" role="dialog" aria-modal="true" tabindex="-1">
+       <div class="ui-drawer__head">
+         <div><h2 class="ui-drawer__title">Заголовок</h2><p class="ui-drawer__desc">Подзаголовок</p></div>
+         <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-drawer-close aria-label="Закрыть">…</button>
+       </div>
+       <div class="ui-drawer__body">…</div>
+       <div class="ui-drawer__foot">…</div>
+     </div>
+   </div>
+   Открытие: API open() или декларативно [data-drawer-open="id"] (если у .ui-drawer есть id).
+   Закрытие: [data-drawer-close], backdrop, Escape, свайп к краю (touch/pen); data-static="true" отключает backdrop/Escape.
+   События: ui:drawer:open {}, ui:drawer:beforeclose { reason } (cancelable), ui:drawer:close { reason }.
+   API: UIKit.get(el, 'drawer') → { open(trigger?), close(reason?), isOpen }. Ширина: --ui-drawer-size (по умолчанию 420px). */
+
+@layer ui.blocks {
+  .ui-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ui-z-drawer);
+    display: flex;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-drawer[hidden] { display: none; }
+  .ui-drawer[data-side="right"] { justify-content: flex-end; }
+  .ui-drawer[data-side="left"] { justify-content: flex-start; }
+  .ui-drawer[data-side="bottom"] { align-items: flex-end; }
+
+  .ui-drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--ui-overlay);
+    -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+    backdrop-filter: blur(var(--ui-blur-sm));
+    opacity: 0;
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-drawer[data-open="true"] .ui-drawer__backdrop { opacity: 1; }
+
+  .ui-drawer__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--ui-drawer-size, 420px);
+    max-width: 100vw;
+    height: 100%;
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      var(--ui-shadow-3);
+    transition: transform var(--ui-dur-base) var(--ui-ease-out);
+    will-change: transform;
+  }
+  .ui-drawer[data-side="right"] .ui-drawer__panel { transform: translateX(100%); }
+  .ui-drawer[data-side="left"] .ui-drawer__panel { transform: translateX(-100%); }
+  .ui-drawer[data-side="bottom"] .ui-drawer__panel {
+    width: 100%;
+    height: auto;
+    max-height: 85vh;
+    max-height: 85dvh;
+    border-radius: var(--ui-radius-2xl) var(--ui-radius-2xl) 0 0;
+    transform: translateY(100%);
+  }
+  .ui-drawer[data-open="true"] .ui-drawer__panel { transform: translateX(0) translateY(0); }
+  .ui-drawer__panel.is-dragging { transition: none; }
+  .ui-drawer__panel:focus { outline: none; }
+  .ui-drawer__panel:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: -2px; }
+
+  .ui-drawer__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-3);
+  }
+  .ui-drawer__head > div { min-width: 0; flex: 1; }
+  .ui-drawer__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    color: var(--ui-text);
+  }
+  .ui-drawer__desc {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+  .ui-drawer__head .ui-btn.ui-icon-btn { margin: -4px -6px 0 0; }
+
+  .ui-drawer__body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-2) var(--ui-space-5) var(--ui-space-5);
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-drawer__body > p { margin: 0; }
+  .ui-drawer__body > .ui-field { width: 100%; }
+
+  .ui-drawer__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-4) var(--ui-space-5);
+    box-shadow: inset 0 1px 0 var(--ui-line);
+  }
+  .ui-drawer__foot .ui-btn { flex: 1 1 auto; }
+
+  @media (max-width: 560px) {
+    .ui-drawer[data-side="right"] .ui-drawer__panel,
+    .ui-drawer[data-side="left"] .ui-drawer__panel { width: 100%; }
+  }
+}

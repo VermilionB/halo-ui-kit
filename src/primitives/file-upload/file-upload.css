@@ -1,0 +1,171 @@
+/* ui-kit · FileUpload — зона загрузки файлов drag-and-drop (JS-компонент [data-ui-upload]).
+   Разметка:
+   <div class="ui-upload" data-ui-upload data-title="Перетащите файлы сюда или нажмите, чтобы выбрать"
+        data-hint="PDF, CSV или изображения до 10 МБ" data-accept=".pdf,.csv,.png,.jpg" data-max-size="10"
+        data-max-files="5" data-multiple></div>
+   Атрибуты: data-title, data-hint, data-accept (расширения .pdf, MIME application/pdf, шаблоны image/*),
+             data-max-size (МБ на файл), data-max-files, data-multiple (без него — один файл, новый заменяет старый),
+             data-disabled. JS строит кнопку-зону, скрытый input[type=file], список файлов и sr-only статус.
+   События: ui:file-upload:add { files }, ui:file-upload:reject { name, reason, maxMb?, maxFiles? },
+             ui:file-upload:remove { file, name, index }, ui:file-upload:clear {}.
+   API: UIKit.get(el, 'file-upload') → { files, add(fileList|array), remove(i), clear(), open() }.
+   Причины отказа: reason = 'type' | 'size' | 'duplicate' | 'count'. */
+
+@layer ui.primitives {
+  .ui-upload {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    width: 100%;
+    min-width: 0;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-upload__input { display: none; }
+
+  .ui-upload__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: var(--ui-space-8) var(--ui-space-5);
+    border: 1px dashed var(--ui-line-strong);
+    border-radius: var(--ui-radius-xl);
+    background: color-mix(in srgb, var(--ui-surface) 72%, transparent);
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--ui-dur-base) var(--ui-ease-out),
+      background-color var(--ui-dur-base) var(--ui-ease-out),
+      box-shadow var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-upload__zone:hover {
+    border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-line-strong));
+    background: color-mix(in srgb, var(--ui-surface) 88%, transparent);
+  }
+  .ui-upload__zone:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+  .ui-upload[data-drag="true"] .ui-upload__zone {
+    border-color: var(--ui-accent);
+    border-style: solid;
+    background: var(--ui-accent-soft);
+    box-shadow: 0 0 0 4px var(--ui-accent-softer);
+  }
+  .ui-upload[data-drag="true"] .ui-upload__icon {
+    background: var(--ui-accent);
+    color: var(--ui-accent-contrast);
+    transform: translateY(-2px);
+  }
+  .ui-upload__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    transition:
+      background-color var(--ui-dur-base) var(--ui-ease-out),
+      color var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-upload__icon svg { display: block; width: 20px; height: 20px; }
+  .ui-upload__title {
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.4;
+    color: var(--ui-text);
+  }
+  .ui-upload__hint {
+    max-width: 48ch;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ui-text-muted);
+  }
+
+  .ui-upload__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-upload__list[hidden] { display: none; }
+  .ui-upload__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    padding-block: 10px;
+    padding-inline: 12px 8px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+  }
+  .ui-upload__file-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    /* Концентрично строке: radius-lg 20 − padding 12 = 8px */
+    border-radius: var(--ui-radius-xs);
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+  }
+  .ui-upload__file-icon svg { display: block; width: 18px; height: 18px; }
+  .ui-upload__meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ui-upload__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.4;
+    color: var(--ui-text);
+  }
+  .ui-upload__size {
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ui-text-dim);
+  }
+  .ui-upload__remove {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-upload__remove:hover { color: var(--ui-danger); background: var(--ui-danger-soft); }
+  .ui-upload__remove:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-upload__remove svg { display: block; width: 16px; height: 16px; }
+
+  .ui-upload[data-disabled] .ui-upload__zone { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+  @media (max-width: 560px) {
+    .ui-upload__zone { padding: var(--ui-space-6) var(--ui-space-4); }
+    .ui-upload__remove { width: 44px; height: 44px; }
+  }
+}

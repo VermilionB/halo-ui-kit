@@ -1,0 +1,143 @@
+/* ui-kit · Steps — шаги и вертикальный таймлайн (CSS-only).
+   Горизонтальные шаги:
+   <ol class="ui-steps">
+     <li class="ui-steps__item" data-state="done"><span class="ui-steps__marker" aria-hidden="true">1</span>
+       <div class="ui-steps__content"><span class="ui-steps__title">Кошелёк</span><span class="ui-steps__text">Подключён</span></div></li>
+     <li class="ui-steps__item" data-state="active" aria-current="step">…</li>
+     <li class="ui-steps__item">…</li>
+   </ol>
+   Таймлайн: <ol class="ui-steps ui-steps--vertical">… + <span class="ui-steps__time">09:42</span> в .ui-steps__content.
+   Состояния: data-state="done | active | error" (без атрибута — предстоящий шаг).
+   На ширине ≤ 560px горизонтальные шаги автоматически становятся вертикальными. */
+
+@layer ui.primitives {
+  .ui-steps {
+    --ui-steps-gap: var(--ui-space-4);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-steps-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-steps__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ui-space-2);
+  }
+  .ui-steps__marker {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    color: var(--ui-text-muted);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    font-family: var(--ui-font-mono);
+    font-size: 11.5px;
+    font-weight: var(--ui-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .ui-steps__marker svg { display: block; width: 14px; height: 14px; }
+
+  /* Коннектор между маркерами (горизонтально) */
+  .ui-steps__item::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline: 28px calc(var(--ui-steps-gap) * -1 - 14px);
+    height: 1px;
+    background: var(--ui-line-strong);
+  }
+  .ui-steps__item:last-child::before { display: none; }
+
+  .ui-steps__item[data-state="done"] .ui-steps__marker {
+    background: var(--ui-accent);
+    color: var(--ui-accent-contrast);
+    box-shadow: none;
+  }
+  .ui-steps__item[data-state="done"]::before { background: var(--ui-accent); }
+  .ui-steps__item[data-state="active"] .ui-steps__marker {
+    color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), 0 0 0 4px var(--ui-accent-soft);
+  }
+  .ui-steps__item[data-state="error"] .ui-steps__marker {
+    color: var(--ui-danger);
+    box-shadow: inset 0 0 0 1.5px var(--ui-danger), 0 0 0 4px var(--ui-danger-soft);
+  }
+
+  .ui-steps__content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ui-steps__time {
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-steps__title {
+    font-size: 13.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+    color: var(--ui-text);
+  }
+  .ui-steps__item:not([data-state="done"]):not([data-state="active"]):not([data-state="error"]) .ui-steps__title { color: var(--ui-text-muted); }
+  .ui-steps__text {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ui-text-muted);
+  }
+
+  /* Вертикальный таймлайн */
+  .ui-steps--vertical { flex-direction: column; gap: 0; }
+  .ui-steps--vertical .ui-steps__item {
+    flex: none;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+    padding-bottom: var(--ui-space-5);
+  }
+  .ui-steps--vertical .ui-steps__item:last-child { padding-bottom: 0; }
+  .ui-steps--vertical .ui-steps__content { flex: 1; padding-top: 3px; }
+  .ui-steps--vertical .ui-steps__item::before {
+    inset-block: 28px 0;
+    inset-inline: 13.5px auto;
+    width: 1px;
+    height: auto;
+  }
+  .ui-steps--vertical .ui-steps__item:last-child::before { display: none; }
+
+  @media (max-width: 560px) {
+    .ui-steps:not(.ui-steps--vertical) { flex-direction: column; gap: 0; }
+    .ui-steps:not(.ui-steps--vertical) .ui-steps__item {
+      flex: none;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--ui-space-3);
+      padding-bottom: var(--ui-space-4);
+    }
+    .ui-steps:not(.ui-steps--vertical) .ui-steps__item:last-child { padding-bottom: 0; }
+    .ui-steps:not(.ui-steps--vertical) .ui-steps__content { flex: 1; padding-top: 3px; }
+    .ui-steps:not(.ui-steps--vertical) .ui-steps__item::before {
+      inset-block: 28px 0;
+      inset-inline: 13.5px auto;
+      width: 1px;
+      height: auto;
+    }
+  }
+}

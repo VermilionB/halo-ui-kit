@@ -1,0 +1,25 @@
+/* ui-kit · Spinner — индикатор загрузки (CSS-only, цвет наследуется от currentColor).
+   Размеры: sm 14 · md 18 (по умолчанию) · lg 24 · xl 32. Тон: accent · muted · contrast. */
+
+@layer ui.primitives {
+  .ui-spinner {
+    --ui-spinner-size: 18px;
+    --ui-spinner-stroke: 2px;
+    display: inline-block;
+    flex: none;
+    width: var(--ui-spinner-size);
+    height: var(--ui-spinner-size);
+    border-radius: 50%;
+    border: var(--ui-spinner-stroke) solid color-mix(in srgb, currentColor 22%, transparent);
+    border-top-color: currentColor;
+    animation: ui-spin .8s linear infinite;
+    vertical-align: middle;
+  }
+  .ui-spinner[data-size="sm"] { --ui-spinner-size: 14px; }
+  .ui-spinner[data-size="lg"] { --ui-spinner-size: 24px; }
+  .ui-spinner[data-size="xl"] { --ui-spinner-size: 32px; --ui-spinner-stroke: 3px; }
+
+  .ui-spinner[data-tone="accent"] { color: var(--ui-accent); }
+  .ui-spinner[data-tone="muted"] { color: var(--ui-text-muted); }
+  .ui-spinner[data-tone="contrast"] { color: var(--ui-accent-contrast); }
+}

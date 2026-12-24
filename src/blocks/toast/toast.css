@@ -1,0 +1,159 @@
+/* ui-kit · Toast — всплывающие уведомления (JS-компонент + глобальный UIKit.toast).
+   API: UIKit.toast.show({ tone, title, text, duration, action: { label, href?, onClick?, keepOpen? } }) → { el, close() }
+        UIKit.toast.closeAll(tone?)
+   Атрибуты на триггере: <button data-ui-toast data-tone="success" data-title="Сохранено" data-text="Изменения применены" data-duration="4000">…
+   Тоны: neutral (по умолчанию) · info · success · warning · danger. duration: 4200ms по умолчанию, 0 — не закрывать само.
+   Контейнер .ui-toast-region создаётся в body (aria-live через role="status"/"alert" у тоста).
+   События на тосте (всплывают): ui:toast:show { tone, title, text }, ui:toast:close { reason, tone }. */
+
+@layer ui.blocks {
+  .ui-toast-region {
+    position: fixed;
+    inset-inline-end: var(--ui-space-5);
+    inset-block-end: var(--ui-space-5);
+    z-index: var(--ui-z-toast);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--ui-space-2);
+    width: min(380px, calc(100vw - var(--ui-space-8)));
+    pointer-events: none;
+    font-family: var(--ui-font-sans);
+  }
+
+  .ui-toast {
+    --ui-toast-tone: var(--ui-text-muted);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+    width: 100%;
+    padding-block: 12px;
+    padding-inline: 14px 8px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg-elev-2);
+    color: var(--ui-text);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    overflow: hidden;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(12px) scale(.98);
+    transition:
+      opacity var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-toast[data-open="true"] { opacity: 1; transform: translateY(0) scale(1); }
+  .ui-toast[data-tone="info"] { --ui-toast-tone: var(--ui-info); }
+  .ui-toast[data-tone="success"] { --ui-toast-tone: var(--ui-success); }
+  .ui-toast[data-tone="warning"] { --ui-toast-tone: var(--ui-warning); }
+  .ui-toast[data-tone="danger"] { --ui-toast-tone: var(--ui-danger); }
+
+  .ui-toast__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-toast-tone) 14%, transparent);
+    color: var(--ui-toast-tone);
+  }
+  .ui-toast__icon svg { display: block; width: 16px; height: 16px; }
+
+  .ui-toast__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+  .ui-toast__title {
+    font-size: 13.5px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.4;
+    color: var(--ui-text);
+    overflow-wrap: anywhere;
+  }
+  .ui-toast__text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-toast__action {
+    flex: none;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-toast__action:hover { background: color-mix(in srgb, var(--ui-accent) 22%, transparent); }
+  .ui-toast__action:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+  .ui-toast__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-top: -3px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-toast__close:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-toast__close:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-toast__close svg { display: block; width: 16px; height: 16px; }
+
+  .ui-toast__bar {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 2px;
+    background: var(--ui-toast-tone);
+    opacity: .6;
+    transform-origin: left center;
+    animation: ui-toast-bar linear forwards;
+    animation-duration: var(--ui-toast-dur, 4200ms);
+  }
+  [dir="rtl"] .ui-toast__bar { transform-origin: right center; }
+  .ui-toast:hover .ui-toast__bar,
+  .ui-toast:focus-within .ui-toast__bar { animation-play-state: paused; }
+  @keyframes ui-toast-bar {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  @media (max-width: 560px) {
+    .ui-toast-region {
+      inset-inline: var(--ui-space-3);
+      inset-block-end: var(--ui-space-3);
+      width: auto;
+      align-items: stretch;
+    }
+  }
+}

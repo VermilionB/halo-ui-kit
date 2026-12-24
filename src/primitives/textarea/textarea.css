@@ -1,0 +1,85 @@
+/* ui-kit · Textarea — многострочное поле (нативный <textarea class="ui-textarea">).
+   Авто-рост: <textarea class="ui-textarea" data-ui-textarea required — JS-компонент textarea (textarea.js).
+   data-auto-grow="false" отключает авто-рост. */
+
+@layer ui.primitives {
+  .ui-textarea {
+    --ui-input-px: var(--ui-control-px-md);
+    --ui-input-fs: 14px;
+    /* Та же поверхность, что у Input: --ui-input-* можно пробрасывать на инстанс,
+       data-variant="glass" включает материал стекла (--ui-glass-*) */
+    --ui-input-bg: var(--ui-surface);
+    --ui-input-bg-disabled: var(--ui-surface-hover);
+    --ui-input-bg-readonly: var(--ui-bg-sunken);
+    --ui-input-line: var(--ui-line-strong);
+    --ui-input-line-hover: color-mix(in srgb, var(--ui-accent) 34%, var(--ui-line-strong));
+    --ui-input-line-muted: var(--ui-line);
+    --ui-input-gloss: 0 0 0 0 transparent;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 96px;
+    padding: 11px var(--ui-input-px);
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-input-bg);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px var(--ui-input-line), var(--ui-input-gloss);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-input-fs);
+    font-weight: var(--ui-weight-regular);
+    line-height: 1.5;
+    letter-spacing: 0;
+    resize: vertical;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-textarea::placeholder { color: var(--ui-text-placeholder); opacity: 1; }
+  .ui-textarea[data-size="sm"] { --ui-input-px: var(--ui-control-px-sm); --ui-input-fs: 13px; padding-block: 9px; min-height: 80px; border-radius: var(--ui-radius-sm); }
+  .ui-textarea[data-size="lg"] { --ui-input-px: var(--ui-control-px-lg); --ui-input-fs: 15px; padding-block: 13px; min-height: 112px; }
+
+  .ui-textarea[data-ui-textarea] { resize: none; overflow-y: hidden; }
+
+  .ui-textarea:hover:not(:disabled):not([readonly]) {
+    box-shadow: inset 0 0 0 1px var(--ui-input-line-hover), var(--ui-input-gloss);
+  }
+  .ui-textarea:focus,
+  .ui-textarea:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent), var(--ui-input-gloss), 0 0 0 4px var(--ui-accent-soft);
+  }
+  .ui-textarea[aria-invalid="true"],
+  .ui-field[data-state="invalid"] .ui-textarea {
+    box-shadow: inset 0 0 0 1px var(--ui-danger), var(--ui-input-gloss);
+  }
+  .ui-textarea[aria-invalid="true"]:focus,
+  .ui-textarea[aria-invalid="true"]:focus-visible,
+  .ui-field[data-state="invalid"] .ui-textarea:focus,
+  .ui-field[data-state="invalid"] .ui-textarea:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--ui-danger), var(--ui-input-gloss), 0 0 0 4px var(--ui-danger-soft);
+  }
+  .ui-textarea:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background: var(--ui-input-bg-disabled);
+    box-shadow: inset 0 0 0 1px var(--ui-input-line-muted), var(--ui-input-gloss);
+  }
+  .ui-textarea[readonly] {
+    background: var(--ui-input-bg-readonly);
+    box-shadow: inset 0 0 0 1px var(--ui-input-line-muted), var(--ui-input-gloss);
+  }
+
+  .ui-textarea[data-variant="glass"] {
+    --ui-input-bg: var(--ui-glass-bg);
+    --ui-input-bg-disabled: var(--ui-glass-bg);
+    --ui-input-bg-readonly: var(--ui-glass-bg);
+    --ui-input-line: var(--ui-glass-line);
+    --ui-input-line-hover: color-mix(in srgb, var(--ui-accent) 46%, var(--ui-glass-line));
+    --ui-input-line-muted: var(--ui-glass-line);
+    --ui-input-gloss: inset 0 1px 0 var(--ui-glass-highlight), var(--ui-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+}

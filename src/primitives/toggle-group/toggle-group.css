@@ -1,0 +1,97 @@
+/* ui-kit · ToggleGroup — группа двухсостоянийных кнопок (JS-компонент [data-ui-toggle-group]).
+   Разметка:
+   <div class="ui-toggle-group" data-ui-toggle-group role="group" aria-label="Вид">
+     <button type="button" class="ui-toggle ui-toggle-group__item" data-value="grid" aria-pressed="true">…</button>
+     <button type="button" class="ui-toggle ui-toggle-group__item" data-value="list" aria-pressed="false">…</button>
+   </div>
+   Режимы: по умолчанию — один выбранный (aria-pressed, roving tabindex, стрелки ←/→/↑/↓/Home/End);
+   data-multiple — можно выбрать несколько (каждый пункт в Tab-порядке); data-allow-empty — разрешить снять выбор.
+   data-orientation="vertical", data-size="sm|md|lg", data-block.
+   Событие: ui:toggle-group:change { value, values }. API: { value, values, set(v, { silent }), refresh() }. */
+
+@layer ui.primitives {
+  .ui-toggle-group {
+    --ui-tg-h: var(--ui-control-h-md);
+    --ui-tg-px: var(--ui-control-px-md);
+    --ui-tg-fs: 14px;
+    --ui-tg-pad: 4px;
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    max-width: 100%;
+    height: var(--ui-tg-h);
+    padding: var(--ui-tg-pad);
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    font-family: var(--ui-font-sans);
+    vertical-align: middle;
+  }
+  .ui-toggle-group[data-size="sm"] { --ui-tg-h: var(--ui-control-h-sm); --ui-tg-px: var(--ui-control-px-sm); --ui-tg-fs: 13px; --ui-tg-pad: 3px; }
+  .ui-toggle-group[data-size="lg"] { --ui-tg-h: var(--ui-control-h-lg); --ui-tg-px: var(--ui-control-px-lg); --ui-tg-fs: 15px; }
+  .ui-toggle-group[data-block] { display: flex; width: 100%; }
+  .ui-toggle-group[data-block] .ui-toggle-group__item { flex: 1 1 0; min-width: 0; }
+  /* Вертикаль: контейнер — radius-lg, поэтому пункты концентричны: радиус = radius-lg − padding контейнера */
+  .ui-toggle-group[data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    height: auto;
+    border-radius: var(--ui-radius-lg);
+  }
+  .ui-toggle-group[data-orientation="vertical"][data-block] { width: 100%; }
+  .ui-toggle-group[data-orientation="vertical"] .ui-toggle-group__item { justify-content: flex-start; }
+
+  .ui-toggle-group .ui-toggle-group__item {
+    height: 100%;
+    min-width: 0;
+    padding: 0 var(--ui-tg-px);
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background-color: transparent;
+    color: var(--ui-text-muted);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: var(--ui-tg-fs);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-toggle-group[data-orientation="vertical"] .ui-toggle-group__item {
+    height: auto;
+    min-height: var(--ui-control-h-sm);
+    border-radius: calc(var(--ui-radius-lg) - var(--ui-tg-pad));
+  }
+  .ui-toggle-group .ui-toggle-group__item:hover:not(:disabled) {
+    background-color: var(--ui-surface-hover);
+    color: var(--ui-text);
+    box-shadow: none;
+    transform: none;
+  }
+  .ui-toggle-group .ui-toggle-group__item:active:not(:disabled) { transform: none; }
+  .ui-toggle-group .ui-toggle-group__item[aria-pressed="true"] {
+    background-color: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, transparent),
+      inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-toggle-group .ui-toggle-group__item[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+    color: var(--ui-accent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 58%, transparent),
+      inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-toggle-group .ui-toggle-group__item:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 1px;
+  }
+  .ui-toggle-group .ui-toggle-group__item:disabled { opacity: .45; cursor: not-allowed; }
+}

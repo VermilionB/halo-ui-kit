@@ -1,0 +1,41 @@
+/* ui-kit · LiquidGlass — «жидкое стекло»: WebGL2-шейдер с CSS-фолбэком (SPEC 4.5, паттерн 7).
+   Разметка: <div class="ui-liquid-glass" data-ui-liquid-glass>…контент поверх стекла…</div>
+   Форма: по умолчанию пилюля (border-radius: 999px); data-shape="panel" — скруглённая панель.
+   Если WebGL2 недоступен, компонент выставляет data-glass="css" и включает CSS-стекло. */
+
+@layer ui.effects {
+  .ui-liquid-glass {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--ui-radius-full);
+    box-shadow: var(--ui-shadow-2);
+    background-color: transparent;
+  }
+
+  .ui-liquid-glass[data-shape="panel"] {
+    border-radius: var(--ui-radius-2xl);
+  }
+
+  .ui-liquid-glass__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* CSS-фолбэк (и ручной режим: data-glass="css") — тот же материал --ui-glass-* */
+  .ui-liquid-glass[data-glass="css"] {
+    background: var(--ui-glass-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-glass-line),
+      inset 0 1px 0 var(--ui-glass-highlight),
+      var(--ui-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+  }
+}

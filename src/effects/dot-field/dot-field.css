@@ -1,0 +1,27 @@
+/* ui-kit · DotField — canvas-поле точек с подсветкой (SPEC 4.5, паттерн 8).
+   Разметка: <div class="ui-dot-field" data-ui-dot-field data-layer="background" aria-hidden="true"></div>
+   Размер задаёт контейнер (data-layer="background" растягивается на position:absolute inset:0).
+   Зоны подсветки — через API UIKit.get(el, 'dot-field').setZones([...]). */
+
+@layer ui.effects {
+  .ui-dot-field {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ui-dot-field[data-layer="background"] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .ui-dot-field__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

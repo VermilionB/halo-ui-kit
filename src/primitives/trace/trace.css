@@ -1,0 +1,318 @@
+/* ui-kit · Trace — раскрываемый трейс шагов агента/инструментов (CSS-only, <details>).
+   Разметка:
+   <details class="ui-trace" data-ui-trace open>
+     <summary class="ui-trace__summary">
+       <span class="ui-trace__title">Поиск по пулам</span>
+       <span class="ui-trace__meta">3 шага · 4,2 с</span>
+       <span class="ui-trace__chevron" aria-hidden="true"><!-- svg → --></span>
+     </summary>
+     <ol class="ui-trace__steps">
+       <li class="ui-trace__step" data-status="done">
+         <span class="ui-trace__marker" aria-hidden="true"></span>
+         <div class="ui-trace__step-body">
+           <div class="ui-trace__step-title">Запрос к индексу <span class="ui-trace__tool">search_pools</span></div>
+           <p class="ui-trace__step-text">Найдено 4 пула с TVL выше $10 млн.</p>
+           <span class="ui-trace__step-meta">1,2 с</span>
+           <details class="ui-trace__detail"><summary>Аргументы вызова</summary><pre>…</pre></details>
+         </div>
+       </li>
+       <li class="ui-trace__step" data-status="running">…</li>
+       <li class="ui-trace__step" data-status="pending">…</li>
+       <li class="ui-trace__step" data-status="error">…</li>
+     </ol>
+   </details>
+   Статусы шага: pending (точка) · running (вращающееся кольцо) · done (галочка) · error (крестик).
+   Маркеры рисуются CSS-псевдоэлементами — иконки в разметке не нужны. */
+
+@layer ui.primitives {
+  .ui-trace {
+    display: block;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+    overflow: hidden;
+  }
+
+  .ui-trace__summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 48px;
+    padding-block: 10px;
+    padding-inline: 14px 12px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-trace__summary::-webkit-details-marker { display: none; }
+  .ui-trace__summary:hover { background: var(--ui-surface-hover); }
+  .ui-trace__summary:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .ui-trace__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13.5px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.4;
+    color: var(--ui-text);
+  }
+  .ui-trace__meta {
+    flex: none;
+    margin-inline-start: auto;
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ui-text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ui-trace__chevron {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--ui-text-dim);
+    transition: transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-trace__chevron svg { display: block; inline-size: 16px; block-size: 16px; }
+  .ui-trace[open] .ui-trace__chevron { transform: rotate(90deg); }
+
+  .ui-trace__steps {
+    list-style: none;
+    margin: 0;
+    padding-block: 4px 8px;
+    padding-inline: 0;
+    border-block-start: 1px solid var(--ui-line);
+    background: var(--ui-bg-sunken);
+  }
+
+  .ui-trace__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 9px;
+    padding-inline: 14px;
+  }
+  .ui-trace__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 24.5px;
+    inset-block: 30px -9px;
+    inline-size: 1px;
+    background: var(--ui-line);
+    pointer-events: none;
+  }
+  .ui-trace__step[data-status="done"]:not(:last-child)::before {
+    background: color-mix(in srgb, var(--ui-success) 38%, var(--ui-line));
+  }
+
+  .ui-trace__marker {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    margin-block-start: 1px;
+    margin-inline: auto;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-bg-elev-1);
+    box-shadow: inset 0 0 0 1.5px var(--ui-line-strong);
+    color: var(--ui-text-dim);
+  }
+  /* pending — маленькая точка */
+  .ui-trace__step[data-status="pending"] .ui-trace__marker::after {
+    content: "";
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: inherit;
+    background: var(--ui-text-dim);
+  }
+  /* running — кольцо с бегунком */
+  .ui-trace__step[data-status="running"] .ui-trace__marker {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-accent) 30%, transparent);
+    border-block-start: 2px solid var(--ui-accent);
+    animation: ui-trace-spin .85s linear infinite;
+  }
+  .ui-trace__step[data-status="running"] .ui-trace__marker::after {
+    content: "";
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: inherit;
+    background: var(--ui-accent);
+  }
+  /* done — галочка */
+  .ui-trace__step[data-status="done"] .ui-trace__marker {
+    background: var(--ui-success-soft);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-success) 42%, transparent);
+    color: var(--ui-success);
+  }
+  .ui-trace__step[data-status="done"] .ui-trace__marker::after {
+    content: "";
+    inline-size: 8px;
+    block-size: 4.5px;
+    margin-block-start: -2px;
+    border-inline-start: 1.8px solid currentColor;
+    border-block-end: 1.8px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  /* error — крестик */
+  .ui-trace__step[data-status="error"] .ui-trace__marker {
+    background: var(--ui-danger-soft);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-danger) 42%, transparent);
+    color: var(--ui-danger);
+  }
+  .ui-trace__step[data-status="error"] .ui-trace__marker::before,
+  .ui-trace__step[data-status="error"] .ui-trace__marker::after {
+    content: "";
+    position: absolute;
+    inline-size: 8px;
+    block-size: 1.8px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .ui-trace__step[data-status="error"] .ui-trace__marker::before { transform: rotate(45deg); }
+  .ui-trace__step[data-status="error"] .ui-trace__marker::after { transform: rotate(-45deg); }
+
+  .ui-trace__step-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .ui-trace__step-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    max-inline-size: 100%;
+    font-size: 13px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.45;
+    color: var(--ui-text);
+    overflow-wrap: anywhere;
+  }
+  .ui-trace__step[data-status="error"] .ui-trace__step-title { color: var(--ui-danger); }
+  .ui-trace__step[data-status="pending"] .ui-trace__step-title { color: var(--ui-text-muted); }
+  .ui-trace__tool {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 1px;
+    padding-inline: 6px;
+    border-radius: var(--ui-radius-2xs);
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-regular);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .ui-trace__step-text {
+    margin: 0;
+    max-inline-size: 100%;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .ui-trace__step-meta {
+    margin-block-start: 2px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ui-text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-trace__detail {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin-block-start: 6px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-bg-elev-1);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+    overflow: hidden;
+  }
+  .ui-trace__detail:not(details) { padding-block: 7px; padding-inline: 10px; }
+  .ui-trace__detail > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-block: 7px;
+    padding-inline: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--ui-font-sans);
+    font-size: 12px;
+    font-weight: var(--ui-weight-medium);
+    color: var(--ui-text-muted);
+  }
+  .ui-trace__detail > summary::-webkit-details-marker { display: none; }
+  .ui-trace__detail > summary:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+  }
+  .ui-trace__detail > summary::before {
+    content: "";
+    flex: none;
+    inline-size: 0;
+    block-size: 0;
+    border-block: 4px solid transparent;
+    border-inline-start: 5px solid currentColor;
+    transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-trace__detail[open] > summary::before { transform: rotate(90deg); }
+  .ui-trace__detail > pre,
+  .ui-trace__detail > div {
+    margin: 0;
+    padding-block: 0 8px;
+    padding-inline: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: start;
+  }
+
+  @keyframes ui-trace-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 560px) {
+    .ui-trace__summary { padding-inline: 12px 10px; }
+    .ui-trace__step { padding-inline: 12px; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+    .ui-trace__step:not(:last-child)::before { inset-inline-start: 21.5px; }
+    .ui-trace__meta { font-size: 10.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-trace__chevron,
+    .ui-trace__detail > summary::before,
+    .ui-trace__summary { transition: none; }
+    .ui-trace__step[data-status="running"] .ui-trace__marker { animation: none; }
+  }
+  /* RTL: шеврон смотрит в inline-end (влево) и раскрывается вниз */
+  [dir="rtl"] .ui-trace__chevron { transform: scaleX(-1); }
+  [dir="rtl"] .ui-trace[open] .ui-trace__chevron { transform: scaleX(-1) rotate(90deg); }
+  [dir="rtl"] .ui-trace__detail > summary::before { transform: scaleX(-1); }
+  [dir="rtl"] .ui-trace__detail[open] > summary::before { transform: scaleX(-1) rotate(90deg); }
+}

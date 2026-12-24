@@ -1,0 +1,123 @@
+/* ui-kit · Tabs — вкладки с жидким бегунком и клавиатурой (JS-компонент [data-ui-tabs]).
+   Разметка:
+   <div class="ui-tabs" data-ui-tabs>
+     <div class="ui-tabs__list" role="tablist" aria-label="Разделы">
+       <button type="button" class="ui-tabs__tab" data-value="overview" aria-selected="true">Обзор</button>
+       <button type="button" class="ui-tabs__tab" data-value="pools">Пулы</button>
+     </div>
+     <div class="ui-tabs__panel" data-tab-panel="overview">…</div>
+     <div class="ui-tabs__panel" data-tab-panel="pools">…</div>
+   </div>
+   Варианты: line (по умолчанию — акцентная линия-бегунок) · pill (data-variant="pill" — акцентная пилюля-бегунок).
+   JS: id, aria-controls/selected/labelledby, role="tab"/"tabpanel", скрытие неактивных панелей, клавиатура ←/→/Home/End.
+   Событие: ui:tabs:change { index, value, previous }. API: UIKit.get(el, 'tabs') → { value, index, select(v), refresh() }.
+   Без JS видны все панели; индикатор появляется только после монтирования. */
+
+@layer ui.primitives {
+  .ui-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    min-width: 0;
+    font-family: var(--ui-font-sans);
+  }
+
+  .ui-tabs__list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: inset 0 -1px 0 var(--ui-line);
+  }
+  .ui-tabs__list::-webkit-scrollbar { display: none; }
+
+  .ui-tabs__tab {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-tabs__tab svg { width: 16px; height: 16px; display: block; }
+  .ui-tabs__tab:hover:not(:disabled) { color: var(--ui-text); }
+  .ui-tabs__tab[aria-selected="true"] { color: var(--ui-text); }
+  .ui-tabs__tab:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -4px;
+    border-radius: var(--ui-radius-md);
+  }
+  .ui-tabs__tab:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* Бегунок позиционируется через translateX + width в px (без scaleX: иначе
+     скруглённая пилюля сплющивается по горизонтали и перестаёт быть пилюлей) */
+  .ui-tabs__indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 0;
+    height: 2px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .ui-tabs__indicator[data-on="true"] { opacity: 1; }
+  .ui-tabs[data-ready] .ui-tabs__indicator {
+    transition:
+      transform var(--ui-dur-liquid) var(--ui-ease-out),
+      width var(--ui-dur-liquid) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+
+  .ui-tabs__panel { min-width: 0; }
+  .ui-tabs__panel:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 4px;
+    border-radius: var(--ui-radius-md);
+  }
+
+  /* Вариант «пилюля»: акцентный бегунок внутри капсулы */
+  .ui-tabs[data-variant="pill"] .ui-tabs__list {
+    align-self: flex-start;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+  }
+  .ui-tabs[data-variant="pill"] .ui-tabs__tab {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--ui-radius-full);
+  }
+  .ui-tabs[data-variant="pill"] .ui-tabs__tab[aria-selected="true"] { color: var(--ui-accent-contrast); }
+  .ui-tabs[data-variant="pill"] .ui-tabs__tab[aria-selected="true"]:hover { color: var(--ui-accent-contrast); }
+  .ui-tabs[data-variant="pill"] .ui-tabs__indicator {
+    top: 4px;
+    bottom: 4px;
+    z-index: 0;               /* под текстом вкладок (у .ui-tabs__tab z-index: 1) */
+    height: auto;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-accent);
+  }
+}

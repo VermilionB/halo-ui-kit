@@ -1,0 +1,148 @@
+/* ui-kit · Card — карточка-контейнер (CSS-only).
+   Разметка:
+   <article class="ui-card" data-variant="solid">
+     <div class="ui-card__media">…</div>            ← опционально: картинка / SVG / график
+     <div class="ui-card__head">
+       <h3 class="ui-card__title">Заголовок</h3>
+       <p class="ui-card__desc">Короткое описание.</p>
+     </div>
+     <div class="ui-card__body">…</div>
+     <div class="ui-card__foot">…</div>
+   </article>
+   Варианты (data-variant): solid (по умолчанию) · glass · gradient (градиентная рамка --ui-frame-gradient).
+   Модификаторы: data-padding="none|sm|lg" (по умолчанию 20px), data-interactive (hover-подъём; для ссылок и кликабельных карточек). */
+
+@layer ui.primitives {
+  .ui-card {
+    --ui-card-pad: var(--ui-space-5);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+    font-family: var(--ui-font-sans);
+    transition:
+      box-shadow var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  a.ui-card { color: inherit; text-decoration: none; }
+  .ui-card[data-padding="none"] { --ui-card-pad: 0px; }
+  .ui-card[data-padding="sm"] { --ui-card-pad: var(--ui-space-3); }
+  .ui-card[data-padding="lg"] { --ui-card-pad: var(--ui-space-8); }
+
+  /* Обложка занимает всю ширину карточки (у самой карточки нет паддинга —
+     отступы живут у слотов), поэтому никаких отрицательных margin */
+  .ui-card__media {
+    margin: 0;
+    border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+    overflow: hidden;
+    background: var(--ui-bg-sunken);
+  }
+  .ui-card__media > img,
+  .ui-card__media > svg { display: block; width: 100%; height: auto; }
+  .ui-card[data-padding="none"] .ui-card__media {
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ui-card__head,
+  .ui-card__body,
+  .ui-card__foot { padding-inline: var(--ui-card-pad); }
+  .ui-card__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    padding-top: var(--ui-card-pad);
+  }
+  .ui-card__media + .ui-card__head { padding-top: var(--ui-space-4); }
+  .ui-card__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.35;
+    letter-spacing: -.015em;
+    color: var(--ui-text);
+  }
+  .ui-card__desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+
+  .ui-card__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding-top: var(--ui-space-3);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-card__body > p { margin: 0; }
+  .ui-card__body:first-child { padding-top: var(--ui-card-pad); }
+  .ui-card__body:last-child { padding-bottom: var(--ui-card-pad); }
+  .ui-card__head:last-child { padding-bottom: var(--ui-card-pad); }
+
+  .ui-card__foot {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding-top: var(--ui-space-4);
+    padding-bottom: var(--ui-card-pad);
+  }
+  .ui-card__body + .ui-card__foot { padding-top: 0; }
+  .ui-card[data-padding="none"] .ui-card__foot { padding-inline: var(--ui-space-4); }
+
+  /* Варианты */
+  .ui-card[data-variant="glass"] {
+    background: var(--ui-glass-bg);
+    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    backdrop-filter: blur(var(--ui-glass-blur)) saturate(var(--ui-glass-saturate));
+    box-shadow:
+      inset 0 0 0 1px var(--ui-glass-line),
+      inset 0 1px 0 var(--ui-glass-highlight),
+      var(--ui-glass-shadow);
+  }
+  .ui-card[data-variant="gradient"] {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--ui-surface), var(--ui-surface)) padding-box,
+      var(--ui-frame-gradient) border-box;
+    box-shadow: var(--ui-shadow-2);
+  }
+
+  /* Интерактивная карточка (ссылка / кликабельная) */
+  .ui-card[data-interactive] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ui-card[data-interactive]:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 34%, var(--ui-line-strong)),
+      var(--ui-shadow-2);
+  }
+  .ui-card[data-interactive][data-variant="glass"]:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, var(--ui-glass-line)),
+      inset 0 1px 0 var(--ui-glass-highlight),
+      var(--ui-shadow-3);
+  }
+  .ui-card[data-interactive][data-variant="gradient"]:hover {
+    box-shadow: var(--ui-glow), var(--ui-shadow-2);
+  }
+  .ui-card[data-interactive]:active { transform: translateY(0); }
+  .ui-card[data-interactive]:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+}

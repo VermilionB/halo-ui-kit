@@ -1,0 +1,109 @@
+/* ui-kit · Toggle — кнопка с двумя состояниями (JS-компонент [data-ui-toggle]).
+   Разметка:
+   <button type="button" class="ui-toggle" data-ui-toggle aria-pressed="false">
+     <svg class="ui-icon" …>…</svg> Жирный шрифт
+   </button>
+   Варианты (data-variant): default (по умолчанию) · outline · ghost.
+   Размеры (data-size): sm (36) · md (44, по умолчанию) · lg (52). data-block — на всю ширину.
+   Нажатое состояние — aria-pressed="true"; JS переключает его по клику и шлёт ui:toggle:change { pressed, previous }.
+   API: UIKit.get(el, 'toggle') → { pressed, set(v, { silent }), toggle(), refresh() }. */
+
+@layer ui.primitives {
+  .ui-toggle {
+    --ui-toggle-h: var(--ui-control-h-md);
+    --ui-toggle-px: var(--ui-control-px-md);
+    --ui-toggle-fs: 14px;
+    --ui-toggle-bg: var(--ui-surface);
+    --ui-toggle-bg-hover: var(--ui-surface-hover);
+    --ui-toggle-ink: var(--ui-text);
+    --ui-toggle-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    --ui-toggle-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, var(--ui-line-strong)), var(--ui-shadow-2);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    height: var(--ui-toggle-h);
+    padding: 0 var(--ui-toggle-px);
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-toggle-bg);
+    color: var(--ui-toggle-ink);
+    box-shadow: var(--ui-toggle-shadow);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-toggle-fs);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-toggle .ui-icon {
+    flex: none;
+    width: 1.18em;
+    height: 1.18em;
+    margin: 0 -1px;
+  }
+  .ui-toggle[data-size="sm"] { --ui-toggle-h: var(--ui-control-h-sm); --ui-toggle-px: var(--ui-control-px-sm); --ui-toggle-fs: 13px; }
+  .ui-toggle[data-size="lg"] { --ui-toggle-h: var(--ui-control-h-lg); --ui-toggle-px: var(--ui-control-px-lg); --ui-toggle-fs: 15px; }
+  .ui-toggle[data-block] { display: flex; width: 100%; }
+
+  .ui-toggle:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--ui-toggle-bg-hover);
+    box-shadow: var(--ui-toggle-shadow-hover);
+    transform: translateY(-1px);
+  }
+  .ui-toggle:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px) scale(.985);
+    transition-duration: var(--ui-dur-instant);
+  }
+  .ui-toggle:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-toggle:disabled,
+  .ui-toggle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+  /* Варианты в выключенном состоянии */
+  .ui-toggle[data-variant="outline"] {
+    --ui-toggle-bg: transparent;
+    --ui-toggle-bg-hover: var(--ui-surface-hover);
+    --ui-toggle-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    --ui-toggle-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 40%, var(--ui-line-strong));
+  }
+  .ui-toggle[data-variant="ghost"] {
+    --ui-toggle-bg: transparent;
+    --ui-toggle-bg-hover: var(--ui-surface-hover);
+    --ui-toggle-ink: var(--ui-text-muted);
+    --ui-toggle-shadow: none;
+    --ui-toggle-shadow-hover: none;
+  }
+  .ui-toggle[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) { color: var(--ui-text); }
+
+  /* Нажатое состояние */
+  .ui-toggle[aria-pressed="true"] {
+    --ui-toggle-bg: var(--ui-accent);
+    --ui-toggle-bg-hover: var(--ui-accent-hover);
+    --ui-toggle-ink: var(--ui-accent-contrast);
+    --ui-toggle-shadow: var(--ui-glow), inset 0 1px 0 var(--ui-highlight);
+    --ui-toggle-shadow-hover: var(--ui-glow), inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-toggle[data-variant="outline"][aria-pressed="true"],
+  .ui-toggle[data-variant="ghost"][aria-pressed="true"] {
+    --ui-toggle-bg: var(--ui-accent-soft);
+    --ui-toggle-bg-hover: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+    --ui-toggle-ink: var(--ui-accent);
+    --ui-toggle-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, var(--ui-line));
+    --ui-toggle-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 58%, var(--ui-line));
+  }
+  .ui-toggle[data-variant="ghost"][aria-pressed="true"] { --ui-toggle-ink: var(--ui-accent); }
+}

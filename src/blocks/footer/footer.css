@@ -1,0 +1,114 @@
+/* ui-kit · Footer — подвал сайта (CSS-only).
+   Разметка:
+   <footer class="ui-footer">
+     <div class="ui-footer__in">
+       <div class="ui-footer__brand"><a class="ui-footer__logo" href="/">…</a><p class="ui-footer__about">…</p></div>
+       <nav class="ui-footer__cols" aria-label="Подвал">
+         <div class="ui-footer__col">
+           <div class="ui-footer__title">Продукт</div>
+           <a class="ui-footer__link" href="/features">Возможности</a>…
+         </div>
+       </nav>
+     </div>
+     <div class="ui-footer__bottom">
+       <div class="ui-footer__in ui-footer__bottom-in">
+         <span>© 2026 Halo</span>
+         <div class="ui-footer__legal"><a class="ui-footer__link" href="/privacy">Конфиденциальность</a>…</div>
+       </div>
+     </div>
+   </footer>
+   Адаптив: на ≤ 760px верхняя часть складывается в одну колонку, ссылки — сетка auto-fit по 140px. */
+
+@layer ui.blocks {
+  .ui-footer {
+    border-top: 1px solid var(--ui-line);
+    background: var(--ui-bg-elev-1);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-footer__in {
+    width: 100%;
+    max-width: var(--ui-container-max);
+    margin-inline: auto;
+    padding-inline: var(--ui-gutter);
+  }
+  .ui-footer > .ui-footer__in {
+    display: grid;
+    grid-template-columns: minmax(200px, 1.1fr) 2fr;
+    gap: var(--ui-space-10) var(--ui-space-12);
+    padding-block: var(--ui-space-10) var(--ui-space-6);
+    align-items: start;
+  }
+  .ui-footer__brand { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
+  .ui-footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    color: var(--ui-text);
+    font-size: 16px;
+    font-weight: var(--ui-weight-semibold);
+    letter-spacing: -.02em;
+    text-decoration: none;
+    border-radius: var(--ui-radius-sm);
+  }
+  .ui-footer__logo svg { display: block; width: 26px; height: 26px; }
+  .ui-footer__logo:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 3px; }
+  .ui-footer__about { margin: 0; max-width: 34ch; font-size: 13.5px; line-height: 1.55; color: var(--ui-text-muted); }
+
+  .ui-footer__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--ui-space-6) var(--ui-space-5);
+    min-width: 0;
+  }
+  .ui-footer__col { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ui-space-1); min-width: 0; }
+  .ui-footer__title {
+    margin-bottom: var(--ui-space-1);
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--ui-text-muted);
+    font-size: 14px;
+    line-height: 1.4;
+    text-decoration: none;
+    border-radius: var(--ui-radius-2xs);
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-footer__link:hover { color: var(--ui-text); }
+  .ui-footer__link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+
+  .ui-footer__bottom { border-top: 1px solid var(--ui-line); }
+  .ui-footer__bottom-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3) var(--ui-space-5);
+    padding-block: var(--ui-space-4);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ui-text-dim);
+  }
+  .ui-footer__bottom-in .ui-footer__link { font-size: 12.5px; color: var(--ui-text-dim); }
+  .ui-footer__bottom-in .ui-footer__link:hover { color: var(--ui-text); }
+  .ui-footer__legal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-4); }
+  .ui-footer__status { display: inline-flex; align-items: center; gap: 7px; }
+  .ui-footer__status i { width: 7px; height: 7px; border-radius: 50%; background: var(--ui-success); box-shadow: 0 0 8px color-mix(in srgb, var(--ui-success) 55%, transparent); }
+
+  @media (max-width: 760px) {
+    .ui-footer > .ui-footer__in {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ui-space-7);
+      padding-block: var(--ui-space-8) var(--ui-space-5);
+    }
+  }
+}

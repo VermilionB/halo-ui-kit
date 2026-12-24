@@ -1,0 +1,195 @@
+/* ui-kit · CommandPalette — командная палитра ⌘K / Ctrl+K (JS-компонент [data-ui-command-palette]).
+   Разметка:
+   <div class="ui-cmd" data-ui-command-palette hidden>
+     <div class="ui-cmd__dialog" role="dialog" aria-modal="true" aria-label="Командная палитра">
+       <div class="ui-cmd__search">
+         <span class="ui-cmd__search-icon" aria-hidden="true"><!-- svg лупы --></span>
+         <input class="ui-cmd__input" data-cmd-input type="text" placeholder="Поиск команд…" aria-label="Поиск команд">
+         <kbd class="ui-kbd ui-cmd__esc" data-size="sm">Esc</kbd>
+       </div>
+       <div class="ui-cmd__list" data-cmd-list role="listbox" aria-label="Команды"></div>
+       <div class="ui-cmd__foot">
+         <span class="ui-cmd__foot-item"><kbd class="ui-kbd" data-size="sm">↑</kbd><kbd class="ui-kbd" data-size="sm">↓</kbd> выбрать</span>
+         <span class="ui-cmd__foot-item"><kbd class="ui-kbd" data-size="sm">↵</kbd> выполнить</span>
+         <span class="ui-cmd__foot-item ui-cmd__foot-brand">ui-kit</span>
+       </div>
+     </div>
+   </div>
+   Команды задаются из приложения: api.setCommands([{ id, label, group, keywords, hint, icon, run }]).
+   Открытие: ⌘K / Ctrl+K (отключить: data-hotkey="false") или клик по [data-cmd-open]; закрытие: Esc, фон, клик по команде.
+   Поиск — по label, group и keywords (без учёта регистра и ё/е). События: ui:command-palette:open {}, :close { reason },
+   :run { id, label, index }. API: UIKit.get(el, 'command-palette') → { open(), close(), toggle(), setCommands(list), isOpen }. */
+
+@layer ui.blocks {
+  .ui-cmd {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ui-z-modal);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(10vh, 56px) var(--ui-space-4) var(--ui-space-4);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-cmd[hidden] { display: none; }
+
+  .ui-cmd__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--ui-overlay);
+    -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+    backdrop-filter: blur(var(--ui-blur-sm));
+    opacity: 0;
+    transition: opacity var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-cmd[data-open="true"] .ui-cmd__backdrop { opacity: 1; }
+
+  .ui-cmd__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: calc(100vh - max(10vh, 56px) - var(--ui-space-4));
+    max-height: calc(100dvh - max(10vh, 56px) - var(--ui-space-4));
+    overflow: hidden;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    opacity: 0;
+    transform: translateY(-10px) scale(.98);
+    transition:
+      opacity var(--ui-dur-base) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-cmd[data-open="true"] .ui-cmd__dialog { opacity: 1; transform: translateY(0) scale(1); }
+  .ui-cmd__dialog:focus { outline: none; }
+
+  .ui-cmd__search {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-height: 58px;
+    padding-block: 0;
+    padding-inline: var(--ui-space-5) var(--ui-space-4);
+    box-shadow: inset 0 -1px 0 var(--ui-line);
+  }
+  .ui-cmd__search-icon { flex: none; display: grid; place-items: center; color: var(--ui-text-muted); }
+  .ui-cmd__search-icon svg { display: block; width: 18px; height: 18px; }
+  .ui-cmd__input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.3;
+  }
+  .ui-cmd__input::placeholder { color: var(--ui-text-placeholder); opacity: 1; }
+  .ui-cmd__input:focus-visible { outline: none; }
+  .ui-cmd__esc { flex: none; }
+
+  .ui-cmd__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--ui-space-2);
+    overscroll-behavior: contain;
+  }
+  .ui-cmd__group {
+    padding: 10px 10px 6px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-cmd__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 8px 10px;
+    /* Концентрично диалогу: radius-xl 28 − padding списка 8 = 20px */
+    border-radius: calc(var(--ui-radius-xl) - var(--ui-space-2));
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-cmd__item.is-active { background: var(--ui-accent-soft); color: var(--ui-text); }
+  .ui-cmd__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-cmd__item.is-active .ui-cmd__icon { background: var(--ui-accent); color: var(--ui-accent-contrast); }
+  .ui-cmd__icon svg { display: block; width: 16px; height: 16px; }
+  .ui-cmd__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+  }
+  .ui-cmd__hint { flex: none; margin-inline-start: auto; }
+
+  .ui-cmd__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: var(--ui-space-8) var(--ui-space-5);
+    text-align: center;
+  }
+  .ui-cmd__empty-title { font-size: 14px; font-weight: var(--ui-weight-medium); color: var(--ui-text); }
+  .ui-cmd__empty-text { max-width: 38ch; font-size: 13px; line-height: 1.5; color: var(--ui-text-muted); }
+
+  .ui-cmd__foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2) var(--ui-space-4);
+    padding: 10px var(--ui-space-5);
+    box-shadow: inset 0 1px 0 var(--ui-line);
+    font-size: 12px;
+    color: var(--ui-text-dim);
+  }
+  .ui-cmd__foot-item { display: inline-flex; align-items: center; gap: 5px; }
+  .ui-cmd__foot-brand { margin-inline-start: auto; font-family: var(--ui-font-mono); font-size: 11px; letter-spacing: .04em; }
+
+  @media (max-width: 560px) {
+    .ui-cmd { padding: 12px; }
+    .ui-cmd__dialog {
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      border-radius: var(--ui-radius-lg);
+    }
+    .ui-cmd__search { min-height: 54px; padding-inline-start: var(--ui-space-4); }
+    .ui-cmd__input { height: 52px; }
+    .ui-cmd__foot { padding: 10px var(--ui-space-4); }
+    .ui-cmd__foot-brand { display: none; }
+  }
+}

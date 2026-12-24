@@ -1,0 +1,114 @@
+/* ui-kit · Collapsible — одна раскрывающаяся секция (JS-компонент [data-ui-collapsible]).
+   Разметка:
+   <div class="ui-collapsible" data-ui-collapsible [data-open]>
+     <button type="button" class="ui-collapsible__trigger">Заголовок</button>
+     <div class="ui-collapsible__panel"><div class="ui-collapsible__content">…</div></div>
+   </div>
+   JS добавляет шеврон (.ui-collapsible__icon), id, aria-controls/expanded, role="region", inert закрытой панели.
+   Без JS (до монтирования) панель раскрыта. data-variant="plain" — без карточки.
+   Событие: ui:collapsible:change { open }. API: { open(), close(), toggle(), isOpen }. */
+
+@layer ui.primitives {
+  .ui-collapsible {
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+    overflow: hidden;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-collapsible[data-variant="plain"] {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ui-collapsible__trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    width: 100%;
+    min-height: 52px;
+    padding: 14px var(--ui-space-5);
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-collapsible__trigger:hover:not(:disabled) { background: var(--ui-surface-hover); }
+  .ui-collapsible__trigger:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--ui-radius-md);
+  }
+  .ui-collapsible__trigger:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-collapsible[data-variant="plain"] .ui-collapsible__trigger {
+    padding-inline: 0;
+    min-height: 44px;
+  }
+  .ui-collapsible[data-variant="plain"] .ui-collapsible__trigger:hover:not(:disabled) { background: transparent; }
+
+  .ui-collapsible__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .ui-collapsible__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-inline-end: -6px;
+    border-radius: 50%;
+    color: var(--ui-text-muted);
+    transition:
+      transform var(--ui-dur-base) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-collapsible__icon svg { display: block; width: 16px; height: 16px; }
+  .ui-collapsible.is-open .ui-collapsible__icon {
+    transform: rotate(180deg);
+    color: var(--ui-accent);
+    background: var(--ui-accent-soft);
+  }
+
+  /* Плавное раскрытие: grid-template-rows 0fr → 1fr; до монтирования JS панель раскрыта */
+  .ui-collapsible__panel { display: grid; grid-template-rows: 1fr; }
+  .ui-collapsible[data-ui-mounted] .ui-collapsible__panel { grid-template-rows: 0fr; }
+  .ui-collapsible[data-ui-mounted].is-open .ui-collapsible__panel { grid-template-rows: 1fr; }
+  .ui-collapsible[data-ready] .ui-collapsible__panel {
+    transition: grid-template-rows var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-collapsible__content {
+    min-height: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-collapsible__content > p {
+    margin: 0;
+    padding: 0 var(--ui-space-5) var(--ui-space-4);
+  }
+  .ui-collapsible__content > p:first-child { padding-top: 0; }
+  .ui-collapsible__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: 0 var(--ui-space-5) var(--ui-space-4);
+  }
+  .ui-collapsible[data-variant="plain"] .ui-collapsible__content > p,
+  .ui-collapsible[data-variant="plain"] .ui-collapsible__inner { padding-inline: 0; }
+}

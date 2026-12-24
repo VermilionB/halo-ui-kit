@@ -1,0 +1,209 @@
+/* ui-kit · Attachment — карточка вложения в чате (CSS-only, логические свойства для RTL).
+   Разметка:
+   <div class="ui-attachment" data-state="ready|uploading|error" style="--ui-attachment-progress: 64">
+     <span class="ui-attachment__icon" aria-hidden="true"><!-- svg --></span>
+     <span class="ui-attachment__body">
+       <span class="ui-attachment__name">report-q4.pdf</span>
+       <span class="ui-attachment__meta">PDF · 2,4 МБ</span>
+       <span class="ui-attachment__status">Загрузка 64%</span>               ← опционально: uploading / error
+       <span class="ui-attachment__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+         <span class="ui-attachment__progress-bar"></span>
+       </span>
+     </span>
+     <button type="button" class="ui-attachment__remove" aria-label="Удалить">
+       <!-- svg × -->
+     </button>
+   </div>
+   data-state: ready (по умолчанию) · uploading (видна полоса прогресса, --ui-attachment-progress: 0–100) · error (красный акцент).
+   data-size="sm" — компактный для лент сообщений. */
+
+@layer ui.primitives {
+  .ui-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    /* Равномерный отступ 8px: иконка и кнопка удаления вписаны в скругление 16px (16 − 8 = 8px) */
+    padding: var(--ui-space-2);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line),
+      var(--ui-shadow-1);
+    color: var(--ui-text);
+    font-family: var(--ui-font-sans);
+    vertical-align: top;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-attachment[data-state="uploading"] {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 34%, transparent),
+      var(--ui-shadow-1);
+  }
+  .ui-attachment[data-state="error"] {
+    background: color-mix(in srgb, var(--ui-danger) 6%, var(--ui-surface));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-danger) 42%, transparent),
+      var(--ui-shadow-1);
+  }
+
+  .ui-attachment__icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--ui-radius-xs);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+  }
+  .ui-attachment__icon svg { display: block; inline-size: 18px; block-size: 18px; }
+  .ui-attachment[data-state="uploading"] .ui-attachment__icon {
+    background: var(--ui-surface-active);
+    color: var(--ui-text-muted);
+  }
+  .ui-attachment[data-state="error"] .ui-attachment__icon {
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
+  }
+
+  .ui-attachment__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .ui-attachment__name {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+    color: var(--ui-text);
+  }
+  .ui-attachment__meta {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-attachment[data-state="error"] .ui-attachment__name { color: var(--ui-danger); }
+
+  .ui-attachment__status {
+    display: block;
+    margin-block-start: 3px;
+    font-size: 11.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+    color: var(--ui-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-attachment[data-state="error"] .ui-attachment__status { color: var(--ui-danger); }
+  .ui-attachment[data-state="ready"] .ui-attachment__status { color: var(--ui-text-muted); font-weight: var(--ui-weight-regular); }
+
+  .ui-attachment__progress {
+    display: none;
+    position: relative;
+    block-size: 4px;
+    margin-block-start: 6px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-surface-active);
+    overflow: hidden;
+  }
+  .ui-attachment[data-state="uploading"] .ui-attachment__progress { display: block; }
+  .ui-attachment__progress-bar {
+    display: block;
+    block-size: 100%;
+    inline-size: calc(var(--ui-attachment-progress, 0) * 1%);
+    max-inline-size: 100%;
+    border-radius: inherit;
+    background: var(--ui-accent);
+    transition: inline-size var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-attachment[data-state="uploading"] .ui-attachment__icon {
+    animation: ui-attachment-pulse 1.6s var(--ui-ease-in-out) infinite;
+  }
+  @keyframes ui-attachment-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
+  }
+
+  .ui-attachment__remove {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-xs);
+    background: transparent;
+    color: var(--ui-text-dim);
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-attachment__remove svg { display: block; inline-size: 16px; block-size: 16px; }
+  .ui-attachment__remove:hover {
+    color: var(--ui-danger);
+    background: var(--ui-danger-soft);
+  }
+  .ui-attachment__remove:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+    color: var(--ui-text);
+  }
+  .ui-attachment__remove[hidden] { display: none; }
+
+  /* Компактный вариант: отступ 6px и радиус 12px → внутренние элементы концентричны (12 − 6 = 6px) */
+  .ui-attachment[data-size="sm"] {
+    gap: 8px;
+    padding: 6px;
+    border-radius: var(--ui-radius-sm);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+  .ui-attachment[data-size="sm"] .ui-attachment__icon {
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: var(--ui-radius-2xs);
+  }
+  .ui-attachment[data-size="sm"] .ui-attachment__icon svg { inline-size: 15px; block-size: 15px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__body { gap: 1px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__name { font-size: 12.5px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__meta { font-size: 11px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__status { margin-block-start: 2px; font-size: 11px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__progress { margin-block-start: 4px; }
+  .ui-attachment[data-size="sm"] .ui-attachment__remove {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--ui-radius-2xs);
+  }
+  .ui-attachment[data-size="sm"] .ui-attachment__remove svg { inline-size: 14px; block-size: 14px; }
+
+  @media (pointer: coarse) {
+    .ui-attachment__remove,
+    .ui-attachment[data-size="sm"] .ui-attachment__remove {
+      inline-size: var(--ui-tap-min);
+      block-size: var(--ui-tap-min);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-attachment,
+    .ui-attachment__progress-bar,
+    .ui-attachment__remove { transition: none; }
+    .ui-attachment[data-state="uploading"] .ui-attachment__icon { animation: none; }
+  }
+}

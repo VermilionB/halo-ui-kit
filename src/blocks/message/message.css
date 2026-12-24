@@ -1,0 +1,273 @@
+/* ui-kit · Message — сообщение AI-чата (CSS-only, логические свойства для RTL).
+   Разметка:
+   <article class="ui-message" data-role="assistant|user|system">
+     <span class="ui-message__avatar" aria-hidden="true">AI</span>          ← опционально
+     <div class="ui-message__main">
+       <header class="ui-message__head">
+         <span class="ui-message__name">Ассистент</span>
+         <time class="ui-message__time" datetime="12:04">12:04</time>
+       </header>
+       <div class="ui-message__bubble">
+         <div class="ui-message__text">…</div>
+         <div class="ui-message__attachments">…Attachment / CodeBlock / Trace…</div>
+       </div>
+       <div class="ui-message__actions">
+         <button type="button" class="ui-btn" data-variant="ghost" data-size="sm">Копировать</button>
+       </div>
+     </div>
+   </article>
+   Варианты: data-variant="bubble" (по умолчанию) · "plain" — без пузыря; data-continued — скрыть аватар и имя
+   (продолжение группы того же автора); data-streaming — курсор набора и анимация точек.
+   Группа: <div class="ui-message-group">…</div>. Роли: assistant (слева/старт), user (справа/конец), system (компактно). */
+
+@layer ui.blocks {
+  .ui-message-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    min-width: 0;
+  }
+  .ui-message-group[data-gap="sm"] { gap: var(--ui-space-2); }
+
+  .ui-message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+    max-width: 100%;
+    min-width: 0;
+    font-family: var(--ui-font-sans);
+    color: var(--ui-text);
+  }
+
+  .ui-message__avatar {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-surface-active);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
+    font-weight: var(--ui-weight-semibold);
+    letter-spacing: .02em;
+    overflow: hidden;
+    user-select: none;
+  }
+  .ui-message__avatar img,
+  .ui-message__avatar svg { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ui-message[data-role="assistant"] .ui-message__avatar {
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 30%, transparent);
+    color: var(--ui-accent);
+  }
+  .ui-message[data-role="user"] .ui-message__avatar {
+    background: var(--ui-surface-active);
+    color: var(--ui-text);
+  }
+
+  .ui-message__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    max-width: min(100%, 720px);
+  }
+  .ui-message[data-role="user"] {
+    flex-direction: row-reverse;
+  }
+  .ui-message[data-role="user"] .ui-message__main {
+    align-items: flex-end;
+  }
+  .ui-message[data-role="user"] .ui-message__head { flex-direction: row-reverse; }
+  .ui-message[data-role="system"] {
+    justify-content: center;
+  }
+  .ui-message[data-role="system"] .ui-message__main {
+    align-items: center;
+    max-width: min(100%, 640px);
+  }
+
+  .ui-message__head {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .ui-message__name {
+    font-weight: var(--ui-weight-semibold);
+    color: var(--ui-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .ui-message__time {
+    font-size: 11.5px;
+    color: var(--ui-text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ui-message[data-role="system"] .ui-message__name { color: var(--ui-text-muted); font-weight: var(--ui-weight-medium); }
+
+  .ui-message__bubble {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: var(--ui-radius-lg);
+    border-start-start-radius: var(--ui-radius-xs);
+    background: var(--ui-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line),
+      var(--ui-shadow-1);
+    color: var(--ui-text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .ui-message[data-role="assistant"] .ui-message__bubble {
+    border-start-start-radius: var(--ui-radius-xs);
+    border-start-end-radius: var(--ui-radius-lg);
+  }
+  .ui-message[data-role="user"] .ui-message__bubble {
+    border-start-start-radius: var(--ui-radius-lg);
+    border-start-end-radius: var(--ui-radius-xs);
+    background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-surface));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 26%, transparent),
+      var(--ui-shadow-1);
+  }
+  .ui-message[data-role="system"] .ui-message__bubble {
+    padding: 6px 12px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-bg-sunken);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .ui-message[data-variant="plain"] .ui-message__bubble {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ui-message__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    /* Смешанные языки в чате: направление каждого абзаца определяется его первым сильным символом */
+    unicode-bidi: plaintext;
+  }
+  .ui-message__text > :first-child { margin-block-start: 0; }
+  .ui-message__text > :last-child { margin-block-end: 0; }
+  .ui-message__text p { margin-block: 0 var(--ui-space-2); }
+  .ui-message__text ul,
+  .ui-message__text ol { margin-block: 0 var(--ui-space-2); padding-inline-start: 1.25em; }
+  .ui-message__text li + li { margin-block-start: 2px; }
+  .ui-message__text a { color: var(--ui-accent); text-underline-offset: 2px; }
+  .ui-message__text :not(pre) > code {
+    padding: 1px 5px;
+    border-radius: var(--ui-radius-2xs);
+    background: var(--ui-surface-active);
+    font-family: var(--ui-font-mono);
+    font-size: .9em;
+  }
+
+  .ui-message__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ui-space-2);
+    margin-block-start: var(--ui-space-2);
+    min-width: 0;
+    white-space: normal;
+  }
+  .ui-message__attachments:first-child { margin-block-start: 0; }
+  .ui-message__attachments > .ui-code,
+  .ui-message__attachments > .ui-trace { flex: 1 1 100%; max-width: 100%; }
+  .ui-message__attachments > .ui-trace { text-align: start; }
+
+  .ui-message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    min-height: 28px;
+    margin-block-start: -2px;
+    opacity: .78;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-message:hover .ui-message__actions,
+  .ui-message:focus-within .ui-message__actions { opacity: 1; }
+
+  /* Продолжение группы: без аватара и шапки */
+  .ui-message[data-continued] .ui-message__avatar,
+  .ui-message[data-continued] .ui-message__head { display: none; }
+  .ui-message[data-continued] .ui-message__main { margin-inline-start: 44px; }
+  .ui-message[data-role="user"][data-continued] .ui-message__main { margin-inline-start: 0; margin-inline-end: 44px; }
+  .ui-message[data-continued][data-role="user"] .ui-message__bubble { border-start-end-radius: var(--ui-radius-xs); }
+  .ui-message[data-continued][data-role="assistant"] .ui-message__bubble { border-start-start-radius: var(--ui-radius-xs); }
+
+  /* Стриминг: курсор и точки набора */
+  .ui-message[data-streaming] .ui-message__text:not(:empty)::after {
+    content: "";
+    display: inline-block;
+    inline-size: 2px;
+    block-size: 1.05em;
+    margin-inline-start: 3px;
+    vertical-align: -0.16em;
+    border-radius: 1px;
+    background: var(--ui-accent);
+    animation: ui-message-caret 1s steps(2, start) infinite;
+  }
+  .ui-message__typing {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    block-size: 1.55em;
+  }
+  .ui-message[data-streaming] .ui-message__typing { display: inline-flex; }
+  .ui-message[data-streaming] .ui-message__text:not(:empty) + .ui-message__typing { display: none; }
+  .ui-message__typing i {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-text-muted);
+    animation: ui-message-dot 1.1s var(--ui-ease-in-out) infinite;
+  }
+  .ui-message__typing i:nth-child(2) { animation-delay: .16s; }
+  .ui-message__typing i:nth-child(3) { animation-delay: .32s; }
+
+  @keyframes ui-message-caret {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes ui-message-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
+
+  @media (max-width: 560px) {
+    .ui-message { gap: var(--ui-space-2); }
+    .ui-message__avatar { inline-size: 28px; block-size: 28px; font-size: 10px; }
+    .ui-message__main { max-width: 100%; }
+    .ui-message__bubble { padding: 9px 12px; font-size: 13.5px; }
+    .ui-message[data-continued] .ui-message__main { margin-inline-start: 36px; }
+    .ui-message[data-role="user"][data-continued] .ui-message__main { margin-inline-start: 0; margin-inline-end: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-message__typing i { animation: none; opacity: .7; }
+    .ui-message[data-streaming] .ui-message__text:not(:empty)::after { animation: none; }
+    .ui-message__actions { transition: none; }
+  }
+}

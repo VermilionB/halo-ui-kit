@@ -1,0 +1,101 @@
+/* ui-kit · GlowChart — SVG-график со свечением, прорисовкой и тултипом (SPEC 4.5, паттерн 5).
+   Разметка: <div class="ui-chart" data-ui-glow-chart data-values="0.2,0.35,0.3,0.55,0.7" aria-label="Доходность"></div>
+   Цвета — только токены (линия/свечение/заливка следуют акценту и теме). */
+
+@layer ui.effects {
+  .ui-chart {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ui-chart-aspect, 3 / 1);
+    min-height: 110px;
+    font-family: var(--ui-font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-chart__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    touch-action: pan-y;
+  }
+
+  .ui-chart__grid-dot {
+    fill: var(--ui-line-strong);
+  }
+
+  .ui-chart__line-glow {
+    fill: none;
+    stroke: var(--ui-accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .42;
+    filter: blur(4px);
+  }
+
+  .ui-chart__line {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ui-accent) 74%, var(--ui-text));
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ui-chart__hair {
+    stroke: var(--ui-line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .ui-chart__dot-halo {
+    fill: var(--ui-accent-soft);
+  }
+
+  .ui-chart__dot {
+    fill: var(--ui-text);
+    stroke: var(--ui-accent);
+    stroke-width: 2;
+  }
+
+  .ui-chart__hover {
+    opacity: 0;
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+    pointer-events: none;
+  }
+  .ui-chart__hover.is-on { opacity: 1; }
+
+  .ui-chart__tip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    padding: 5px 11px;
+    border-radius: var(--ui-radius-full);
+    background: color-mix(in srgb, var(--ui-surface) 90%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-1);
+    backdrop-filter: blur(var(--ui-blur-sm));
+    -webkit-backdrop-filter: blur(var(--ui-blur-sm));
+    font-size: 12.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.3;
+    color: var(--ui-text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -100%);
+    transition: opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-chart__tip.is-on { opacity: 1; }
+  .ui-chart__tip-sub {
+    display: block;
+    font-family: var(--ui-font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--ui-text-dim);
+  }
+}

@@ -1,0 +1,30 @@
+/* ui-kit · Skeleton — плейсхолдер загрузки с медленным shimmer (1.6s).
+   Формы: block (по умолчанию) · text · title · circle. Размер — через --ui-skeleton-w / --ui-skeleton-h. */
+
+@layer ui.primitives {
+  .ui-skeleton {
+    position: relative;
+    display: block;
+    width: var(--ui-skeleton-w, 100%);
+    height: var(--ui-skeleton-h, 16px);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-active);
+    overflow: hidden;
+  }
+  .ui-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui-text) 7%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: ui-shimmer 1.6s var(--ui-ease-in-out) infinite;
+    pointer-events: none;
+  }
+  .ui-skeleton[data-shape="text"] { height: 12px; border-radius: var(--ui-radius-full); }
+  .ui-skeleton[data-shape="title"] { height: 22px; border-radius: var(--ui-radius-full); }
+  .ui-skeleton[data-shape="circle"] {
+    width: var(--ui-skeleton-w, 44px);
+    height: var(--ui-skeleton-w, 44px);
+    border-radius: 50%;
+  }
+}

@@ -1,0 +1,151 @@
+/* ui-kit · ContextMenu — контекстное меню по правому клику или Shift+F10 (JS-компонент [data-ui-context-menu]).
+   Разметка:
+   <div class="ui-context-menu" data-ui-context-menu>
+     <div class="ui-context-menu__area" tabindex="0">Правый клик или Shift+F10</div>
+     <div class="ui-context-menu__menu" data-context-menu role="menu" aria-label="Действия" hidden>
+       <button type="button" class="ui-context-menu__item" role="menuitem" data-value="open">
+         <span class="ui-context-menu__item-label">Открыть</span><span class="ui-context-menu__hint">↵</span>
+       </button>
+       <div class="ui-context-menu__sep" role="separator"></div>
+       <button type="button" class="ui-context-menu__item" role="menuitem" data-value="delete" data-tone="danger">Удалить</button>
+     </div>
+   </div>
+   Меню на время открытия переносится в body (position: fixed у курсора с зажимом в экран), закрывается по Esc,
+   Tab, клику вне, скроллу/ресайзу. Фокус — на пунктах (↑/↓/Home/End/typeahead), выбор — Enter/Space/клик.
+   События: ui:context-menu:open { x, y }, ui:context-menu:select { index, value, label }, ui:context-menu:close { reason }.
+   API: UIKit.get(el, 'context-menu') → { open(x, y), close(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-context-menu {
+    position: relative;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-context-menu__area {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    min-height: 180px;
+    padding: var(--ui-space-4);
+    border: 1px dashed var(--ui-line-strong);
+    border-radius: var(--ui-radius-lg);
+    background:
+      radial-gradient(80% 100% at 100% 0%, var(--ui-mist-2), transparent 70%),
+      var(--ui-bg-sunken);
+    color: var(--ui-text-muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+    cursor: context-menu;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      border-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-context-menu__area:hover {
+    border-color: color-mix(in srgb, var(--ui-accent) 46%, var(--ui-line-strong));
+    color: var(--ui-text);
+  }
+  .ui-context-menu__area:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 2px;
+  }
+  .ui-context-menu[data-open] .ui-context-menu__area {
+    border-color: var(--ui-accent);
+    color: var(--ui-text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 16%, transparent);
+  }
+
+  .ui-context-menu__menu {
+    position: fixed;
+    z-index: var(--ui-z-popover);
+    min-width: 210px;
+    max-width: min(280px, calc(100vw - 16px));
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    opacity: 0;
+    transform: translateY(-4px) scale(.98);
+    transform-origin: top left;
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+    font-family: var(--ui-font-sans);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .ui-context-menu__menu[hidden] { display: none; }
+  .ui-context-menu__menu[data-open="true"] { opacity: 1; transform: translateY(0) scale(1); }
+
+  .ui-context-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 0;
+    /* Концентрично меню: radius-md 16 − padding 6 = 10px */
+    border-radius: calc(var(--ui-radius-md) - 6px);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-context-menu__item:hover,
+  .ui-context-menu__item:focus-visible,
+  .ui-context-menu__item.is-active {
+    background: var(--ui-accent-soft);
+    outline: none;
+  }
+  .ui-context-menu__item[data-tone="danger"] { color: var(--ui-danger); }
+  .ui-context-menu__item[data-tone="danger"]:hover,
+  .ui-context-menu__item[data-tone="danger"]:focus-visible,
+  .ui-context-menu__item[data-tone="danger"].is-active { background: var(--ui-danger-soft); }
+  .ui-context-menu__item:disabled,
+  .ui-context-menu__item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .ui-context-menu__item-label { min-width: 0; }
+  .ui-context-menu__hint {
+    flex: none;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    color: var(--ui-text-dim);
+  }
+  .ui-context-menu__sep {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--ui-line);
+  }
+  .ui-context-menu__label {
+    padding: 6px 10px 4px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+
+  @media (max-width: 560px) {
+    .ui-context-menu__item { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-context-menu__menu { transition: none; }
+  }
+}

@@ -1,0 +1,120 @@
+/* ui-kit · Progress — прогресс: полоса и кольцо (JS-компонент [data-ui-progress]).
+   Полоса: <div class="ui-progress" data-ui-progress data-value="64" data-label="Загрузка"></div>
+   Кольцо: <div class="ui-progress ui-progress--ring" data-ui-progress data-value="72" data-caption="готово" aria-label="Готовность"></div>
+   Атрибуты: data-value, data-max (100), data-tone (accent|success|warning|danger), data-label, data-caption,
+             data-indeterminate (полоса, без значения). API: UIKit.get(el, 'progress') → { value, set(v), setIndeterminate(bool), refresh() }. */
+
+@layer ui.primitives {
+  .ui-progress {
+    --ui-progress-tone: var(--ui-accent);
+    --ui-progress-p: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    width: 100%;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-progress[data-tone="success"] { --ui-progress-tone: var(--ui-success); }
+  .ui-progress[data-tone="warning"] { --ui-progress-tone: var(--ui-warning); }
+  .ui-progress[data-tone="danger"] { --ui-progress-tone: var(--ui-danger); }
+
+  .ui-progress__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .ui-progress__label { color: var(--ui-text-muted); }
+  .ui-progress__value {
+    font-family: var(--ui-font-mono);
+    font-size: 12px;
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-progress__track {
+    position: relative;
+    height: 8px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-surface-active);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    overflow: hidden;
+  }
+  .ui-progress__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ui-progress-tone) 70%, var(--ui-bg)), var(--ui-progress-tone));
+    transform-origin: left center;
+    transform: scaleX(var(--ui-progress-p));
+    transition: transform var(--ui-dur-slow) var(--ui-ease-out);
+  }
+  .ui-progress[data-indeterminate] .ui-progress__fill {
+    width: 36%;
+    transform: none;
+    animation: ui-progress-slide 1.4s var(--ui-ease-in-out) infinite;
+  }
+  @keyframes ui-progress-slide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(310%); }
+  }
+
+  /* Кольцо */
+  .ui-progress--ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--ui-progress-size, 120px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+  }
+  .ui-progress__svg {
+    grid-area: 1 / 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .ui-progress__ring-track {
+    fill: none;
+    stroke: var(--ui-surface-active);
+    stroke-width: 10;
+  }
+  .ui-progress__ring-fill {
+    fill: none;
+    stroke: var(--ui-progress-tone);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--ui-progress-p) * 100);
+    transition: stroke-dashoffset var(--ui-dur-slow) var(--ui-ease-out);
+  }
+  .ui-progress__center {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 18%;
+    text-align: center;
+  }
+  .ui-progress__num {
+    font-size: clamp(16px, 22cqw, 30px);
+    font-weight: var(--ui-weight-semibold);
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-progress__cap {
+    font-size: clamp(9px, 8.5cqw, 12px);
+    line-height: 1.3;
+    color: var(--ui-text-muted);
+  }
+  .ui-progress__cap:empty { display: none; }
+}

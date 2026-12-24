@@ -1,0 +1,66 @@
+/* ui-kit · EmptyState — пустое состояние с иллюстрацией-иконкой и действиями (CSS-only).
+   Разметка:
+   <div class="ui-empty">
+     <span class="ui-empty__icon" aria-hidden="true"><!-- svg --></span>
+     <h3 class="ui-empty__title">Пока нет маршрутов</h3>
+     <p class="ui-empty__text">Создайте первый маршрут — ассистент подберёт пулы автоматически.</p>
+     <div class="ui-empty__actions">
+       <button type="button" class="ui-btn" data-variant="primary">Создать маршрут</button>
+       <button type="button" class="ui-btn" data-variant="ghost">Импортировать</button>
+     </div>
+   </div>
+   Компактный вариант: data-size="sm". */
+
+@layer ui.primitives {
+  .ui-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-12) var(--ui-space-6);
+    border-radius: var(--ui-radius-xl);
+    background: color-mix(in srgb, var(--ui-surface) 72%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    text-align: center;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-empty__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--ui-space-2);
+    border-radius: 50%;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 22%, transparent);
+  }
+  .ui-empty__icon svg { display: block; width: 22px; height: 22px; }
+  .ui-empty__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: var(--ui-weight-semibold);
+    line-height: 1.35;
+    letter-spacing: -.015em;
+    color: var(--ui-text);
+  }
+  .ui-empty__text {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+  }
+  .ui-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    margin-top: var(--ui-space-3);
+  }
+  .ui-empty[data-size="sm"] { padding: var(--ui-space-8) var(--ui-space-4); }
+  .ui-empty[data-size="sm"] .ui-empty__icon { width: 40px; height: 40px; margin-bottom: var(--ui-space-1); }
+  .ui-empty[data-size="sm"] .ui-empty__icon svg { width: 18px; height: 18px; }
+  .ui-empty[data-size="sm"] .ui-empty__title { font-size: 15px; }
+}

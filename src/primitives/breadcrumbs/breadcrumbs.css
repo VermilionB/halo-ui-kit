@@ -1,0 +1,57 @@
+/* ui-kit · Breadcrumbs — хлебные крошки (CSS-only).
+   Разметка:
+   <nav class="ui-breadcrumbs" aria-label="Хлебные крошки">
+     <ol class="ui-breadcrumbs__list">
+       <li class="ui-breadcrumbs__item"><a class="ui-breadcrumbs__link" href="/">Главная</a></li>
+       <li class="ui-breadcrumbs__item"><a class="ui-breadcrumbs__link" href="/portfolio">Портфель</a></li>
+       <li class="ui-breadcrumbs__item"><span class="ui-breadcrumbs__current" aria-current="page">Маршруты</span></li>
+     </ol>
+   </nav>
+   Адаптив: длинный путь переносится по строкам; data-compact на <nav> на ≤ 560px скрывает промежуточные пункты (остаются первый и текущий). */
+
+@layer ui.primitives {
+  .ui-breadcrumbs { min-width: 0; font-family: var(--ui-font-sans); }
+  .ui-breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .ui-breadcrumbs__item + .ui-breadcrumbs__item::before {
+    content: "/";
+    flex: none;
+    padding: 0 8px;
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font-mono);
+    font-size: 12px;
+  }
+  .ui-breadcrumbs__link {
+    color: var(--ui-text-muted);
+    text-decoration: none;
+    border-radius: var(--ui-radius-2xs);
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-breadcrumbs__link:hover { color: var(--ui-text); }
+  .ui-breadcrumbs__link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-breadcrumbs__current {
+    color: var(--ui-text);
+    font-weight: var(--ui-weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 42ch;
+  }
+  @media (max-width: 560px) {
+    .ui-breadcrumbs[data-compact] .ui-breadcrumbs__item:not(:first-child):not(:last-child) { display: none; }
+  }
+}

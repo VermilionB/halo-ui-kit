@@ -1,0 +1,79 @@
+/* ui-kit · Slider — ползунок значения и диапазона (JS-компонент [data-ui-slider]).
+   Разметка:
+   <div class="ui-slider" data-ui-slider data-min="0" data-max="100" data-value="40" data-step="1"
+        data-label="Комиссия" data-suffix="%"></div>
+   Диапазон: <div class="ui-slider" data-ui-slider data-range data-min="0" data-max="15" data-step="0.5"
+                   data-value="4,5,9" data-label="Диапазон APY" data-suffix="%"></div>
+   Атрибуты: data-min (0), data-max (100), data-step (1), data-value (число или «a,b» для диапазона), data-range,
+             data-suffix, data-label, data-disabled. JS строит трек, заполнение и бегунки (role="slider", ARIA).
+   Клавиатура: ←/↓ — минус шаг, →/↑ — плюс шаг, PageUp/PageDown — ×10, Home/End — края (у диапазона не дают
+   бегункам перескочить друг друга). События: ui:slider:input { value, values } (в процессе), ui:slider:change { value, values }
+   (отпускание / клавиатура). API: UIKit.get(el, 'slider') → { value, values, set(v, {silent}), refresh() }. */
+
+@layer ui.primitives {
+  .ui-slider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: var(--ui-font-sans);
+    cursor: pointer;
+  }
+  .ui-slider.is-disabled { opacity: .5; cursor: not-allowed; }
+  .ui-slider.is-disabled .ui-slider__thumb { cursor: not-allowed; }
+
+  .ui-slider__track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-surface-active);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+  }
+  .ui-slider__fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ui-accent) 70%, var(--ui-bg)), var(--ui-accent));
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .ui-slider__thumb {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ui-text);
+    box-shadow:
+      0 0 0 5px var(--ui-accent-soft),
+      0 1px 4px color-mix(in srgb, var(--ui-bg) 60%, transparent);
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    transition:
+      box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-slider__thumb:hover { box-shadow: 0 0 0 6px var(--ui-accent-soft), 0 1px 4px color-mix(in srgb, var(--ui-bg) 60%, transparent); }
+  .ui-slider__thumb:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 3px;
+  }
+  .ui-slider.is-drag .ui-slider__thumb.is-active {
+    transform: translate(-50%, -50%) scale(1.14);
+    box-shadow: 0 0 0 8px var(--ui-accent-soft), 0 1px 4px color-mix(in srgb, var(--ui-bg) 60%, transparent);
+    cursor: grabbing;
+  }
+  .ui-slider.is-drag .ui-slider__fill { filter: saturate(120%); }
+}

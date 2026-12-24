@@ -1,0 +1,76 @@
+/* ui-kit · Badge — пилюли-бейджи.
+   Варианты: neutral (по умолчанию) · accent · solid · outline · success · warning · danger · info
+   Размеры: md (по умолчанию) · sm. Точка-индикатор: <i class="ui-badge__dot"></i>. */
+
+@layer ui.primitives {
+  .ui-badge {
+    --ui-badge-h: 26px;
+    --ui-badge-ink: var(--ui-text-muted);
+    --ui-badge-bg: var(--ui-surface);
+    --ui-badge-ring: var(--ui-line);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--ui-badge-h);
+    padding: 0 10px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-badge-bg);
+    color: var(--ui-badge-ink);
+    box-shadow: inset 0 0 0 1px var(--ui-badge-ring);
+    font-family: var(--ui-font-sans);
+    font-size: 12px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .ui-badge[data-size="sm"] { --ui-badge-h: 22px; padding: 0 8px; font-size: 11px; }
+
+  .ui-badge .ui-icon { flex: none; width: 13px; height: 13px; }
+  .ui-badge__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px color-mix(in srgb, currentColor 55%, transparent);
+  }
+
+  .ui-badge[data-variant="accent"] {
+    --ui-badge-ink: var(--ui-accent);
+    --ui-badge-bg: var(--ui-accent-soft);
+    --ui-badge-ring: color-mix(in srgb, var(--ui-accent) 24%, transparent);
+  }
+  .ui-badge[data-variant="solid"] {
+    --ui-badge-ink: var(--ui-accent-contrast);
+    --ui-badge-bg: var(--ui-accent);
+    --ui-badge-ring: transparent;
+    box-shadow: inset 0 1px 0 var(--ui-highlight);
+  }
+  .ui-badge[data-variant="outline"] {
+    --ui-badge-ink: var(--ui-text);
+    --ui-badge-bg: transparent;
+    --ui-badge-ring: var(--ui-line-strong);
+  }
+  .ui-badge[data-variant="success"] {
+    --ui-badge-ink: var(--ui-success);
+    --ui-badge-bg: var(--ui-success-soft);
+    --ui-badge-ring: color-mix(in srgb, var(--ui-success) 24%, transparent);
+  }
+  .ui-badge[data-variant="warning"] {
+    --ui-badge-ink: var(--ui-warning);
+    --ui-badge-bg: var(--ui-warning-soft);
+    --ui-badge-ring: color-mix(in srgb, var(--ui-warning) 24%, transparent);
+  }
+  .ui-badge[data-variant="danger"] {
+    --ui-badge-ink: var(--ui-danger);
+    --ui-badge-bg: var(--ui-danger-soft);
+    --ui-badge-ring: color-mix(in srgb, var(--ui-danger) 24%, transparent);
+  }
+  .ui-badge[data-variant="info"] {
+    --ui-badge-ink: var(--ui-info);
+    --ui-badge-bg: var(--ui-info-soft);
+    --ui-badge-ring: color-mix(in srgb, var(--ui-info) 24%, transparent);
+  }
+}

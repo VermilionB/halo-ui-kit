@@ -1,0 +1,282 @@
+/* ==========================================================================
+   ui-kit · tokens
+   Единственное место, где допустимы «сырые» цвета и значения шкал.
+   Темы переключаются через color-scheme + light-dark(), акценты — через
+   data-ui-accent на :root или на любом контейнере. Слои объявляются здесь.
+   ========================================================================== */
+
+@layer ui.reset, ui.tokens, ui.base, ui.layout, ui.primitives, ui.effects, ui.blocks, ui.utils;
+
+@layer ui.tokens {
+  :root {
+    /* ── Примитивы: нейтральная шкала ─────────────────────────────────── */
+    --ui-n-0: #ffffff;
+    --ui-n-25: #fafafc;
+    --ui-n-50: #f5f5f9;
+    --ui-n-100: #ebebf1;
+    --ui-n-200: #dcdde6;
+    --ui-n-300: #c2c4d1;
+    --ui-n-400: #9699a9;
+    --ui-n-500: #6f7285;
+    --ui-n-600: #525567;
+    --ui-n-700: #3a3d4c;
+    --ui-n-800: #262935;
+    --ui-n-850: #1b1e27;
+    --ui-n-875: #14161d;
+    --ui-n-900: #0f1117;
+    --ui-n-950: #0b0c12;
+    --ui-n-975: #07080c;
+    --ui-n-1000: #030305;
+
+    /* ── Примитивы: фиолетовый (violet · Lumora) ──────────────────────── */
+    --ui-violet-200: #ddd4ff;
+    --ui-violet-300: #c4b5ff;
+    --ui-violet-400: #a58fff;
+    --ui-violet-450: #a18aff;
+    --ui-violet-500: #8f74ff;
+    --ui-violet-600: #7452f5;
+    --ui-violet-650: #7d61f2;
+    --ui-violet-700: #5b3fe0;
+    --ui-violet-750: #5335d4;
+    --ui-violet-800: #4a30c4;
+    --ui-violet-850: #3f27a8;
+
+    /* ── Примитивы: мятный (mint · Halo) ──────────────────────────────── */
+    --ui-mint-200: #c9fbe7;
+    --ui-mint-300: #8ff5cf;
+    --ui-mint-400: #5eeab9;
+    --ui-mint-450: #63eab5;
+    --ui-mint-500: #46e0a4;
+    --ui-mint-550: #2fd195;
+    --ui-mint-600: #22c78a;
+    --ui-mint-700: #0f9a6b;
+    --ui-mint-750: #0b7a55;
+    --ui-mint-800: #086b4a;
+    --ui-mint-850: #075d41;
+
+    /* ── Примитивы: статусы ───────────────────────────────────────────── */
+    --ui-amber-400: #f5b84a;
+    --ui-red-400: #ff6259;
+    --ui-blue-400: #7cb8ff;
+
+    /* ── Семантика: цвет, шрифт, движение ─────────────────────────────── */
+    color-scheme: dark;
+
+    /* Фоны и поверхности */
+    --ui-bg: light-dark(var(--ui-n-50), var(--ui-n-975));
+    --ui-bg-elev-1: light-dark(var(--ui-n-0), var(--ui-n-950));
+    --ui-bg-elev-2: light-dark(var(--ui-n-0), var(--ui-n-900));
+    --ui-bg-sunken: light-dark(#ececf3, var(--ui-n-1000));
+    --ui-surface: light-dark(var(--ui-n-0), #101117);
+    --ui-surface-hover: light-dark(#f6f6fb, #171923);
+    --ui-surface-active: light-dark(#eeeef5, #1d202b);
+    --ui-surface-glass: light-dark(rgba(255, 255, 255, .66), rgba(255, 255, 255, .05));
+    --ui-surface-glass-strong: light-dark(rgba(255, 255, 255, .84), rgba(255, 255, 255, .085));
+    --ui-overlay: light-dark(rgba(15, 17, 25, .42), rgba(3, 4, 8, .72));
+
+    /* Текст */
+    --ui-text: light-dark(#0b0c12, #f2f3f7);
+    --ui-text-muted: light-dark(rgba(11, 12, 18, .62), rgba(242, 243, 247, .62));
+    /* v1.0: text-dim поднят до AA ≥ 4.5 в обеих темах (было .44 / .42) */
+    --ui-text-dim: light-dark(rgba(11, 12, 18, .58), rgba(242, 243, 247, .50));
+    --ui-text-placeholder: color-mix(in srgb, var(--ui-text) 56%, transparent);
+    --ui-text-inverse: light-dark(#ffffff, #0a0b0e);
+    /* Верхний блик стекла и акцентных заливок (одинаково читается в обеих темах) */
+    --ui-highlight: light-dark(rgba(255, 255, 255, .34), rgba(255, 255, 255, .2));
+
+    /* Линии и рамки */
+    --ui-line: light-dark(rgba(11, 12, 18, .09), rgba(255, 255, 255, .08));
+    --ui-line-strong: light-dark(rgba(11, 12, 18, .17), rgba(255, 255, 255, .15));
+    /* v1.0: кромка стекла видна в обеих темах (была белая .72 и терялась на светлом стекле) */
+    --ui-line-glass: light-dark(rgba(15, 17, 25, .14), rgba(255, 255, 255, .16));
+    --ui-frame-gradient: linear-gradient(180deg,
+      color-mix(in srgb, var(--ui-accent) 38%, var(--ui-line-strong)) 0%,
+      var(--ui-line) 38%,
+      var(--ui-line) 68%,
+      color-mix(in srgb, var(--ui-accent) 26%, var(--ui-line-strong)) 100%);
+
+    /* Статусы */
+    /* v1.0: светлые тона статусов чуть темнее — AA ≥ 4.5 на --ui-*-soft и поверхности */
+    --ui-success: light-dark(#0a7250, #46e0a4);
+    --ui-success-soft: light-dark(rgba(10, 114, 80, .10), rgba(70, 224, 164, .13));
+    --ui-warning: light-dark(#8f5300, #f5b84a);
+    --ui-warning-soft: light-dark(rgba(143, 83, 0, .10), rgba(245, 184, 74, .13));
+    --ui-danger: light-dark(#c02219, #ff6259);
+    --ui-danger-soft: light-dark(rgba(192, 34, 25, .09), rgba(255, 98, 89, .13));
+    --ui-danger-contrast: light-dark(#ffffff, #1c0604);
+    --ui-info: light-dark(#1a62c9, #7cb8ff);
+    --ui-info-soft: light-dark(rgba(26, 98, 201, .09), rgba(124, 184, 255, .13));
+
+    /* Фокус и выделение */
+    --ui-focus-ring: var(--ui-accent);
+    --ui-selection: color-mix(in srgb, var(--ui-accent) 32%, transparent);
+
+    /* Тени, свечение, блюр */
+    --ui-shadow-1: 0 1px 2px light-dark(rgba(15, 17, 25, .07), rgba(0, 0, 0, .45));
+    --ui-shadow-2: 0 12px 32px -14px light-dark(rgba(15, 17, 25, .16), rgba(0, 0, 0, .62)),
+                   0 2px 6px light-dark(rgba(15, 17, 25, .05), rgba(0, 0, 0, .35));
+    --ui-shadow-3: 0 32px 64px -28px light-dark(rgba(15, 17, 25, .24), rgba(0, 0, 0, .78)),
+                   0 8px 20px -10px light-dark(rgba(15, 17, 25, .10), rgba(0, 0, 0, .5));
+    --ui-glow: 0 12px 36px -14px var(--ui-accent-glow);
+    --ui-blur-sm: 8px;
+    --ui-blur-md: 16px;
+    --ui-blur-lg: 28px;
+
+    /* Материал «стекло» (v1.0): единый набор для glass-вариантов компонентов
+       (Button, Card, Input, Textarea, Select, Stepper, LiquidGlass CSS-фолбэк).
+       Наследуемые переменные: переопределяются на :root, секции или контейнере —
+       все glass-компоненты внутри подхватывают новые значения. */
+    --ui-glass-bg: linear-gradient(160deg, var(--ui-surface-glass-strong), var(--ui-surface-glass));
+    --ui-glass-line: var(--ui-line-glass);
+    --ui-glass-highlight: var(--ui-highlight);
+    --ui-glass-blur: var(--ui-blur-md);
+    --ui-glass-saturate: 150%;
+    --ui-glass-shadow: var(--ui-shadow-2);
+
+    /* Декор: mist-пятна и затухание у краёв скролла */
+    --ui-mist-1: color-mix(in srgb, var(--ui-accent) 22%, transparent);
+    --ui-mist-2: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+    --ui-scrim-fade: linear-gradient(to right, transparent, var(--ui-bg));
+
+    /* Типографика */
+    --ui-font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ui-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    --ui-text-display-1: clamp(2.5rem, 1.62rem + 3.9vw, 4rem);
+    --ui-text-display-2: clamp(2rem, 1.42rem + 2.6vw, 3rem);
+    --ui-text-h1: clamp(1.75rem, 1.32rem + 1.9vw, 2.5rem);
+    --ui-text-h2: clamp(1.5rem, 1.22rem + 1.25vw, 2rem);
+    --ui-text-h3: clamp(1.25rem, 1.1rem + .65vw, 1.5rem);
+    --ui-text-h4: clamp(1.125rem, 1.06rem + .3vw, 1.25rem);
+    --ui-text-body-lg: clamp(1rem, .96rem + .2vw, 1.125rem);
+    --ui-text-body: 1rem;
+    --ui-text-body-sm: .875rem;
+    --ui-text-caption: .75rem;
+    --ui-text-overline: .6875rem;
+
+    --ui-leading-none: 1;
+    --ui-leading-tight: 1.08;
+    --ui-leading-snug: 1.25;
+    --ui-leading-normal: 1.5;
+    --ui-leading-relaxed: 1.6;
+
+    --ui-tracking-tighter: -.03em;
+    --ui-tracking-tight: -.015em;
+    --ui-tracking-normal: 0em;
+    --ui-tracking-wide: .08em;
+
+    --ui-weight-regular: 400;
+    --ui-weight-medium: 500;
+    --ui-weight-semibold: 600;
+
+    /* Пространство (база 4px) */
+    --ui-space-0: 0;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-5: 20px;
+    --ui-space-6: 24px;
+    --ui-space-7: 28px;
+    --ui-space-8: 32px;
+    --ui-space-10: 40px;
+    --ui-space-12: 48px;
+    --ui-space-14: 56px;
+    --ui-space-16: 64px;
+    --ui-space-20: 80px;
+    --ui-space-24: 96px;
+    --ui-space-32: 128px;
+
+    /* Радиусы */
+    --ui-radius-2xs: 6px;
+    --ui-radius-xs: 8px;
+    --ui-radius-sm: 12px;
+    --ui-radius-md: 16px;
+    --ui-radius-lg: 20px;
+    --ui-radius-xl: 28px;
+    --ui-radius-2xl: 36px;
+    --ui-radius-full: 999px;
+
+    /* Раскладка */
+    --ui-container-max: 1240px;
+    --ui-gutter: clamp(16px, 4vw, 40px);
+    --ui-section-y: clamp(56px, 8vw, 120px);
+    --ui-tap-min: 44px;
+
+    /* Слои */
+    --ui-z-base: 0;
+    --ui-z-dropdown: 1000;
+    --ui-z-sticky: 1100;
+    --ui-z-drawer: 1200;
+    --ui-z-modal: 1250;
+    --ui-z-popover: 1300;
+    --ui-z-tooltip: 1400;
+    --ui-z-toast: 1500;
+
+    /* Движение — signature-язык (SPEC 4.5) */
+    --ui-dur-instant: 100ms;
+    --ui-dur-fast: 160ms;
+    --ui-dur-base: 240ms;
+    --ui-dur-slow: 420ms;
+    --ui-dur-liquid: 520ms;      /* жидкие бегунки и переключатели */
+    --ui-dur-reveal: 700ms;      /* вход карточек/секций */
+    --ui-dur-cinematic: 800ms;
+    --ui-dur-hero: 1400ms;       /* только signature-сцены */
+    --ui-dur-stagger: 70ms;      /* шаг каскада */
+
+    --ui-ease-out: cubic-bezier(.16, 1, .3, 1);
+    --ui-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --ui-ease-liquid: cubic-bezier(.86, 0, .07, 1);
+    --ui-ease-in: cubic-bezier(.5, 0, .75, 0);
+
+    /* Общие параметры контролов: кнопки, поля, переключатели */
+    --ui-control-h-sm: 36px;
+    --ui-control-h-md: 44px;
+    --ui-control-h-lg: 52px;
+    --ui-control-px-sm: var(--ui-space-3);
+    --ui-control-px-md: var(--ui-space-4);
+    --ui-control-px-lg: var(--ui-space-5);
+  }
+
+  /* ── Акцент: violet (по умолчанию) ──────────────────────────────────── */
+  :root,
+  [data-ui-accent="violet"] {
+    --ui-accent: light-dark(var(--ui-violet-700), var(--ui-violet-500));
+    --ui-accent-hover: light-dark(var(--ui-violet-750), var(--ui-violet-450));
+    --ui-accent-active: light-dark(var(--ui-violet-850), var(--ui-violet-650));
+    --ui-accent-contrast: light-dark(#ffffff, #0b0818);
+    --ui-accent-soft: light-dark(rgba(91, 63, 224, .10), rgba(143, 116, 255, .15));
+    --ui-accent-softer: light-dark(rgba(91, 63, 224, .05), rgba(143, 116, 255, .08));
+    --ui-accent-glow: light-dark(rgba(91, 63, 224, .26), rgba(143, 116, 255, .42));
+  }
+
+  /* ── Акцент: mint (Halo) ────────────────────────────────────────────── */
+  [data-ui-accent="mint"] {
+    --ui-accent: light-dark(var(--ui-mint-750), var(--ui-mint-500));
+    --ui-accent-hover: light-dark(var(--ui-mint-800), var(--ui-mint-450));
+    --ui-accent-active: light-dark(var(--ui-mint-850), var(--ui-mint-550));
+    --ui-accent-contrast: light-dark(#ffffff, #04130d);
+    --ui-accent-soft: light-dark(rgba(10, 122, 85, .10), rgba(70, 224, 164, .14));
+    --ui-accent-softer: light-dark(rgba(10, 122, 85, .05), rgba(70, 224, 164, .07));
+    --ui-accent-glow: light-dark(rgba(10, 122, 85, .24), rgba(70, 224, 164, .36));
+  }
+
+  /* ── Акцент: mono (Liquid Button) ───────────────────────────────────── */
+  [data-ui-accent="mono"] {
+    --ui-accent: light-dark(#111318, #f2f3f5);
+    --ui-accent-hover: light-dark(#23262e, #ffffff);
+    --ui-accent-active: light-dark(#000000, #dfe2e8);
+    --ui-accent-contrast: light-dark(#ffffff, #0a0b0e);
+    --ui-accent-soft: light-dark(rgba(17, 19, 24, .06), rgba(255, 255, 255, .10));
+    --ui-accent-softer: light-dark(rgba(17, 19, 24, .03), rgba(255, 255, 255, .05));
+    --ui-accent-glow: light-dark(rgba(17, 19, 24, .18), rgba(255, 255, 255, .26));
+  }
+
+  /* ── Темы: переключение color-scheme ────────────────────────────────── */
+  [data-ui-theme="light"] { color-scheme: light; }
+  [data-ui-theme="dark"] { color-scheme: dark; }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-ui-theme]) { color-scheme: light; }
+  }
+}

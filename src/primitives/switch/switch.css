@@ -1,0 +1,82 @@
+/* ui-kit · Switch — переключатель на нативном <input type="checkbox" role="switch">.
+   Разметка:
+   <label class="ui-switch">
+     <input type="checkbox" role="switch" name="alerts" checked>
+     <span>Уведомления</span>
+   </label>
+   Жидкий бегунок (ease-liquid), растяжение при нажатии (как бегунок Lumora). */
+
+@layer ui.primitives {
+  .ui-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    padding-block: 9px;
+    min-height: var(--ui-tap-min);
+    font-family: var(--ui-font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ui-text);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ui-switch input {
+    flex: none;
+    position: relative;
+    width: 46px;
+    height: 28px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background-color: var(--ui-surface-active);
+    box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-base) var(--ui-ease-out),
+      box-shadow var(--ui-dur-base) var(--ui-ease-out),
+      opacity var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-switch input::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--ui-text-muted);
+    box-shadow: var(--ui-shadow-1);
+    transition:
+      transform var(--ui-dur-base) var(--ui-ease-liquid),
+      width var(--ui-dur-base) var(--ui-ease-liquid),
+      background-color var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-switch input:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 42%, var(--ui-line-strong));
+  }
+  .ui-switch input:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: 3px;
+  }
+  .ui-switch input:checked {
+    background-color: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px var(--ui-accent), 0 4px 14px -6px var(--ui-accent-glow);
+  }
+  .ui-switch input:checked::before {
+    transform: translateX(18px);
+    background-color: var(--ui-accent-contrast);
+  }
+  /* «Жидкое» растяжение бегунка в момент нажатия */
+  .ui-switch input:active::before { width: 24px; }
+  .ui-switch input:checked:active::before { transform: translateX(14px); }
+  [dir="rtl"] .ui-switch input:checked::before { transform: translateX(-18px); }
+  [dir="rtl"] .ui-switch input:checked:active::before { transform: translateX(-14px); }
+
+  .ui-switch input:disabled { opacity: .5; cursor: not-allowed; }
+  .ui-switch:has(input:disabled) { cursor: not-allowed; color: var(--ui-text-muted); }
+}

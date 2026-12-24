@@ -1,0 +1,101 @@
+/* ui-kit · DropdownMenu — выпадающее меню действий (JS-компонент [data-ui-dropdown]).
+   Разметка:
+   <div data-ui-dropdown data-placement="bottom-end">
+     <button type="button" class="ui-btn ui-icon-btn" data-variant="ghost" data-dropdown-trigger
+             aria-haspopup="menu" aria-expanded="false" aria-label="Действия">…</button>
+     <div class="ui-dropdown" data-dropdown-menu role="menu" hidden>
+       <div class="ui-dropdown__label">Управление</div>
+       <button type="button" class="ui-dropdown__item" role="menuitem"><!-- svg --><span>Переименовать</span><kbd class="ui-kbd" data-size="sm">R</kbd></button>
+       <div class="ui-dropdown__sep" role="separator"></div>
+       <button type="button" class="ui-dropdown__item" data-tone="danger" role="menuitem"><!-- svg --><span>Удалить</span></button>
+     </div>
+   </div>
+   Открытие: клик по триггеру, Enter/Space (нативная кнопка), ArrowDown/ArrowUp. На время открытия меню в body
+   (position: fixed, z-index --ui-z-popover). Фокус — на пунктах: ↑/↓ по кругу, Home/End, Enter/Space — выбор,
+   Esc — закрыть и вернуть фокус на триггер, Tab — закрыть, печать — поиск по первой букве. Клик вне — закрыть.
+   События: ui:dropdown-menu:open {}, ui:dropdown-menu:close { reason }, ui:dropdown-menu:select { index, value, label }.
+   API: UIKit.get(el, 'dropdown-menu') → { open(), close(), toggle(), isOpen }. */
+
+@layer ui.blocks {
+  .ui-dropdown {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--ui-z-popover);
+    min-width: 208px;
+    max-width: min(300px, calc(100vw - 16px));
+    padding: 6px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg-elev-2);
+    color: var(--ui-text);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    font-family: var(--ui-font-sans);
+    opacity: 0;
+    transform: translateY(-4px) scale(.98);
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-dropdown[data-side="top"] { transform: translateY(4px) scale(.98); }
+  .ui-dropdown[data-side="left"] { transform: translateX(4px) scale(.98); }
+  .ui-dropdown[data-side="right"] { transform: translateX(-4px) scale(.98); }
+  .ui-dropdown[data-open="true"] { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+  .ui-dropdown[hidden] { display: none; }
+  .ui-dropdown:focus { outline: none; }
+
+  .ui-dropdown__label {
+    padding: 8px 10px 4px;
+    font-family: var(--ui-font-mono);
+    font-size: 10.5px;
+    font-weight: var(--ui-weight-medium);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ui-text-dim);
+  }
+  .ui-dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 0;
+    /* Концентрично меню: radius-lg 20 − padding 6 = 14px */
+    border-radius: calc(var(--ui-radius-lg) - 6px);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-dropdown__item:hover,
+  .ui-dropdown__item:focus { background: var(--ui-surface-hover); }
+  .ui-dropdown__item:focus { outline: none; }
+  .ui-dropdown__item:focus-visible { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 46%, var(--ui-line-strong)); }
+  .ui-dropdown__item:disabled,
+  .ui-dropdown__item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .ui-dropdown__item svg { flex: none; width: 18px; height: 18px; display: block; color: var(--ui-text-muted); }
+  .ui-dropdown__item:hover svg,
+  .ui-dropdown__item:focus svg { color: var(--ui-text); }
+  .ui-dropdown__item[data-tone="danger"] { color: var(--ui-danger); }
+  .ui-dropdown__item[data-tone="danger"] svg { color: var(--ui-danger); }
+  .ui-dropdown__item[data-tone="danger"]:hover,
+  .ui-dropdown__item[data-tone="danger"]:focus { background: var(--ui-danger-soft); }
+  .ui-dropdown__item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-dropdown__item .ui-kbd { margin-inline-start: auto; flex: none; }
+  .ui-dropdown__sep { height: 1px; margin: 6px 8px; background: var(--ui-line); }
+
+  @media (max-width: 560px) {
+    .ui-dropdown__item { min-height: 44px; }
+  }
+}

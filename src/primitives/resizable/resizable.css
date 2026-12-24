@@ -1,0 +1,103 @@
+/* ui-kit · Resizable — две панели с перетаскиваемым разделителем (JS-компонент [data-ui-resizable]).
+   Разметка:
+   <div class="ui-resizable" data-ui-resizable data-min="20" data-max="80" data-value="40">
+     <div class="ui-resizable__panel">…</div>
+     <div class="ui-resizable__panel">…</div>
+   </div>
+   Разделитель .ui-resizable__handle (role="separator", tabindex="0", aria-* ) и ручка __grip создаются JS, если их нет.
+   Атрибуты: data-direction="horizontal|vertical", data-min (20), data-max (80), data-value (40), data-step (5),
+              data-default — значение по двойному клику/Home, data-disabled, --ui-resizable-h (360px) для vertical.
+   События: ui:resizable:input { value } (во время перетаскивания), ui:resizable:change { value }.
+   API: UIKit.get(el, 'resizable') → { value, set(v, { silent }), refresh() }. */
+
+@layer ui.primitives {
+  .ui-resizable {
+    --ui-resize: 40%;
+    --ui-resizable-handle: 12px;
+    --ui-resizable-h: 360px;
+    display: flex;
+    width: 100%;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+    font-family: var(--ui-font-sans);
+  }
+  .ui-resizable[data-direction="vertical"] {
+    flex-direction: column;
+    height: var(--ui-resizable-h);
+    min-height: 0;
+  }
+
+  .ui-resizable__panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--ui-space-4);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-text-muted);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .ui-resizable__panel > :first-child { margin-top: 0; }
+  .ui-resizable__panel > :last-child { margin-bottom: 0; }
+  .ui-resizable__panel:first-child { flex: 0 0 var(--ui-resize); }
+  .ui-resizable__panel:last-child { flex: 1 1 0; }
+  .ui-resizable[data-direction="vertical"] .ui-resizable__panel:first-child { flex-basis: var(--ui-resize); }
+
+  .ui-resizable__handle {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--ui-resizable-handle);
+    background: var(--ui-bg-sunken);
+    box-shadow: inset 1px 0 0 var(--ui-line), inset -1px 0 0 var(--ui-line);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-resizable[data-direction="vertical"] .ui-resizable__handle {
+    width: auto;
+    height: var(--ui-resizable-handle);
+    cursor: row-resize;
+    box-shadow: inset 0 1px 0 var(--ui-line), inset 0 -1px 0 var(--ui-line);
+  }
+  .ui-resizable__handle:hover,
+  .ui-resizable__handle:focus-visible,
+  .ui-resizable.is-drag .ui-resizable__handle {
+    background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-bg-sunken));
+  }
+  .ui-resizable__handle:focus-visible {
+    outline: 2px solid var(--ui-focus-ring);
+    outline-offset: -2px;
+  }
+  .ui-resizable__grip {
+    display: block;
+    width: 4px;
+    height: 28px;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-line-strong);
+    transition:
+      background-color var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-resizable[data-direction="vertical"] .ui-resizable__grip { width: 28px; height: 4px; }
+  .ui-resizable__handle:hover .ui-resizable__grip,
+  .ui-resizable__handle:focus-visible .ui-resizable__grip,
+  .ui-resizable.is-drag .ui-resizable__grip { background: var(--ui-accent); }
+  .ui-resizable.is-drag { user-select: none; -webkit-user-select: none; }
+  .ui-resizable.is-drag .ui-resizable__handle { background: color-mix(in srgb, var(--ui-accent) 20%, var(--ui-bg-sunken)); }
+
+  .ui-resizable[data-disabled] .ui-resizable__handle { pointer-events: none; opacity: .5; }
+  .ui-resizable[data-disabled] .ui-resizable__handle:focus-visible { outline: none; }
+
+  @media (max-width: 560px) {
+    .ui-resizable { min-height: 200px; }
+    .ui-resizable__panel { padding: var(--ui-space-3); }
+  }
+}

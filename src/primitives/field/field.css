@@ -1,0 +1,58 @@
+/* ui-kit · Field — обёртка поля: label, подсказка, ошибка, обязательность.
+   Разметка:
+   <div class="ui-field">
+     <label class="ui-field__label" for="email">Email <span class="ui-field__req" aria-hidden="true">*</span></label>
+     <input class="ui-input" id="email" ... aria-describedby="email-hint">
+     <p class="ui-field__hint" id="email-hint">…</p>
+     <p class="ui-field__error" role="alert">…</p>
+   </div>
+   Ошибка показывается при data-state="invalid" на .ui-field (и/или aria-invalid="true" на контроле). */
+
+@layer ui.primitives {
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    font-family: var(--ui-font-sans);
+  }
+
+  .ui-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.35;
+    color: var(--ui-text);
+    transition: color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+
+  .ui-field__req { color: var(--ui-accent); font-weight: var(--ui-weight-medium); }
+
+  .ui-field__hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ui-text-muted);
+  }
+
+  .ui-field__error {
+    display: none;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ui-danger);
+  }
+
+  .ui-field[data-state="invalid"] .ui-field__error { display: flex; }
+  .ui-field[data-state="invalid"] .ui-field__hint { display: none; }
+  .ui-field[data-state="invalid"] .ui-field__label { color: var(--ui-danger); }
+  .ui-field[data-state="invalid"] .ui-field__req { color: var(--ui-danger); }
+
+  .ui-field[data-state="disabled"] .ui-field__label,
+  .ui-field[data-state="disabled"] .ui-field__hint { opacity: .55; }
+}

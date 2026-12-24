@@ -1,0 +1,174 @@
+/* ui-kit · NavigationMenu — навигация сайта с выпадающими мега-панелями (JS-компонент [data-ui-navigation-menu]).
+   Разметка:
+   <nav class="ui-navigation-menu" data-ui-navigation-menu aria-label="Основная навигация">
+     <ul class="ui-navigation-menu__list">
+       <li class="ui-navigation-menu__item">
+         <button type="button" class="ui-navigation-menu__trigger" data-nav-trigger aria-expanded="false">
+           Продукт <svg class="ui-icon ui-navigation-menu__chevron" …>…</svg>
+         </button>
+         <div class="ui-navigation-menu__panel" data-nav-panel hidden>
+           <a class="ui-navigation-menu__link" href="#"><span class="ui-navigation-menu__link-title">Портфель</span><span class="ui-navigation-menu__link-desc">Обзор и аналитика</span></a>
+           …
+         </div>
+       </li>
+       <li class="ui-navigation-menu__item"><a class="ui-navigation-menu__trigger" href="#pricing">Тарифы</a></li>
+     </ul>
+   </nav>
+   Наведение открывает панель, на ≤ 768px список вертикальный, панели в потоке. Клавиатура: ←/→ — триггеры,
+   ↓/Enter/Space — открыть (↓ фокусирует первый пункт), Esc — закрыть и вернуть фокус, Tab — уйти и закрыть.
+   События: ui:navigation-menu:open { index }, ui:navigation-menu:close { reason }.
+   API: UIKit.get(el, 'navigation-menu') → { open(i), close(), isOpen, index }. */
+
+@layer ui.blocks {
+  .ui-navigation-menu {
+    position: relative;
+    font-family: var(--ui-font-sans);
+  }
+  .ui-navigation-menu__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ui-navigation-menu__item { display: flex; }
+
+  .ui-navigation-menu__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-full);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--ui-dur-fast) var(--ui-ease-out),
+      background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-navigation-menu__trigger:hover { color: var(--ui-text); background: var(--ui-surface-hover); }
+  .ui-navigation-menu__trigger:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-navigation-menu__trigger[aria-expanded="true"] { color: var(--ui-accent); background: var(--ui-accent-soft); }
+  .ui-navigation-menu__chevron {
+    display: block;
+    width: 16px;
+    height: 16px;
+    transition: transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-navigation-menu__trigger[aria-expanded="true"] .ui-navigation-menu__chevron { transform: rotate(180deg); }
+
+  .ui-navigation-menu__panel {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline: 0;
+    z-index: var(--ui-z-dropdown);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 6px 12px;
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-line-strong),
+      inset 0 1px 0 var(--ui-highlight),
+      var(--ui-shadow-3);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--ui-dur-fast) var(--ui-ease-out),
+      transform var(--ui-dur-base) var(--ui-ease-out);
+  }
+  .ui-navigation-menu__panel[hidden] { display: none; }
+  .ui-navigation-menu__panel[data-open="true"] { opacity: 1; transform: translateY(0); }
+
+  .ui-navigation-menu__link {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 10px 12px;
+    /* Концентрично панели: radius-xl 28 − padding 16 = 12px */
+    border-radius: calc(var(--ui-radius-xl) - var(--ui-space-4));
+    color: var(--ui-text);
+    text-decoration: none;
+    transition: background-color var(--ui-dur-fast) var(--ui-ease-out);
+  }
+  .ui-navigation-menu__link:hover { background: var(--ui-surface-hover); }
+  .ui-navigation-menu__link:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+  .ui-navigation-menu__link[aria-current="page"] { background: var(--ui-accent-soft); }
+  .ui-navigation-menu__link-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.3;
+    color: var(--ui-text);
+  }
+  .ui-navigation-menu__link-title .ui-icon { flex: none; width: 17px; height: 17px; color: var(--ui-accent); }
+  .ui-navigation-menu__link-desc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ui-text-muted);
+  }
+  .ui-navigation-menu__foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 4px;
+    padding: 12px 12px 4px;
+    box-shadow: inset 0 1px 0 var(--ui-line);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ui-text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .ui-navigation-menu__list { flex-direction: column; align-items: stretch; gap: 4px; }
+    .ui-navigation-menu__item { flex-direction: column; }
+    .ui-navigation-menu__trigger {
+      justify-content: space-between;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--ui-radius-md);
+    }
+    .ui-navigation-menu__panel {
+      position: static;
+      grid-template-columns: 1fr;
+      margin: 4px 0 8px;
+      padding: var(--ui-space-3);
+      border-radius: var(--ui-radius-lg);
+      box-shadow: inset 0 0 0 1px var(--ui-line), var(--ui-shadow-1);
+      opacity: 1;
+      transform: none;
+    }
+    .ui-navigation-menu__panel[hidden] { display: none; }
+    .ui-navigation-menu__link {
+      padding: 10px 10px;
+      min-height: 44px;
+      justify-content: center;
+      /* Концентрично мобильной панели: radius-lg 20 − padding 12 = 8px */
+      border-radius: calc(var(--ui-radius-lg) - var(--ui-space-3));
+    }
+    .ui-navigation-menu__foot { padding: 10px 10px 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-navigation-menu__panel,
+    .ui-navigation-menu__chevron { transition: none; }
+  }
+}
