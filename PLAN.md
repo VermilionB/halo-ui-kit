@@ -1,4 +1,5 @@
 # PLAN — рабочий план ui-kit (итерации 2–4, техдолг)
+- 2026-12-24 — Итерация 4, волна 4A закрыта: минификация dist/ui-kit.min.css (218.7 КБ, gzip 31.6) + ui-kit.min.js (237.9 КБ, gzip 72.1) на dev-only esbuild и проверка в check.mjs; CI .github/workflows/ci.yml (build+check+demo-audit+qa — зелёный на GitHub, ~8 мин); OG-превью 1200×630 и метатеги og/twitter; скриншоты README + бейджи; SPEC v1.9; Pages задеплоен и отдаёт og-image и .min-файлы. Следующая — волна 4B (инженерное качество).
 
 > Живой чек-лист, чтобы контекст не терялся при сжатии сессии. Источник требований — `SPEC.md` (v1.9), статус — `STATUS.md`, история — `CHANGELOG.md`.
 > Отметки: `[ ]` — не начато, `[~]` — в работе, `[x]` — готово и проверено (`build + check + demo-audit`, для волны — `qa`).
@@ -109,7 +110,7 @@
 ### Волна 4A — быстрые победы (публикация и доверие)
 
 - [x] **Минифицированная сборка:** `tools/build.mjs` дополнительно пишет `dist/ui-kit.min.css` и `dist/ui-kit.min.js` (dev-only `esbuild` через `transformSync`, рантайм по-прежнему zero-dependency); `package.json` `exports` — `./ui-kit.min.css`, `./ui-kit.min.js`; `check.mjs` проверяет наличие/свежесть/синтаксис min-файлов и печатает размеры regular + min + gzip; обычные `dist/ui-kit.*` не меняются.
-- [~] **CI на GitHub Actions:** `.github/workflows/ci.yml` — на `push`/`pull_request`/`workflow_dispatch`: `npm ci` → `build` → `check` → `demo-audit` → `qa` (playwright-core + Chrome на ubuntu-latest); `timeout-minutes: 30`, `concurrency`; бейдж CI в README.
+- [x] **CI на GitHub Actions:** `.github/workflows/ci.yml` — на `push`/`pull_request`/`workflow_dispatch`: `npm ci` → `build` → `check` → `demo-audit` → `qa` (playwright-core + Chrome на ubuntu-latest); `timeout-minutes: 30`, `concurrency`; бейдж CI в README. Проверено: CI-запуск на GitHub Actions — success (≈8 мин), Pages — success.
 - [x] **OG-превью ссылок:** `tools/og.mjs` (Playwright, 1200×630) генерирует `showcase/og-image.png` и `demo/og-image.png`; в `showcase/index.html`, `demo/index.html` и лаунчере — `og:type/site_name/locale/title/description/url/image` + `twitter:card/title/description/image` с абсолютными URL `https://vermilionb.github.io/halo-ui-kit/…`; обновить share-архив.
 - [x] **README:** бейджи (CI, Deploy to GitHub Pages, demo online, version, license), таблица скриншотов `docs/screenshots/` (витрина тёмная/светлая, демо «Halo»), ссылки на живое демо и витрину.
 

@@ -12,6 +12,7 @@
 - **OG-превью:** `tools/og.mjs` (`npm run og`) генерирует `showcase/og-image.png` (143 КБ) и `demo/og-image.png` (130 КБ) 1200×630; в `showcase/index.html`, `demo/index.html` и лаунчере — метатеги `og:type/site_name/locale/title/description/url/image/width/height/alt` и `twitter:card/title/description/image` с абсолютными URL GitHub Pages.
 - **README:** бейджи CI / Deploy to GitHub Pages / demo online / version / license; раздел «Скриншоты» (`docs/screenshots/showcase-dark.png`, `showcase-light.png`, `demo-dark.png`; генератор `tools/screens.mjs`); упоминание `.min`-сборки, `tools/og.mjs`, `tools/screens.mjs`, CI.
 - **SPEC v1.9**, `PLAN.md` — зафиксирована итерация 4 (волны 4A–4D); `AGENTS.md`, `STATUS.md`, share-архив (`share/ui-kit-showcase.zip`) обновлены.
+- **Проверки:** `build` ✓ (regular 354.4 + 485.6 КБ; min 218.7 + 237.9 КБ), `check` ✓, `demo-audit` ✓; CI на GitHub Actions — **зелёный** (job «Build, lint, QA» success, ~8 мин); GitHub Pages задеплоен: `https://vermilionb.github.io/halo-ui-kit/` (`/showcase/`, `/demo/`, OG-картинки и `.min`-файлы отдаются 200).
 
 ### Добавлено — итерация 3 (P1, SPEC v1.8, волна 7): данные, AI-чат и RTL
 - **Данные:**
