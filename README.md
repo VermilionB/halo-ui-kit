@@ -14,7 +14,7 @@
 - **История изменений:** [`CHANGELOG.md`](CHANGELOG.md)
 - **Гайд для агентов (как использовать кит в проекте):** [`docs/agent-guide.md`](docs/agent-guide.md) · [`llms.txt`](llms.txt) · машинно-читаемый реестр [`dist/registry.json`](dist/registry.json) (74 компонента: селекторы, data-атрибуты, API, события, локаль) · TypeScript-декларации [`dist/ui-kit.d.ts`](dist/ui-kit.d.ts) · MCP-сервер `tools/mcp.mjs` и CLI `tools/cli.mjs` (поиск/список/установка компонентов)
 - **Песочница на витрине:** кнопка «Песочница» в топбаре — редактирование разметки и атрибутов выбранного компонента с живым превью в iframe (тема/акцент следуют за витриной)
-- **A11y-аудит и контраст:** [`docs/a11y-audit.md`](docs/a11y-audit.md)
+- **A11y-аудит и контраст:** [`docs/a11y-audit.md`](docs/a11y-audit.md) · **аудит дублирования компонентов:** [`docs/components-audit.md`](docs/components-audit.md)
 - **Повторный аудит v1.0 и сравнение с shadcn/ui:** [`docs/audit-1.0.md`](docs/audit-1.0.md)
 - **Инструкция для агентов по разработке кита:** [`AGENTS.md`](AGENTS.md)
 

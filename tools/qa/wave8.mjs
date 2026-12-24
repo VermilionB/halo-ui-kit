@@ -1,4 +1,5 @@
-/* ui-kit · qa · Волна 4D: SplitButton */
+/* ui-kit · qa · Волна 4D: SplitButton + DataTable CSV */
+import fs from 'node:fs';
 export const name = 'wave8';
 export const weight = 50;
 export async function run(t) {
@@ -88,6 +89,28 @@ export async function run(t) {
     else ok('волна 4D 390: #/split-button без горизонтального скролла');
     if (errors.length) fail('волна 4D 390: ошибки консоли →\n    ' + errors.join('\n    '));
     else ok('волна 4D 390: консоль чистая');
+    await context.close();
+  }
+
+  /* DataTable: экспорт CSV (скачивание + RFC 4180 + событие) */
+  log('▸ Волна 4D — DataTable: экспорт CSV');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    await goto(page, '/showcase/#/data-table');
+    await sleep(500);
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 8000 }),
+      page.locator('[data-dt-export]').first().click()
+    ]);
+    const file = await download.path();
+    const csv = fs.readFileSync(file, 'utf8');
+    const lines = csv.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    const out = (await page.locator('[data-dt-out]').textContent()) || '';
+    const st = { name: download.suggestedFilename(), lines: lines.length, header: lines[0], out };
+    if (st.name !== 'pools.csv' || lines.length !== 13 || !/^Пул,APY,TVL,/.test(st.header) || !/ui:data-table:export/.test(out) || !/pools\.csv/.test(out)) fail('data-table CSV: ' + JSON.stringify(st));
+    else ok(`data-table: exportCSV → ${st.name}, ${lines.length - 1} строк + заголовок, событие ui:data-table:export`);
+    if (errors.length) fail('data-table CSV: ошибки консоли → ' + errors.join('; '));
+    else ok('data-table CSV: консоль чистая');
     await context.close();
   }
 }

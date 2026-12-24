@@ -51,6 +51,7 @@ UIKIT_DEMOS['data-table'] = function (root) {
         '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-dt-load>Показать загрузку</button>' +
         '<button type="button" class="ui-btn" data-variant="ghost" data-size="sm" data-dt-clear>Сбросить выбор</button>' +
         '<button type="button" class="ui-btn" data-variant="ghost" data-size="sm" data-dt-page2>Страница 2</button>' +
+        '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-dt-export>Экспорт CSV</button>' +
         '<span class="sc-label">Сортировка — клик по заголовку (asc → desc → none); выбор — чекбоксы; страницы — встроенный Pagination</span>' +
       '</div>' +
       '<p class="sc-events" data-dt-out role="status" aria-live="polite">ui:data-table:sort → apy:desc (начальная сортировка), выбрано 1: nova</p>' +
@@ -84,6 +85,7 @@ UIKIT_DEMOS['data-table'] = function (root) {
     '  el.addEventListener("ui:data-table:page", (e) => console.log(e.detail));   // { page, pages }',
     '  dt.setPage(2);',
     '  dt.setLoading(true);',
+    '  dt.exportCSV("pools.csv"); // все строки в CSV (текущий порядок сортировки) + ui:data-table:export',
     '  dt.clearSelection();',
     '</script>'
   ].join('\n');
@@ -136,6 +138,11 @@ UIKIT_DEMOS['data-table'] = function (root) {
     var d = e.detail || {};
     log('ui:data-table:page → страница ' + d.page + ' из ' + d.pages);
   });
+  root.addEventListener('ui:data-table:export', function (e) {
+    if (!mainEl || e.target !== mainEl) return;
+    var d = e.detail || {};
+    log('ui:data-table:export → ' + d.filename + ' (' + d.rows + ' строк)');
+  });
 
   root.addEventListener('click', function (e) {
     var t = e.target;
@@ -168,6 +175,9 @@ UIKIT_DEMOS['data-table'] = function (root) {
         c.setPage(2);
         log('data-table.setPage(2) → страница 2 из ' + c.pages);
       }
+    } else if (t.closest('[data-dt-export]')) {
+      var ex = api();
+      if (ex && ex.exportCSV) ex.exportCSV('pools.csv');
     }
   });
 };

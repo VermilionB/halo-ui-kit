@@ -7,7 +7,7 @@
               </div>
    Сортировка: клик по кнопке в th[data-sortable] — цикл asc → desc → none; aria-sort на th; данные для числа — из data-sort-value или текста.
    Выбор: data-selectable; чекбоксы в шапке (select-all с indeterminate) и строках; data-selected="id1,id2" — начальный выбор.
-   События: ui:data-table:sort { key, dir }, ui:data-table:select { selected }, ui:data-table:page { page, pages }.
+   События: ui:data-table:sort { key, dir }, ui:data-table:select { selected }, ui:data-table:page { page, pages }, ui:data-table:export { filename, rows, csv }.
    API: { selected, page, pages, sort, setPage(n), setPageSize(n), setLoading(bool), clearSelection(), refresh() }. */
 (function () {
   'use strict';
@@ -568,6 +568,36 @@
         },
         setLoading: setLoading,
         clearSelection: function () { clearSelection(true); },
+        /* Экспорт всех строк (в текущем порядке сортировки) в CSV: RFC 4180-экранирование, BOM для Excel,
+           скачивание через Blob + <a download>; возвращает CSV-строку и эмитит ui:data-table:export. */
+        exportCSV: function (filename) {
+          var cols = Array.prototype.slice.call(theadRow.cells).filter(function (th) { return !th.classList.contains('ui-data-table__check'); });
+          function cellText(el) { return String(el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
+          function escCsv(v) {
+            v = String(v === null || v === undefined ? '' : v);
+            return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+          }
+          var lines = [cols.map(function (th) { return escCsv(cellText(th)); }).join(',')];
+          rows.forEach(function (r) {
+            var cells = Array.prototype.slice.call(r.el.cells).filter(function (td) { return !td.classList.contains('ui-data-table__check'); });
+            lines.push(cells.map(function (td) { return escCsv(cellText(td)); }).join(','));
+          });
+          var csv = lines.join('\r\n') + '\r\n';
+          var base = filename || root.getAttribute('data-export-name') || 'table';
+          var name = /\.csv$/i.test(base) ? base : base + '.csv';
+          var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+          ctx.emit('export', { filename: name, rows: lines.length - 1, csv: csv });
+          return csv;
+        },
         refresh: function () {
           if (selectable) ensureSelectionCells();
           readHeaders();

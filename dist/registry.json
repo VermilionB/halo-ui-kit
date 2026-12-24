@@ -46,7 +46,7 @@
     "components": 74,
     "withJs": 46,
     "localeKeys": 87,
-    "events": 84
+    "events": 85
   },
   "components": [
     {
@@ -2027,6 +2027,7 @@
       "dataAttributes": [
         "data-empty-text",
         "data-empty-title",
+        "data-export-name",
         "data-generated",
         "data-key",
         "data-label",
@@ -2071,6 +2072,7 @@
         "{ selected, page, pages, sort, setPage(n), setPageSize(n), setLoading(bool), clearSelection(), refresh() }."
       ],
       "events": [
+        "ui:data-table:export",
         "ui:data-table:page",
         "ui:data-table:select",
         "ui:data-table:sort",
