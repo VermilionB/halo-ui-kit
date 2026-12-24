@@ -3,6 +3,10 @@
    Единственное место, где допустимы «сырые» цвета и значения шкал.
    Темы переключаются через color-scheme + light-dark(), акценты — через
    data-ui-accent на :root или на любом контейнере. Слои объявляются здесь.
+   Публичный резерв (не используется компонентами намеренно, для потребителей):
+   text-inverse, blur-lg, scrim-fade, leading-none/snug, tracking-normal,
+   space-0/14/16/20/24/32, z-base/dropdown, dur-cinematic/hero/stagger, ease-in
+   и сырые палитры (n, violet, mint, amber, red, blue). Аудит — docs/tokens-audit.md.
    ========================================================================== */
 
 @layer ui.reset, ui.tokens, ui.base, ui.layout, ui.primitives, ui.effects, ui.blocks, ui.utils;

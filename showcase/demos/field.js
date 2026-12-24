@@ -21,7 +21,7 @@ UIKIT_DEMOS['field'] = function (root) {
     '  <p class="ui-field__error" id="df-wallet-err">Адрес должен содержать 42 символа.</p>',
     '</div>',
     '',
-    '<div class="ui-field" data-state="disabled">',
+    '<div class="ui-field" data-state="disabled" aria-disabled="true">',
     '  <label class="ui-field__label" for="df-plan-locked">Тариф</label>',
     '  <input class="ui-input" id="df-plan-locked" value="Про · годовой" disabled>',
     '  <p class="ui-field__hint">Меняется в разделе «Подписка».</p>',

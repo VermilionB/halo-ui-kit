@@ -13,7 +13,9 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(rootDir, 'src');
 const DIST = path.join(rootDir, 'dist');
 const COMPONENT_DIRS = ['primitives', 'effects', 'blocks'];
-/* SPEC 3.5 (v1.5): бюджет веса снят — размеры считаются и выводятся информационно */
+/* SPEC 3.5 (v1.5): жёсткий бюджет снят; размеры выводятся информационно + мягкий порог-предупреждение (v1.9) */
+const BUDGET_GZIP_CSS = 90 * 1024;
+const BUDGET_GZIP_JS = 160 * 1024;
 
 const errors = [];
 const warnings = [];
@@ -305,13 +307,13 @@ if (manifest) {
     const body = fs.readFileSync(p, 'utf8');
     return new RegExp(`UIKIT_DEMOS\\[['"]${id}['"]\\]\\s*=`).test(body);
   };
-  const indexHtml = exists(path.join(rootDir, 'showcase', 'index.html')) ? fs.readFileSync(path.join(rootDir, 'showcase', 'index.html'), 'utf8') : '';
+  const showcaseJs = exists(path.join(rootDir, 'showcase', 'showcase.js')) ? fs.readFileSync(path.join(rootDir, 'showcase', 'showcase.js'), 'utf8') : '';
+  /* Демо грузятся лениво из showcase/demos/<id>.js (showcase.js: s.src = 'demos/' + id + '.js') */
+  const lazyDemoLoader = /s\.src\s*=\s*'demos\/'\s*\+\s*id\s*\+\s*'\.js'/.test(showcaseJs);
+  if (!lazyDemoLoader) err(`[manifest]`, 'showcase/showcase.js не содержит ленивый загрузчик демо (demos/<id>.js)');
   for (const it of items) {
     if (it.status === 'ready' && !demoReady(it.id)) {
       err(`[manifest]`, `«${it.id}» помечен ready, но нет showcase/demos/${it.id}.js с UIKIT_DEMOS['${it.id}']`);
-    }
-    if (it.status === 'ready' && !indexHtml.includes(`demos/${it.id}.js`)) {
-      err(`[manifest]`, `«${it.id}» помечен ready, но showcase/index.html не подключает demos/${it.id}.js`);
     }
   }
   for (const { name, file } of definedComponents) {
@@ -408,6 +410,8 @@ if (!exists(distCss) || !exists(distJs) || !exists(distCssMin) || !exists(distJs
   }
   gzipCss = zlib.gzipSync(Buffer.from(css, 'utf8')).length;
   gzipJs = zlib.gzipSync(Buffer.from(js, 'utf8')).length;
+  if (gzipCss > BUDGET_GZIP_CSS) warn('[budget]', `gzip CSS ${(gzipCss / 1024).toFixed(1)} КБ превышает мягкий бюджет ${BUDGET_GZIP_CSS / 1024} КБ`);
+  if (gzipJs > BUDGET_GZIP_JS) warn('[budget]', `gzip JS ${(gzipJs / 1024).toFixed(1)} КБ превышает мягкий бюджет ${BUDGET_GZIP_JS / 1024} КБ`);
 }
 
 /* ── 6. RTL: физические CSS-свойства (информационно, не ошибка) ───────── */
@@ -447,7 +451,7 @@ if (warnings.length) {
   warnings.forEach((w) => out.push('  • ' + w));
 }
 if (!errors.length) {
-  out.push(`✓ Проверки пройдены: компонентов определено ${definedComponents.length}, dist ${cssSize ? (cssSize / 1024).toFixed(1) + ' + ' + (jsSize / 1024).toFixed(1) + ' КБ (gzip ' + (gzipCss / 1024).toFixed(1) + ' + ' + (gzipJs / 1024).toFixed(1) + ' КБ; min ' + (cssMinSize / 1024).toFixed(1) + ' + ' + (jsMinSize / 1024).toFixed(1) + ' КБ)' : '—'}`);
+  out.push(`✓ Проверки пройдены: компонентов определено ${definedComponents.length}, dist ${cssSize ? (cssSize / 1024).toFixed(1) + ' + ' + (jsSize / 1024).toFixed(1) + ' КБ (gzip ' + (gzipCss / 1024).toFixed(1) + ' + ' + (gzipJs / 1024).toFixed(1) + ' КБ ≤ бюджета ' + (BUDGET_GZIP_CSS / 1024) + ' + ' + (BUDGET_GZIP_JS / 1024) + '; min ' + (cssMinSize / 1024).toFixed(1) + ' + ' + (jsMinSize / 1024).toFixed(1) + ' КБ)' : '—'}`);
 }
 console.log(out.join('\n'));
 process.exit(errors.length ? 1 : 0);

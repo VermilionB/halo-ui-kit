@@ -6,6 +6,10 @@
    Единственное место, где допустимы «сырые» цвета и значения шкал.
    Темы переключаются через color-scheme + light-dark(), акценты — через
    data-ui-accent на :root или на любом контейнере. Слои объявляются здесь.
+   Публичный резерв (не используется компонентами намеренно, для потребителей):
+   text-inverse, blur-lg, scrim-fade, leading-none/snug, tracking-normal,
+   space-0/14/16/20/24/32, z-base/dropdown, dur-cinematic/hero/stagger, ease-in
+   и сырые палитры (n, violet, mint, amber, red, blue). Аудит — docs/tokens-audit.md.
    ========================================================================== */
 
 @layer ui.reset, ui.tokens, ui.base, ui.layout, ui.primitives, ui.effects, ui.blocks, ui.utils;
@@ -966,7 +970,8 @@
   }
 
   .ui-badge[data-variant="accent"] {
-    --ui-badge-ink: var(--ui-accent);
+    /* accent-hover — чуть контрастнее accent на акцентной подложке (AA ≥ 4.5 в обеих темах) */
+    --ui-badge-ink: var(--ui-accent-hover);
     --ui-badge-bg: var(--ui-accent-soft);
     --ui-badge-ring: color-mix(in srgb, var(--ui-accent) 24%, transparent);
   }
@@ -2122,7 +2127,9 @@
      <p class="ui-field__hint" id="email-hint">…</p>
      <p class="ui-field__error" role="alert">…</p>
    </div>
-   Ошибка показывается при data-state="invalid" на .ui-field (и/или aria-invalid="true" на контроле). */
+   Ошибка показывается при data-state="invalid" на .ui-field (и/или aria-invalid="true" на контроле).
+   Недоступное поле: data-state="disabled" на .ui-field + aria-disabled="true" на обёртке (чтобы подпись и
+   подсказка тоже считались недоступными для скринридеров и правил контраста). */
 
 @layer ui.primitives {
   .ui-field {
@@ -9760,5 +9767,69 @@
       transition-delay: 0ms !important;
       scroll-behavior: auto !important;
     }
+  }
+
+  /* ── forced-colors (Windows High Contrast): системные цвета и видимые рамки ──
+     В HCM ОС перекрашивает палитру, а box-shadow-границы и градиенты исчезают:
+     возвращаем фокус, рамки контролов/оверлеев и заливки прогресса/ползунка. */
+  @media (forced-colors: active) {
+    :where([class^="ui-"], [class*=" ui-"]):focus-visible,
+    :where([class^="ui-"], [class*=" ui-"]) :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    .ui-btn,
+    .ui-input,
+    .ui-textarea,
+    .ui-select-wrap:not([data-enhanced]) > .ui-select,
+    .ui-select__trigger,
+    .ui-combobox__control {
+      border: 1px solid ButtonBorder;
+    }
+    .ui-card,
+    .ui-alert,
+    .ui-modal__panel,
+    .ui-drawer__panel,
+    .ui-popover,
+    .ui-hover-card__panel,
+    .ui-toast,
+    .ui-select__popup,
+    .ui-combobox__popup,
+    .ui-date-picker__popup,
+    .ui-context-menu__menu,
+    .ui-menubar__menu,
+    .ui-navigation-menu__panel,
+    .ui-tooltip {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .ui-checkbox input,
+    .ui-radio input,
+    .ui-switch input {
+      border: 1px solid ButtonText;
+      background-color: Canvas;
+      forced-color-adjust: none;
+    }
+    .ui-checkbox input:checked,
+    .ui-checkbox input:indeterminate,
+    .ui-radio input:checked,
+    .ui-switch input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .ui-checkbox input::before,
+    .ui-radio input::before,
+    .ui-switch input:checked::before {
+      background-color: HighlightText;
+    }
+    .ui-switch input::before { background-color: ButtonText; }
+    .ui-progress__fill,
+    .ui-progress__ring-fill,
+    .ui-slider__fill,
+    .ui-slider__thumb {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .ui-progress__ring-fill { stroke: Highlight; }
   }
 }

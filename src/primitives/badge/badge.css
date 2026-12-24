@@ -38,7 +38,8 @@
   }
 
   .ui-badge[data-variant="accent"] {
-    --ui-badge-ink: var(--ui-accent);
+    /* accent-hover — чуть контрастнее accent на акцентной подложке (AA ≥ 4.5 в обеих темах) */
+    --ui-badge-ink: var(--ui-accent-hover);
     --ui-badge-bg: var(--ui-accent-soft);
     --ui-badge-ring: color-mix(in srgb, var(--ui-accent) 24%, transparent);
   }

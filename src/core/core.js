@@ -82,11 +82,10 @@
   var localeDefaults = Object.create(null);
   var localeOverrides = Object.create(null);
   function localeOwn(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+  /* Интерполяция {name} — чистая функция в core/pure.js (UIKit.util.interpolate, тесты в tests/pure.test.mjs) */
   function localeFill(text, vars) {
-    if (!vars) return text;
-    return text.replace(/\{([a-z0-9_-]+)\}/gi, function (m, k) {
-      return localeOwn(vars, k) && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m;
-    });
+    if (UIKit.util && typeof UIKit.util.interpolate === 'function') return UIKit.util.interpolate(text, vars);
+    return String(text);
   }
   var locale = {
     define: function (map) {
@@ -484,12 +483,12 @@
   };
 
   UIKit.version = VERSION;
-  UIKit.util = {
+  UIKit.util = Object.assign(UIKit.util || {}, {
     clamp: clamp, lerp: lerp, seg: seg,
     easeOut: easeOut, easeOutQuart: easeOutQuart, easeOutQuint: easeOutQuint,
     easeInOut: easeInOut, easeInOutQuint: easeInOutQuint,
     spring: spring, kick: kick
-  };
+  });
   UIKit.uid = uid;
   UIKit.raf = rafOnce;
   UIKit.emit = emit;

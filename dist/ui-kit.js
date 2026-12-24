@@ -1,5 +1,116 @@
 /*! ui-kit v1.0.0 | built 2026-12-24 | zero-dependency vanilla UI library */
 
+/* ── src/core/pure.js ────────────────────────────────────────── */
+/* ui-kit · core/pure — чистые функции без DOM и состояния (доступны как UIKit.util.*; тесты — tests/pure.test.mjs).
+   Загружается первым в dist/ui-kit.js: создаёт window.UIKit (если ещё нет) и кладёт helpers в UIKit.util.
+   Компоненты используют эти функции (pagination → pageItems, slider → snapValue, file-upload → formatSize,
+   calendar/date-picker → parseISODate/addDays/toISODate/daysInMonth, core.locale → interpolate, showcase → matchesQuery). */
+(function () {
+  'use strict';
+
+  var UIKit = (window.UIKit = window.UIKit || {});
+  var util = (UIKit.util = UIKit.util || {});
+
+  function own(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+
+  /* Интерполяция строк словаря UIKit.locale: {name} → значение из vars; неизвестные плейсхолдеры остаются как есть. */
+  function interpolate(text, vars) {
+    if (!vars) return String(text);
+    return String(text).replace(/\{([a-z0-9_-]+)\}/gi, function (m, k) {
+      return own(vars, k) && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m;
+    });
+  }
+
+  /* Список элементов пагинации: числа и 'gap' (многоточие) — окно соседей вокруг текущей страницы. */
+  function pageItems(cur, total, sib) {
+    sib = sib === undefined ? 1 : sib;
+    cur = Math.max(1, Math.min(total, cur));
+    function range(a, b) { var out = []; for (var i = a; i <= b; i++) out.push(i); return out; }
+    if (total <= sib * 2 + 5) return range(1, total);
+    var size = sib * 2 + 1;
+    var start = Math.max(2, Math.min(cur - sib, total - 1 - (size - 1)));
+    var end = start + size - 1;
+    var leadGap = start > 3;
+    var tailGap = end < total - 2;
+    if (!leadGap) start = 2;
+    if (!tailGap) end = total - 1;
+    var out = [1];
+    if (leadGap) out.push('gap');
+    for (var i = start; i <= end; i++) {
+      if (i > 1 && i < total) out.push(i);
+    }
+    if (tailGap) out.push('gap');
+    out.push(total);
+    return out;
+  }
+
+  function decimalsOf(n) {
+    var s = String(n);
+    var i = s.indexOf('.');
+    return i === -1 ? 0 : s.length - i - 1;
+  }
+
+  /* Шаг ползунка: зажим в [min,max], привязка к шагу, округление по точности шага/min. */
+  function snapValue(v, min, max, step) {
+    if (!(max > min)) max = min + 100;
+    if (!(step > 0)) step = 1;
+    v = Math.max(min, Math.min(max, v));
+    var k = Math.round((v - min) / step);
+    var pow = Math.pow(10, Math.max(decimalsOf(step), decimalsOf(min)) + 2);
+    return Math.round((min + k * step) * pow) / pow;
+  }
+
+  /* Размер файла: units = { b, kb, mb } (строки из UIKit.locale) → '500 Б' / '1,5 КБ' / '2,4 МБ'. */
+  function formatSize(bytes, units) {
+    bytes = Number(bytes) || 0;
+    units = units || {};
+    if (bytes < 1024) return bytes + ' ' + (units.b || 'B');
+    if (bytes < 1048576) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0).replace('.', ',') + ' ' + (units.kb || 'KB');
+    return (bytes / 1048576).toFixed(1).replace('.', ',') + ' ' + (units.mb || 'MB');
+  }
+
+  /* Даты: ISO (YYYY-MM-DD) ↔ Date (локальная полночь), без времени и зон. */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function toISODate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseISODate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var date = new Date(y, mo - 1, d);
+    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
+    return date;
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+  /* Поиск по компонентам витрины: нормализация и совпадение (короткие запросы ≤3 — только с начала слова). */
+  function normalizeSearch(s) {
+    return String(s === null || s === undefined ? '' : s).toLowerCase().replace(/\u0451/g, '\u0435').replace(/\s+/g, ' ').trim();
+  }
+  function matchesQuery(hay, q) {
+    if (!q) return true;
+    if (hay.indexOf(q) === -1) return false;
+    if (q.length >= 4) return true;
+    var escQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^\\p{L}\\p{N}])' + escQ, 'u').test(hay);
+  }
+
+  Object.assign(util, {
+    interpolate: interpolate,
+    pageItems: pageItems,
+    snapValue: snapValue,
+    formatSize: formatSize,
+    pad2: pad2,
+    toISODate: toISODate,
+    parseISODate: parseISODate,
+    addDays: addDays,
+    daysInMonth: daysInMonth,
+    normalizeSearch: normalizeSearch,
+    matchesQuery: matchesQuery
+  });
+})();
+
 /* ── src/core/core.js ────────────────────────────────────────── */
 /* ==========================================================================
    ui-kit · core
@@ -85,11 +196,10 @@
   var localeDefaults = Object.create(null);
   var localeOverrides = Object.create(null);
   function localeOwn(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+  /* Интерполяция {name} — чистая функция в core/pure.js (UIKit.util.interpolate, тесты в tests/pure.test.mjs) */
   function localeFill(text, vars) {
-    if (!vars) return text;
-    return text.replace(/\{([a-z0-9_-]+)\}/gi, function (m, k) {
-      return localeOwn(vars, k) && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m;
-    });
+    if (UIKit.util && typeof UIKit.util.interpolate === 'function') return UIKit.util.interpolate(text, vars);
+    return String(text);
   }
   var locale = {
     define: function (map) {
@@ -487,12 +597,12 @@
   };
 
   UIKit.version = VERSION;
-  UIKit.util = {
+  UIKit.util = Object.assign(UIKit.util || {}, {
     clamp: clamp, lerp: lerp, seg: seg,
     easeOut: easeOut, easeOutQuart: easeOutQuart, easeOutQuint: easeOutQuint,
     easeInOut: easeInOut, easeInOutQuint: easeInOutQuint,
     spring: spring, kick: kick
-  };
+  });
   UIKit.uid = uid;
   UIKit.raf = rafOnce;
   UIKit.emit = emit;
@@ -885,20 +995,13 @@
   var PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   var NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function parseISO(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
-    if (!m) return null;
-    var y = +m[1], mo = +m[2], d = +m[3];
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-    var date = new Date(y, mo - 1, d);
-    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
-    return date;
-  }
+  /* Чистые хелперы дат — UIKit.util (тесты в tests/pure.test.mjs) */
+  var pad2 = UIKit.util.pad2;
+  function toISO(d) { return UIKit.util.toISODate(d); }
+  function parseISO(s) { return UIKit.util.parseISODate(s); }
   function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
-  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-  function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function addDays(d, n) { return UIKit.util.addDays(d, n); }
+  function daysInMonth(y, m) { return UIKit.util.daysInMonth(y, m); }
   function compareDates(a, b) { return dayStart(a).getTime() - dayStart(b).getTime(); }
   function sameDay(a, b) { return !!a && !!b && compareDates(a, b) === 0; }
   function monthIndex(y, m) { return y * 12 + m; }
@@ -1866,9 +1969,11 @@
   var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   function fmtSize(bytes) {
-    if (bytes < 1024) return bytes + ' ' + UIKit.locale.t('file-upload.unitB');
-    if (bytes < 1048576) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0).replace('.', ',') + ' ' + UIKit.locale.t('file-upload.unitKb');
-    return (bytes / 1048576).toFixed(1).replace('.', ',') + ' ' + UIKit.locale.t('file-upload.unitMb');
+    return UIKit.util.formatSize(bytes, {
+      b: UIKit.locale.t('file-upload.unitB'),
+      kb: UIKit.locale.t('file-upload.unitKb'),
+      mb: UIKit.locale.t('file-upload.unitMb')
+    });
   }
   function matchesAccept(file, accept) {
     if (!accept) return true;
@@ -2256,31 +2361,8 @@
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function range(a, b) {
-    var out = [];
-    for (var i = a; i <= b; i++) out.push(i);
-    return out;
-  }
-
-  /* Список элементов: числа и 'gap' */
-  function pageItems(cur, total, sib) {
-    if (total <= sib * 2 + 5) return range(1, total);
-    var size = sib * 2 + 1;
-    var start = Math.max(2, Math.min(cur - sib, total - 1 - (size - 1)));
-    var end = start + size - 1;
-    var leadGap = start > 3;
-    var tailGap = end < total - 2;
-    if (!leadGap) start = 2;
-    if (!tailGap) end = total - 1;
-    var out = [1];
-    if (leadGap) out.push('gap');
-    for (var i = start; i <= end; i++) {
-      if (i > 1 && i < total) out.push(i);
-    }
-    if (tailGap) out.push('gap');
-    out.push(total);
-    return out;
-  }
+  /* Список элементов: числа и 'gap' (чистая функция — UIKit.util.pageItems, тесты в tests/pure.test.mjs) */
+  function pageItems(cur, total, sib) { return UIKit.util.pageItems(cur, total, sib); }
 
   UIKit.define('pagination', {
     selector: '[data-ui-pagination]',
@@ -3307,14 +3389,8 @@
       var label = root.getAttribute('aria-label') || root.getAttribute('data-label') || UIKit.locale.t('slider.label');
       var dec = Math.max(decimalsOf(step), decimalsOf(min));
       var disabled = root.hasAttribute('data-disabled');
-      var pow = Math.pow(10, dec + 2);
 
-      function snap(v) {
-        v = Math.max(min, Math.min(max, v));
-        var k = Math.round((v - min) / step);
-        v = min + k * step;
-        return Math.round(v * pow) / pow;
-      }
+      function snap(v) { return UIKit.util.snapValue(v, min, max, step); }
       function parseValue(raw) {
         return String(raw === null || raw === undefined ? '' : raw).split(/[,\s]+/).map(parseFloat).filter(function (n) { return !isNaN(n); });
       }
@@ -4853,6 +4929,11 @@
         pad: { top: 16, right: 14, bottom: 22, left: 14 }
       };
 
+      /* aria-label на контейнере графика допустим только с ролью: без неё считаем график образом */
+      var hadRole = root.hasAttribute('role');
+      if (!hadRole && root.hasAttribute('aria-label')) root.setAttribute('role', 'img');
+      ctx.own(function () { if (!hadRole && root.getAttribute('role') === 'img') root.removeAttribute('role'); });
+
       root.textContent = '';
       var svg = el('svg', { 'class': 'ui-chart__svg', viewBox: '0 0 600 200', 'aria-hidden': 'true', focusable: 'false' });
       root.appendChild(svg);
@@ -6277,7 +6358,10 @@
       }
 
       var hadPreClass = pre.classList.contains('ui-code__pre');
+      var hadTabindex = pre.hasAttribute('tabindex');
       pre.classList.add('ui-code__pre');
+      /* Длинные строки прокручиваются по горизонтали — регион должен быть достижим с клавиатуры */
+      if (!hadTabindex) pre.setAttribute('tabindex', '0');
       var langText = root.getAttribute('data-language') || '';
       var titleText = root.getAttribute('data-title') || '';
 
@@ -6422,6 +6506,7 @@
           body.remove();
         }
         if (!hadPreClass) pre.classList.remove('ui-code__pre');
+        if (!hadTabindex) pre.removeAttribute('tabindex');
         if (createdCode) {
           while (code.firstChild) pre.appendChild(code.firstChild);
           code.remove();
@@ -8281,14 +8366,8 @@
   var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
   var CLEAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function parseISO(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
-    if (!m) return null;
-    var d = new Date(+m[1], +m[2] - 1, +m[3]);
-    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
-    return d;
-  }
+  function pad2(n) { return UIKit.util.pad2(n); }
+  function parseISO(s) { return UIKit.util.parseISODate(s); }
   function formatIso(iso, locale) {
     var d = parseISO(iso);
     if (!d) return '';
@@ -8323,8 +8402,7 @@
       if (!input.hasAttribute('aria-label') && !input.hasAttribute('aria-labelledby')) {
         input.setAttribute('aria-label', root.getAttribute('data-label') || UIKit.locale.t('date-picker.label'));
       }
-      input.setAttribute('aria-haspopup', 'dialog');
-      input.setAttribute('aria-expanded', 'false');
+      /* aria-haspopup/aria-expanded живут на кнопке-триггере (ниже): на текстовом input без role="combobox" они запрещены */
 
       /* Скрытый input для формы */
       var formName = root.getAttribute('data-name') || input.getAttribute('name') || '';
@@ -8353,7 +8431,9 @@
         madeToggle = true;
       }
       toggleBtn.setAttribute('aria-label', toggleBtn.getAttribute('aria-label') || UIKit.locale.t('date-picker.toggle'));
+      toggleBtn.setAttribute('aria-haspopup', 'dialog');
       toggleBtn.setAttribute('aria-controls', base + '-popup');
+      if (!toggleBtn.hasAttribute('aria-expanded')) toggleBtn.setAttribute('aria-expanded', 'false');
 
       var clearBtn = null;
       var madeClear = false;
@@ -8444,7 +8524,6 @@
         clearTimeout(hideTimer);
         open = true;
         root.setAttribute('data-open', 'true');
-        input.setAttribute('aria-expanded', 'true');
         toggleBtn.setAttribute('aria-expanded', 'true');
         mirrorScope();
         if (popup.parentNode !== document.body) document.body.appendChild(popup);
@@ -8459,7 +8538,6 @@
         if (!open) return;
         open = false;
         root.removeAttribute('data-open');
-        input.setAttribute('aria-expanded', 'false');
         toggleBtn.setAttribute('aria-expanded', 'false');
         popup.setAttribute('data-open', 'false');
         clearTimeout(hideTimer);
@@ -8547,8 +8625,6 @@
         if (madeClear && clearBtn) clearBtn.remove();
         if (madeValueInput && valueInput) valueInput.remove();
         input.removeAttribute('readonly');
-        input.removeAttribute('aria-haspopup');
-        input.removeAttribute('aria-expanded');
       });
 
       syncDisplay();

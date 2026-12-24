@@ -33,14 +33,8 @@
       var label = root.getAttribute('aria-label') || root.getAttribute('data-label') || UIKit.locale.t('slider.label');
       var dec = Math.max(decimalsOf(step), decimalsOf(min));
       var disabled = root.hasAttribute('data-disabled');
-      var pow = Math.pow(10, dec + 2);
 
-      function snap(v) {
-        v = Math.max(min, Math.min(max, v));
-        var k = Math.round((v - min) / step);
-        v = min + k * step;
-        return Math.round(v * pow) / pow;
-      }
+      function snap(v) { return UIKit.util.snapValue(v, min, max, step); }
       function parseValue(raw) {
         return String(raw === null || raw === undefined ? '' : raw).split(/[,\s]+/).map(parseFloat).filter(function (n) { return !isNaN(n); });
       }

@@ -3,6 +3,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 _site/
+tests/visual/diff/
 share/ui-kit-showcase/dist/
 share/ui-kit-showcase/showcase/
 share/ui-kit-showcase/demo/

@@ -30,6 +30,11 @@
         pad: { top: 16, right: 14, bottom: 22, left: 14 }
       };
 
+      /* aria-label на контейнере графика допустим только с ролью: без неё считаем график образом */
+      var hadRole = root.hasAttribute('role');
+      if (!hadRole && root.hasAttribute('aria-label')) root.setAttribute('role', 'img');
+      ctx.own(function () { if (!hadRole && root.getAttribute('role') === 'img') root.removeAttribute('role'); });
+
       root.textContent = '';
       var svg = el('svg', { 'class': 'ui-chart__svg', viewBox: '0 0 600 200', 'aria-hidden': 'true', focusable: 'false' });
       root.appendChild(svg);

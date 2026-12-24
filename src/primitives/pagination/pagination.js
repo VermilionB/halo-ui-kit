@@ -22,31 +22,8 @@
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function range(a, b) {
-    var out = [];
-    for (var i = a; i <= b; i++) out.push(i);
-    return out;
-  }
-
-  /* Список элементов: числа и 'gap' */
-  function pageItems(cur, total, sib) {
-    if (total <= sib * 2 + 5) return range(1, total);
-    var size = sib * 2 + 1;
-    var start = Math.max(2, Math.min(cur - sib, total - 1 - (size - 1)));
-    var end = start + size - 1;
-    var leadGap = start > 3;
-    var tailGap = end < total - 2;
-    if (!leadGap) start = 2;
-    if (!tailGap) end = total - 1;
-    var out = [1];
-    if (leadGap) out.push('gap');
-    for (var i = start; i <= end; i++) {
-      if (i > 1 && i < total) out.push(i);
-    }
-    if (tailGap) out.push('gap');
-    out.push(total);
-    return out;
-  }
+  /* Список элементов: числа и 'gap' (чистая функция — UIKit.util.pageItems, тесты в tests/pure.test.mjs) */
+  function pageItems(cur, total, sib) { return UIKit.util.pageItems(cur, total, sib); }
 
   UIKit.define('pagination', {
     selector: '[data-ui-pagination]',

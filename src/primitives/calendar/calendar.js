@@ -18,20 +18,13 @@
   var PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   var NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function parseISO(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
-    if (!m) return null;
-    var y = +m[1], mo = +m[2], d = +m[3];
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-    var date = new Date(y, mo - 1, d);
-    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
-    return date;
-  }
+  /* Чистые хелперы дат — UIKit.util (тесты в tests/pure.test.mjs) */
+  var pad2 = UIKit.util.pad2;
+  function toISO(d) { return UIKit.util.toISODate(d); }
+  function parseISO(s) { return UIKit.util.parseISODate(s); }
   function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
-  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-  function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function addDays(d, n) { return UIKit.util.addDays(d, n); }
+  function daysInMonth(y, m) { return UIKit.util.daysInMonth(y, m); }
   function compareDates(a, b) { return dayStart(a).getTime() - dayStart(b).getTime(); }
   function sameDay(a, b) { return !!a && !!b && compareDates(a, b) === 0; }
   function monthIndex(y, m) { return y * 12 + m; }

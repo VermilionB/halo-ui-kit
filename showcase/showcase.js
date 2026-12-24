@@ -43,7 +43,7 @@
       var cls = 'sc-example__preview' + (opts.dots ? ' is-dots' : '') + (opts.col ? ' is-col' : '');
       return '<div class="sc-example">' +
         (previewHtml ? '<div class="' + cls + '">' + previewHtml + '</div>' : '') +
-        '<div class="sc-example__bar"><pre class="sc-example__code"><code>' + esc(code) + '</code></pre>' +
+        '<div class="sc-example__bar"><pre class="sc-example__code" tabindex="0"><code>' + esc(code) + '</code></pre>' +
         '<button type="button" class="ui-btn sc-copy" data-variant="secondary" data-size="sm" data-copy>Скопировать</button></div></div>';
     },
     /* Секция страницы: заголовок, описание, тело (тело можно не передавать) */
@@ -103,17 +103,9 @@
   SC.iconPath = ICONS;
 
   /* ── Навигация и поиск по компонентам ──────────────────────────────── */
-  function normSearch(s) {
-    return String(s === null || s === undefined ? '' : s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-  }
-  /* Короткие запросы (≤3 символов) ищем только с начала слова, чтобы «чат» не находил «переключатель» */
-  function matchesQuery(hay, q) {
-    if (!q) return true;
-    if (hay.indexOf(q) === -1) return false;
-    if (q.length >= 4) return true;
-    var escQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp('(^|[^a-zа-я0-9])' + escQ).test(hay);
-  }
+  /* Нормализация и совпадение — чистые функции кита (UIKit.util.normalizeSearch / matchesQuery, тесты в tests/pure.test.mjs) */
+  function normSearch(s) { return UIKit.util.normalizeSearch(s); }
+  function matchesQuery(hay, q) { return UIKit.util.matchesQuery(hay, q); }
   function buildNav() {
     navEl.innerHTML = manifest.groups.map(function (g) {
       return '<div class="sc-nav__group" data-group="' + esc(g.id) + '"><div class="sc-nav__title">' + esc(g.title) + '</div><ul>' +
@@ -257,6 +249,28 @@
     }
   });
 
+  /* ── Ленивая загрузка демо: при первом заходе на страницу подключаем showcase/demos/<id>.js ── */
+  var demoWaiters = {};
+  var demoFailed = {};
+  function loadDemo(id, cb) {
+    if (typeof demos[id] === 'function') { cb(true); return; }
+    if (demoFailed[id]) { cb(false); return; }
+    if (demoWaiters[id]) { demoWaiters[id].push(cb); return; }
+    demoWaiters[id] = [cb];
+    var s = document.createElement('script');
+    s.src = 'demos/' + id + '.js';
+    s.async = true;
+    function done(okLoad) {
+      if (!okLoad) demoFailed[id] = true;
+      var list = demoWaiters[id] || [];
+      delete demoWaiters[id];
+      list.forEach(function (fn) { try { fn(okLoad); } catch (e) { console.error(e); } });
+    }
+    s.onload = function () { done(typeof demos[id] === 'function'); };
+    s.onerror = function () { done(false); };
+    document.head.appendChild(s);
+  }
+
   /* ── Роутер ─────────────────────────────────────────────────────────── */
   function currentId() {
     var h = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -292,7 +306,14 @@
     pageEl.appendChild(body);
 
     var fn = demos[id];
-    if (it.status === 'ready' && typeof fn === 'function') {
+    if (it.status === 'ready' && typeof fn !== 'function') {
+      if (!demoFailed[id]) {
+        body.innerHTML = '<div class="sc-placeholder"><p class="ui-text-muted">Загрузка…</p></div>';
+        loadDemo(id, function () { if (currentId() === id) render(); });
+      } else {
+        body.innerHTML = '<div class="sc-placeholder"><h2 class="ui-text-h3">Не удалось загрузить демо</h2><p class="ui-text-muted">Проверьте наличие showcase/demos/' + esc(id) + '.js</p></div>';
+      }
+    } else if (it.status === 'ready' && typeof fn === 'function') {
       try { fn(body, it); }
       catch (e) {
         console.error('[showcase] демо «' + id + '»:', e);

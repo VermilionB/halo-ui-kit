@@ -161,13 +161,19 @@ node tools/build.mjs        # пересобрать dist
 node tools/check.mjs        # конвенции, i18n, синхронизация манифеста/гайда, свежесть сборки
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
 node tools/serve.mjs        # http://localhost:4173/showcase/  ·  http://localhost:4173/demo/
-node tools/qa.mjs           # полный QA (или npm test): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion
+node tools/qa.mjs           # полный QA (или npm test): 17 модулей tools/qa/*.mjs параллельно (QA_JOBS=3, ~3.5 мин): волны 1–7, RTL, темы, 1440/390 все страницы, контраст 138 пар, a11y, inert, locale 87 ключей, file://, reduced-motion
+npm run unit                # unit-тесты чистых функций (node --test): pageItems, snapValue, formatSize, даты, interpolate, matchesQuery
+npm run a11y                # axe-core WCAG 2.1/2.2 AA по 75 страницам витрины + демо + лаунчеру, forced-colors, zoom 200%
+npm run visual              # скриншот-регрессия (24 состояния: dark/light/390; эталон — tests/visual/baseline; обновить: npm run visual:update)
+npm run perf                # перф-смоук живой витрины на GitHub Pages (вес, запросы, TTFB/FCP/LCP/CLS); локально: npm run perf -- --local
 node tools/pages.mjs        # собрать _site/ для GitHub Pages
 node tools/og.mjs           # перегенерировать OG-превью (showcase/og-image.png, demo/og-image.png)
 node tools/screens.mjs      # перегенерировать скриншоты для README (docs/screenshots/)
 ```
 
-`tools/qa.mjs`, `og.mjs`, `screens.mjs` — dev-инструменты (devDependencies: `playwright-core` — использует установленный Chrome/Edge, путь можно задать через `CHROME_PATH`; `esbuild` — только для минификации при сборке). В потребительскую сборку они не попадают. CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `build + check + demo-audit + qa`.
+`tools/qa.mjs` (оркестратор + модули `tools/qa/*.mjs`), `a11y.mjs`, `visual.mjs`, `perf.mjs`, `og.mjs`, `screens.mjs` — dev-инструменты (devDependencies: `playwright-core` — использует установленный Chrome/Edge, путь можно задать через `CHROME_PATH`; `axe-core` — WCAG-аудит; `esbuild` — только для минификации при сборке). В потребительскую сборку они не попадают. Витрина и демо подключают минифицированные `dist/ui-kit.min.*`, а демо-страницы витрины грузятся лениво (`showcase/demos/<id>.js`) — первый экран укладывается в ~150 КБ gzip и 8 запросов.
+
+CI (`.github/workflows/ci.yml`) на каждый push/PR запускает `build + check + demo-audit + unit + qa + a11y + perf --local`. Скриншот-регрессия `visual` в CI не входит: эталон снят на Windows с локальными шрифтами (в Linux-окружении метрики шрифтов другие) — запускайте локально после UI-правок.
 
 ## Что уже готово
 
@@ -181,7 +187,7 @@ node tools/screens.mjs      # перегенерировать скриншот�
 - **Итерация 1 (P0, v1.6):** `UIKit.locale` и i18n всех генерируемых микротекстов (50 ключей на тот момент, правило в `check.mjs`); `inert`-фон модальных слоёв (`UIKit.overlays.inertBackground`, вложенные слои, порталы и toast исключены); демо «Halo» переведено на `Header`, `Footer`, `Stat`, `Card`, `Modal`, `Drawer`, `CommandPalette` (⌘K); QA: 390-overflow по всем страницам, light-тема 1440 по всем страницам + демо; `LICENSE` (MIT), `package.json` (`license`, `exports`, `files`, `test`); `docs/audit-1.0.md`.
 - **Итерация 2 (P1, v1.7, волна 6):** 14 новых компонентов — `Toggle`, `ToggleGroup`, `Combobox`, `Calendar`, `DatePicker`, `InputOTP`, `Collapsible`, `AspectRatio`, `ScrollArea`, `Resizable`, `ContextMenu`, `HoverCard`, `NavigationMenu`, `Menubar`. `UIKit.locale` расширен до 67 ключей; QA-блок «Волна 6» (функциональные сценарии + мобильные 390) и прогон всех 68 страниц витрины на 390 и в light-теме 1440; гайд для агентов дополнен разделом 18, манифест/инвентарь — 66 компонентами.
 - **Итерация 3 (P1, v1.8, волна 7):** 7 новых компонентов — данные `DataTable` (сортировка, выбор, пагинация, загрузка, EmptyState) и `Chart` (SVG area/bar/line, оси, легенда, тултип, клавиатура, скрытая таблица); AI-чат — `Message`, `MessageScroller` (автопрокрутка + «К новым сообщениям»), `Attachment`, `CodeBlock` (нумерация строк, копирование с фолбэком), `Trace`. RTL: логические CSS-свойства, зеркалирование порталов (`overlays.place`, Select, ContextMenu), RTL-стрелки Slider/Calendar/NavigationMenu/Menubar, секция «RTL / направление» на `#/tokens` и QA-блок «RTL». `UIKit.locale` расширен до 87 ключей; 73 компонента (46 JS), 75 страниц витрины.
-- **Итерация 4 (в работе, SPEC v1.9):** упаковка и доверие — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions (build + check + demo-audit + QA), OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. Дальше по `PLAN.md`: инженерное качество (4B), registry JSON / TypeScript / шрифты / npm (4C), новые возможности (4D).
+- **Итерация 4 (в работе, SPEC v1.9):** **4A** — минифицированные `dist/ui-kit.min.css` / `ui-kit.min.js`, CI на GitHub Actions, OG-превью 1200×630 и метатеги `og:*`/`twitter:*`, бейджи и скриншоты в README. **4B** — QA разбит на 17 параллельных модулей `tools/qa/*.mjs` (~3.5 мин вместо ~12), unit-тесты на `node --test`, axe-core WCAG 2.1/2.2 AA + forced-colors + zoom 200% (`tools/a11y.mjs`, 0 нарушений на 77 страницах), скриншот-регрессия (`tools/visual.mjs`, 24 состояния), ревизия токенов (`docs/tokens-audit.md`), бюджеты размеров и перф-смоук (`tools/perf.mjs`); витрина и демо переведены на `.min`-сборку и ленивую загрузку демо. Дальше по `PLAN.md`: 4C (registry JSON / TypeScript / шрифты / npm), 4D (новые возможности).
 - **Статус:** v1.0.0 (SPEC v1.9) — волны 0–5, итерации 1–3 завершены, идёт итерация 4: 73 компонента (46 JS), 75 страниц showcase, 0 runtime-зависимостей. План и техдолг — в `PLAN.md`.
 
 ## Язык движения

@@ -32,6 +32,12 @@
 node tools/build.mjs        # пересобрать dist/ui-kit.css + dist/ui-kit.js
 node tools/check.mjs        # линт конвенций, i18n, манифеста, гайда, свежести сборки
 node tools/demo-audit.mjs   # аргументы SC.section / SC.example в демо витрины
-node tools/qa.mjs           # полный Playwright-QA (Chrome headless; волны 1–7, RTL, 1440/390, темы, контраст, a11y, file://)
+node tools/qa.mjs           # полный Playwright-QA (модули tools/qa/*.mjs параллельно; волны 1–7, RTL, 1440/390, темы, контраст, a11y, file://)
 npm test                    # = node tools/qa.mjs
+npm run unit                # unit-тесты чистых функций (tests/*.test.mjs, node --test)
+npm run a11y                # axe-core WCAG 2.1/2.2 AA по всем страницам + forced-colors + zoom 200%
+npm run visual              # скриншот-регрессия (эталон Windows; обновить: npm run visual:update)
+npm run perf                # перф-смоук GitHub Pages (локально: node tools/perf.mjs --local)
 ```
+
+Сценарии QA лежат в `tools/qa/*.mjs` (`export const name`, `export async function run(t)`), стенд и пул — `tools/qa/harness.mjs`; `QA_JOBS=3` задаёт параллельность. Чистые функции — в `src/core/pure.js` (`UIKit.util.*`, тесты `tests/pure.test.mjs`); новую чистую логику добавляй туда, а не в замыкание компонента.

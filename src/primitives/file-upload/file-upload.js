@@ -31,9 +31,11 @@
   var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   function fmtSize(bytes) {
-    if (bytes < 1024) return bytes + ' ' + UIKit.locale.t('file-upload.unitB');
-    if (bytes < 1048576) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0).replace('.', ',') + ' ' + UIKit.locale.t('file-upload.unitKb');
-    return (bytes / 1048576).toFixed(1).replace('.', ',') + ' ' + UIKit.locale.t('file-upload.unitMb');
+    return UIKit.util.formatSize(bytes, {
+      b: UIKit.locale.t('file-upload.unitB'),
+      kb: UIKit.locale.t('file-upload.unitKb'),
+      mb: UIKit.locale.t('file-upload.unitMb')
+    });
   }
   function matchesAccept(file, accept) {
     if (!accept) return true;

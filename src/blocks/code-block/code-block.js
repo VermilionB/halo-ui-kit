@@ -47,7 +47,10 @@
       }
 
       var hadPreClass = pre.classList.contains('ui-code__pre');
+      var hadTabindex = pre.hasAttribute('tabindex');
       pre.classList.add('ui-code__pre');
+      /* Длинные строки прокручиваются по горизонтали — регион должен быть достижим с клавиатуры */
+      if (!hadTabindex) pre.setAttribute('tabindex', '0');
       var langText = root.getAttribute('data-language') || '';
       var titleText = root.getAttribute('data-title') || '';
 
@@ -192,6 +195,7 @@
           body.remove();
         }
         if (!hadPreClass) pre.classList.remove('ui-code__pre');
+        if (!hadTabindex) pre.removeAttribute('tabindex');
         if (createdCode) {
           while (code.firstChild) pre.appendChild(code.firstChild);
           code.remove();

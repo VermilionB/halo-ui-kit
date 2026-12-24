@@ -22,14 +22,8 @@
   var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
   var CLEAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function parseISO(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
-    if (!m) return null;
-    var d = new Date(+m[1], +m[2] - 1, +m[3]);
-    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
-    return d;
-  }
+  function pad2(n) { return UIKit.util.pad2(n); }
+  function parseISO(s) { return UIKit.util.parseISODate(s); }
   function formatIso(iso, locale) {
     var d = parseISO(iso);
     if (!d) return '';
@@ -64,8 +58,7 @@
       if (!input.hasAttribute('aria-label') && !input.hasAttribute('aria-labelledby')) {
         input.setAttribute('aria-label', root.getAttribute('data-label') || UIKit.locale.t('date-picker.label'));
       }
-      input.setAttribute('aria-haspopup', 'dialog');
-      input.setAttribute('aria-expanded', 'false');
+      /* aria-haspopup/aria-expanded живут на кнопке-триггере (ниже): на текстовом input без role="combobox" они запрещены */
 
       /* Скрытый input для формы */
       var formName = root.getAttribute('data-name') || input.getAttribute('name') || '';
@@ -94,7 +87,9 @@
         madeToggle = true;
       }
       toggleBtn.setAttribute('aria-label', toggleBtn.getAttribute('aria-label') || UIKit.locale.t('date-picker.toggle'));
+      toggleBtn.setAttribute('aria-haspopup', 'dialog');
       toggleBtn.setAttribute('aria-controls', base + '-popup');
+      if (!toggleBtn.hasAttribute('aria-expanded')) toggleBtn.setAttribute('aria-expanded', 'false');
 
       var clearBtn = null;
       var madeClear = false;
@@ -185,7 +180,6 @@
         clearTimeout(hideTimer);
         open = true;
         root.setAttribute('data-open', 'true');
-        input.setAttribute('aria-expanded', 'true');
         toggleBtn.setAttribute('aria-expanded', 'true');
         mirrorScope();
         if (popup.parentNode !== document.body) document.body.appendChild(popup);
@@ -200,7 +194,6 @@
         if (!open) return;
         open = false;
         root.removeAttribute('data-open');
-        input.setAttribute('aria-expanded', 'false');
         toggleBtn.setAttribute('aria-expanded', 'false');
         popup.setAttribute('data-open', 'false');
         clearTimeout(hideTimer);
@@ -288,8 +281,6 @@
         if (madeClear && clearBtn) clearBtn.remove();
         if (madeValueInput && valueInput) valueInput.remove();
         input.removeAttribute('readonly');
-        input.removeAttribute('aria-haspopup');
-        input.removeAttribute('aria-expanded');
       });
 
       syncDisplay();

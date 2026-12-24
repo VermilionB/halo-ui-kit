@@ -6,7 +6,9 @@
      <p class="ui-field__hint" id="email-hint">…</p>
      <p class="ui-field__error" role="alert">…</p>
    </div>
-   Ошибка показывается при data-state="invalid" на .ui-field (и/или aria-invalid="true" на контроле). */
+   Ошибка показывается при data-state="invalid" на .ui-field (и/или aria-invalid="true" на контроле).
+   Недоступное поле: data-state="disabled" на .ui-field + aria-disabled="true" на обёртке (чтобы подпись и
+   подсказка тоже считались недоступными для скринридеров и правил контраста). */
 
 @layer ui.primitives {
   .ui-field {

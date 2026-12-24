@@ -46,11 +46,14 @@ for (const layer of LAYERS) {
 }
 
 {
+  /* Порядок ядра: pure.js (чистые helpers → UIKit.util) → core.js → overlays.js и остальные по алфавиту */
   const coreDir = path.join(SRC, 'core');
   const coreJs = listFiles(coreDir, '.js');
-  const first = coreJs.filter((f) => path.basename(f) === 'core.js');
-  const rest = coreJs.filter((f) => path.basename(f) !== 'core.js');
-  first.concat(rest).forEach((f) => jsFiles.push(f));
+  const head = ['pure.js', 'core.js']
+    .map((n) => coreJs.find((f) => path.basename(f) === n))
+    .filter(Boolean);
+  const rest = coreJs.filter((f) => !head.includes(f));
+  head.concat(rest).forEach((f) => jsFiles.push(f));
 }
 for (const layer of LAYERS) {
   listFiles(path.join(SRC, layer), '.js').forEach((f) => jsFiles.push(f));

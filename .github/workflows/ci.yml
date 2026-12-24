@@ -40,6 +40,9 @@ jobs:
       - name: Demo audit
         run: node tools/demo-audit.mjs
 
+      - name: Unit tests (node --test)
+        run: node --test
+
       - name: Setup Chrome
         id: chrome
         uses: browser-actions/setup-chrome@v1
@@ -48,3 +51,15 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/qa.mjs
+
+      - name: A11y (axe-core, forced-colors, zoom 200%)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tools/a11y.mjs
+
+      # Visual-regression baseline снят на Windows (локальные шрифты), поэтому в Linux-CI не запускается:
+      # локально — `npm run visual` (перегенерировать эталон: `npm run visual:update`).
+      - name: Performance smoke (local min build)
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tools/perf.mjs --local

@@ -41,7 +41,7 @@ UIKIT_DEMOS['select'] = function (root) {
     '  <p class="ui-field__error" id="sel-bad-err">Выберите валюту перевода.</p>',
     '</div>',
     '',
-    '<div class="ui-field" data-state="disabled" style="width:230px">',
+    '<div class="ui-field" data-state="disabled" aria-disabled="true" style="width:230px">',
     '  <label class="ui-field__label" for="sel-dis">Тариф</label>',
     '  <div class="ui-select-wrap"><select class="ui-select" id="sel-dis" disabled><option>Про · годовой</option></select></div>',
     '  <p class="ui-field__hint">Недоступно для изменения.</p>',

@@ -42,6 +42,11 @@
     "check": "node tools/check.mjs",
     "verify": "node tools/build.mjs && node tools/check.mjs",
     "demo-audit": "node tools/demo-audit.mjs",
+    "unit": "node --test",
+    "a11y": "node tools/a11y.mjs",
+    "visual": "node tools/visual.mjs",
+    "visual:update": "node tools/visual.mjs --update",
+    "perf": "node tools/perf.mjs",
     "pages": "node tools/pages.mjs",
     "og": "node tools/og.mjs",
     "screens": "node tools/screens.mjs",
@@ -50,6 +55,7 @@
     "test": "node tools/qa.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1"
   }
