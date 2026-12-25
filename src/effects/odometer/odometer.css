@@ -4,6 +4,7 @@
 
 @layer ui.effects {
   .ui-odometer {
+    position: relative;
     display: inline-flex;
     align-items: baseline;
     font-variant-numeric: tabular-nums;
@@ -13,16 +14,23 @@
     vertical-align: bottom;
   }
 
+  /* Доступный и копируемый слой: прозрачный текст поверх катушек.
+     Мышиное выделение и копирование берут ровно отформатированное значение
+     («$4 820 316»), а не все цифры катушек 0–9; скринридеры читают его один раз. */
   .ui-odometer__sr {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+    inset: 0;
+    z-index: 1;
     overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    padding: 0;
+    margin: 0;
     border: 0;
+    color: transparent;
+    white-space: nowrap;
+    line-height: 1.1;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .ui-odometer__reels {
@@ -71,5 +79,15 @@
   .ui-odometer__frac {
     display: inline-block;
     vertical-align: bottom;
+  }
+  /* Декоративные катушки/аффиксы не участвуют в выделении и не перехватывают мышь:
+     выделение идёт по прозрачному слою .ui-odometer__sr */
+  .ui-odometer__reels,
+  .ui-odometer__affix,
+  .ui-odometer__point,
+  .ui-odometer__frac {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 }

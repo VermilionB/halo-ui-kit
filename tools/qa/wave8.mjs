@@ -402,4 +402,38 @@ export async function run(t) {
     else ok('системные инварианты: консоль чистая');
     await context.close();
   }
+
+  /* Odometer: выделение мышью и копирование дают отформатированное значение, а не цифры катушек */
+  log('▸ Odometer: копирование значения мышью');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    await goto(page, '/showcase/#/stat');
+    await sleep(900);
+    const odo = page.locator('.ui-stat__value .ui-odometer').first();
+    const sr = await odo.evaluate((o) => o.querySelector('.ui-odometer__sr').textContent.trim());
+    const box = await odo.boundingBox();
+    await page.mouse.move(box.x + 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 10 });
+    await page.mouse.up();
+    await sleep(100);
+    const sel = await page.evaluate(() => window.getSelection().toString().replace(/\u00a0|\u202f/g, ' ').trim());
+    const expected = sr.replace(/\u00a0|\u202f/g, ' ').trim();
+    if (sel !== expected || /0123456789/.test(sel)) fail('odometer: выделение мышью ' + JSON.stringify({ sel, expected }));
+    else ok(`odometer: выделение мышью даёт отформатированное значение «${sel}» (без цифр катушек 0–9)`);
+    const rangeSel = await page.evaluate(() => {
+      const o = document.querySelector('.ui-stat__value .ui-odometer');
+      const r = document.createRange();
+      r.selectNodeContents(o);
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      return s.toString().replace(/\u00a0|\u202f/g, ' ').trim();
+    });
+    if (rangeSel !== expected) fail('odometer: программное выделение ' + JSON.stringify({ rangeSel, expected }));
+    else ok('odometer: копирование диапазона (Range) также возвращает только отформатированное значение');
+    if (errors.length) fail('odometer: ошибки консоли → ' + errors.join('; '));
+    else ok('odometer: консоль чистая');
+    await context.close();
+  }
 }
