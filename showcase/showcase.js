@@ -41,8 +41,10 @@
     example: function (previewHtml, code, opts) {
       opts = opts || {};
       var cls = 'sc-example__preview' + (opts.dots ? ' is-dots' : '') + (opts.col ? ' is-col' : '');
+      /* opts.sandbox — полноценная исполняемая разметка для песочницы, если блок кода в документации сокращён (…) */
+      var sandboxTpl = typeof opts.sandbox === 'string' ? '<template data-sandbox-src>' + opts.sandbox + '</template>' : '';
       return '<div class="sc-example">' +
-        (previewHtml ? '<div class="' + cls + '">' + previewHtml + '</div>' : '') +
+        (previewHtml ? '<div class="' + cls + '">' + previewHtml + '</div>' : '') + sandboxTpl +
         '<div class="sc-example__bar"><pre class="sc-example__code" tabindex="0"><code>' + esc(code) + '</code></pre>' +
         '<button type="button" class="ui-btn sc-copy" data-variant="secondary" data-size="sm" data-copy>Скопировать</button></div></div>';
     },
@@ -477,9 +479,14 @@
     function elSafeStyle(css) { return String(css || '').replace(/<\/style/gi, '<\\/style'); }
 
     function pageExamples() {
-      /* В примерах витрины бывают иллюстративные <script> с плейсхолдером `el` — в песочнице
-         оставляем только разметку: JS-компоненты ядро монтирует само по data-ui-* атрибутам. */
-      return $$('.sc-page-body .sc-example__code code').map(function (n) {
+      /* Для каждого .sc-example: если демо положило готовую разметку в <template data-sandbox-src> (opt.sandbox) —
+         берём её (блок кода в документации может быть сокращён); иначе берём код примера, вырезая
+         иллюстративные <script> с плейсхолдером `el` — JS-компоненты ядро монтирует само по data-ui-* атрибутам. */
+      return $$('.sc-page-body .sc-example').map(function (ex) {
+        var tpl = ex.querySelector('template[data-sandbox-src]');
+        if (tpl) return String(tpl.innerHTML || '').replace(/\r\n/g, '\n').trim();
+        var n = ex.querySelector('.sc-example__code code');
+        if (!n) return '';
         return String(n.textContent || '')
           .replace(/\r\n/g, '\n')
           .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')

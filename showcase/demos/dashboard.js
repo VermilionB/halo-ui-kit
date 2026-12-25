@@ -116,7 +116,7 @@ UIKIT_DEMOS['dashboard'] = function (root) {
   root.innerHTML =
     SC.section('Дашборд Halo',
       'Порт исходного компонента Halo под конвенции кита: только токены (SVG/CSS перекрашиваются темой и акцентом), Gauge и Globe — отдельные переиспользуемые эффекты, общий тикер и пауза вне экрана. При ширине контейнера ≥ 1024px канвас 1440×880 масштабируется целиком; ниже — натуральная ширина с внутренним горизонтальным скроллом, чтобы текст оставался читаемым. Всё интерактивно: вкладки шапки, периоды 24Ч/7Д/30Д/1Г, наведение на график (тултип), вращение глобуса, перетаскивание шкалы стейкинга (APY и награды пересчитываются), наведение на столбцы и карточку маршрута.',
-      SC.example(preview, apiCode, { dots: false })) +
+      SC.example(preview, apiCode, { dots: false, sandbox: dashHtml })) +
 
     SC.section('События и API',
       '<p class="sc-note">События: <code>ui:dashboard:nav { index, label }</code>, <code>ui:dashboard:period { index, label }</code>, <code>ui:dashboard:stake { percent }</code> (приходит из вложенного <code>Gauge</code>). API: <code>UIKit.get(el, "dashboard") → { setPeriod(i), setPeriods(list), highlight(zone), layout(), period }</code>. Данные по умолчанию — русские («Рост 12,6% за неделю» и т.д.), суммы в USD; свои периоды передаются через <code>setPeriods</code> (формат как в <code>DEFAULT_PERIODS</code>). При <code>prefers-reduced-motion</code> вход и ambient-движение отключены (статичные финальные состояния), но интерактив и подсветка работают.</p>');

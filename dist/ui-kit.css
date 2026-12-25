@@ -1753,6 +1753,8 @@
     min-height: 44px;
   }
   .ui-collapsible[data-variant="plain"] .ui-collapsible__trigger:hover:not(:disabled) { background: transparent; }
+  /* В plain-варианте у триггера нет бокового padding: убираем отрицательный margin иконки, иначе её режет overflow:hidden */
+  .ui-collapsible[data-variant="plain"] .ui-collapsible__icon { margin-inline-end: 0; }
 
   .ui-collapsible__label {
     display: flex;

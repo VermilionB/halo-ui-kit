@@ -63,10 +63,21 @@ UIKIT_DEMOS['prompt-bar'] = function (root) {
     '</script>'
   ].join('\n');
 
+  /* Разметка формы для песочницы + мини-сценарий: по submit сбрасываем sending, чтобы можно было отправлять снова */
+  var formMarkup = bar.slice(0, bar.indexOf('</form>') + '</form>'.length);
+  var sandboxBar = formMarkup +
+    '\n<script>\n' +
+    '  var sbPrompt = document.querySelector(".ui-prompt[data-ui-prompt-bar]");\n' +
+    '  if (sbPrompt) sbPrompt.addEventListener("ui:prompt-bar:submit", function (e) {\n' +
+    '    if (e.defaultPrevented) return;\n' +
+    '    setTimeout(function () { var api = UIKit.get(sbPrompt, "prompt-bar"); if (api) api.setBusy(false); }, 700);\n' +
+    '  });\n' +
+    '<\/script>';
+
   root.innerHTML =
     SC.section('Промпт-бар с записью и планом',
       'Композиция трёх возможностей кита: <code>LiquidGlass</code> (стекло бара, WebGL2 + CSS-фолбэк), реальный <code>textarea</code> с авто-ростом и <code>PlanCard</code> с каскадным появлением. Состояния: <code>idle → recording → sending</code>. Кнопка микрофона запускает симуляцию записи (таймер и волна — CSS-анимации); повторное нажатие или галочка завершают её, подставляя <code>data-transcript</code>, если поле пустое (замените на реальный SpeechRecognition в своём приложении).',
-      SC.example(bar, code)) +
+      SC.example(bar, code, { sandbox: sandboxBar })) +
 
     SC.section('События и API',
       '<p class="sc-note">События (всплывают): <code>ui:prompt-bar:submit { text, source }</code> — отменяемое; если не отменено, поле очищается и включается состояние <code>sending</code>, поэтому приложение обязано вызвать <code>setBusy(false)</code> по завершении. <code>ui:prompt-bar:recordstart</code>, <code>ui:prompt-bar:recordend { text, simulated }</code>, <code>ui:prompt-bar:attach</code>, <code>ui:prompt-bar:statechange { state }</code>, <code>ui:prompt-bar:planshow/planhide</code>. API: <code>UIKit.get(el, "prompt-bar") → { value, state, setValue(text), focus(), setBusy(bool), startRecording(), stopRecording(), showPlan({ eyebrow, title, items:[{meta,text,note}] }), hidePlan() }</code>. Enter — отправить, Shift+Enter — перенос. При reduced-motion волна и переходы статичны.</p>');

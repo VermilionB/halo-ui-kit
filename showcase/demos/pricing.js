@@ -46,10 +46,13 @@ UIKIT_DEMOS['pricing'] = function (root) {
     '</script>'
   ].join('\n');
 
+  /* Для песочницы — только сама секция тарифов (без демо-строки статуса .sc-events) */
+  var sectionMarkup = html.slice(0, html.indexOf('</section>') + '</section>'.length);
+
   root.innerHTML =
     SC.section('Тарифы с жидким переключателем',
       'Карточки строятся из данных (<code>DEFAULT_PLANS</code> или <code>setPlans([...])</code>). Переключатель периода — компонент <code>Segmented</code> (жидкий бегунок, клавиатура). При смене периода цены крутятся <code>Odometer</code> с <code>--ui-ease-liquid</code> за 900ms, подписи «/ мес ↔ / год» и условия оплаты плавно меняются местами. Карточки входят через <code>Reveal</code> (каскад 80ms, translate 28px + blur 6px), фон — <code>DotField</code> с подсветкой от реальных координат карточек (fill для популярного тарифа, свечение углов у остальных). Раскладка потоковая: <code>container-type: inline-size</code>, 3 колонки → 1 колонка при ширине блока ≤ 880px.',
-      SC.example(html, code, { dots: false })) +
+      SC.example(html, code, { dots: false, sandbox: sectionMarkup })) +
 
     SC.section('Выбор тарифа и API',
       '<p class="sc-note">Выбор тарифа: карточка получает <code>data-selected="true"</code>, кнопка — <code>aria-pressed="true"</code> и подпись «Выбран», событие <code>ui:pricing:select { index, plan, period, price }</code>. Событие периода — <code>ui:pricing:period { period, index }</code>. API: <code>UIKit.get(el, "pricing") → { period, selected, plans, setPeriod("monthly"|"yearly"), setPlans(list), select(i), refreshZones() }</code>. Своё приложение может на <code>ui:pricing:select</code> показать <code>ui-toast</code> (волна 4) или открыть оплату. При reduced-motion все изменения мгновенные, без прокрутки цифр.</p>');

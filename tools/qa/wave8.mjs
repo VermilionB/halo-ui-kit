@@ -436,4 +436,86 @@ export async function run(t) {
     else ok('odometer: консоль чистая');
     await context.close();
   }
+
+  /* Песочница: составные блоки (Dashboard, Pricing, PromptBar) — исполняемая разметка, а не сокращённые сниппеты */
+  log('▸ Песочница: составные блоки (Dashboard, Pricing, PromptBar)');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+
+    /* Dashboard */
+    await goto(page, '/showcase/#/dashboard');
+    await sleep(600);
+    await page.locator('#sc-sandbox-open').click();
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(f && f.querySelector('.ui-dashboard') && f.querySelectorAll('.ui-dashboard button').length >= 8);
+    }, { timeout: 10000 }).catch(() => {});
+    await sleep(300);
+    const dash = await page.evaluate(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      const d = f.querySelector('.ui-dashboard');
+      return { exists: !!d, buttons: d ? d.querySelectorAll('button').length : 0, textLen: d ? d.textContent.replace(/\s+/g, ' ').trim().length : 0, code: document.querySelector('#sc-sandbox-code').value.length, hasTpl: !!document.querySelector('template[data-sandbox-src]') };
+    });
+    if (!dash.exists || dash.buttons < 8 || dash.textLen < 150 || !dash.hasTpl) fail('песочница dashboard: разметка не из исполняемого шаблона ' + JSON.stringify(dash));
+    else ok(`песочница dashboard: полный дашборд из шаблона песочницы (${dash.buttons} кнопок, ${dash.textLen} символов, разметка ${dash.code})`);
+    await page.locator('#sc-sandbox-close').click();
+    await sleep(250);
+
+    /* Pricing */
+    await goto(page, '/showcase/#/pricing');
+    await sleep(600);
+    await page.locator('#sc-sandbox-open').click();
+    const frame = page.frameLocator('#sc-sandbox-frame');
+    await frame.locator('.ui-pricing__card').first().waitFor({ timeout: 10000 }).catch(() => {});
+    const cards = await frame.locator('.ui-pricing__card').count();
+    await frame.locator('.ui-segmented__item[data-value="yearly"]').click().catch(() => {});
+    await sleep(400);
+    const pricing = await page.evaluate(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      const root = f.querySelector('.ui-pricing');
+      const seg = root ? root.querySelector('.ui-segmented__item[aria-checked="true"]') : null;
+      const price = root ? root.querySelector('.ui-pricing__card .ui-odometer__sr') : null;
+      return { period: root ? root.getAttribute('data-period') : '', checked: seg ? seg.getAttribute('data-value') : '', price: price ? price.textContent.trim() : '', cards: root ? root.querySelectorAll('.ui-pricing__card').length : 0 };
+    });
+    if (cards !== 3 || pricing.cards !== 3 || pricing.checked !== 'yearly' || !pricing.price) fail('песочница pricing: ' + JSON.stringify({ cards, pricing }));
+    else ok(`песочница pricing: 3 карточки, переключатель периода работает (checked=${pricing.checked}, цена ${pricing.price})`);
+    await page.locator('#sc-sandbox-close').click();
+    await sleep(250);
+
+    /* PromptBar */
+    await goto(page, '/showcase/#/prompt-bar');
+    await sleep(600);
+    await page.locator('#sc-sandbox-open').click();
+    await frame.locator('.ui-prompt__input').waitFor({ timeout: 10000 }).catch(() => {});
+    const prompt0 = await page.evaluate(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      const form = f.querySelector('.ui-prompt');
+      return {
+        exists: !!form,
+        input: !!f.querySelector('.ui-prompt__input'),
+        micSvg: !!(f.querySelector('[data-prompt-action="mic"] svg')),
+        sendSvg: !!(f.querySelector('[data-prompt-send] svg')),
+        placeholderJunk: /точка, таймер, волна/.test(f.body.textContent || ''),
+        state: form ? form.getAttribute('data-state') : ''
+      };
+    });
+    if (!prompt0.exists || !prompt0.input || !prompt0.micSvg || !prompt0.sendSvg || prompt0.placeholderJunk) fail('песочница prompt-bar: разметка с заглушками ' + JSON.stringify(prompt0));
+    else ok('песочница prompt-bar: полноценная разметка (textarea, иконки mic/send, без «…точка, таймер, волна…»)');
+    await frame.locator('.ui-prompt__input').fill('Покажи портфель');
+    await frame.locator('.ui-prompt__input').press('Enter');
+    await sleep(250);
+    const sending = await frame.locator('.ui-prompt').getAttribute('data-state');
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      const form = f ? f.querySelector('.ui-prompt') : null;
+      return !!(form && form.getAttribute('data-state') === 'idle');
+    }, { timeout: 4000 }).catch(() => {});
+    const prompt1 = await frame.locator('.ui-prompt').getAttribute('data-state');
+    if (sending !== 'sending' || prompt1 !== 'idle') fail('песочница prompt-bar: отправка/сброс sending ' + JSON.stringify({ sending, prompt1 }));
+    else ok('песочница prompt-bar: Enter отправляет (sending) и мини-сценарий возвращает idle');
+
+    if (errors.length) fail('песочница блоков: ошибки консоли → ' + errors.join('; '));
+    else ok('песочница блоков: консоль чистая');
+    await context.close();
+  }
 }
