@@ -421,8 +421,15 @@
     var c = parseHexColor(hex);
     if (!c) return '#ffffff';
     function ch(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
-    var L = 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-    return L > 0.42 ? '#0b0818' : '#ffffff';
+    function lum(col) { return 0.2126 * ch(col.r) + 0.7152 * ch(col.g) + 0.0722 * ch(col.b); }
+    function ratio(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+    var L = lum(c);
+    var w = ratio(L, 1);                 /* белый текст */
+    var d = ratio(L, lum(parseHexColor('#0b0818'))); /* тёмный фирменный текст */
+    if (d >= 4.5 && d >= w) return '#0b0818';
+    if (w >= 4.5) return '#ffffff';
+    /* редкая середина: ни #0b0818, ни белый не дают 4.5 — берём максимальный контраст (белый/чёрный) */
+    return ratio(L, 1) >= ratio(L, 0) ? '#ffffff' : '#000000';
   }
   function mixColor(a, pct, b) { return 'color-mix(in srgb, ' + a + ' ' + pct + '%, ' + b + ')'; }
   function accentOptions() { return ACCENTS.concat(Object.keys(customAccents)); }
