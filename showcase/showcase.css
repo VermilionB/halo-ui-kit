@@ -187,7 +187,7 @@
   .sc-demo-link, .sc-demo-link__arrow { transition: none; }
 }
 
-.sc-main { min-width: 0; display: flex; flex-direction: column; }
+.sc-main { min-width: 0; display: flex; flex-direction: column; overflow-x: clip; }
 
 /* ── Топбар ─────────────────────────────────────────────────────────── */
 .sc-topbar {
@@ -300,7 +300,8 @@
   display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
   gap: clamp(24px, 4vw, 52px); align-items: center;
   padding: clamp(6px, 1.5vw, 18px) 0 8px;
-  overflow-x: clip;
+  /* Не клипаем свечение по границе .sc-hero (иначе ::after даёт вертикальный шов);
+     горизонтальный overflow режется на .sc-main — по краю вьюпорта. */
 }
 .sc-hero__badge {
   display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
