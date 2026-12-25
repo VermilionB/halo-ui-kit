@@ -3963,7 +3963,11 @@
   .ui-stepper__btn:disabled { opacity: .32; cursor: not-allowed; }
 
   .ui-stepper__input {
-    width: 56px;
+    /* Растягиваемый центр: в широкой/растянутой обёртке поле занимает свободное место,
+       значение остаётся по центру, а «+» прижат к правому краю; в inline-режиме ширина 56px */
+    flex: 1 1 56px;
+    width: auto;
+    min-width: 56px;
     height: 36px;
     padding: 0 4px;
     border: 0;
@@ -3994,7 +3998,7 @@
   .ui-stepper[data-size="sm"] { padding: 2px; }
   .ui-stepper[data-size="sm"] .ui-stepper__btn { width: 32px; height: 32px; }
   .ui-stepper[data-size="sm"] .ui-stepper__btn svg { width: 14px; height: 14px; }
-  .ui-stepper[data-size="sm"] .ui-stepper__input { width: 46px; height: 32px; font-size: 13px; }
+  .ui-stepper[data-size="sm"] .ui-stepper__input { flex-basis: 46px; min-width: 46px; height: 32px; font-size: 13px; }
 
   @media (max-width: 560px) {
     .ui-stepper:not([data-size="sm"]) .ui-stepper__btn { width: 40px; height: 40px; }

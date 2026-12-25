@@ -14,6 +14,9 @@
 - **SPEC v1.9**, `PLAN.md` — зафиксирована итерация 4 (волны 4A–4D); `AGENTS.md`, `STATUS.md`, share-архив (`share/ui-kit-showcase.zip`) обновлены.
 - **Проверки:** `build` ✓ (regular 354.4 + 485.6 КБ; min 218.7 + 237.9 КБ), `check` ✓, `demo-audit` ✓; CI на GitHub Actions — **зелёный** (job «Build, lint, QA» success, ~8 мин); GitHub Pages задеплоен: `https://vermilionb.github.io/halo-ui-kit/` (`/showcase/`, `/demo/`, OG-картинки и `.min`-файлы отдаются 200).
 
+### Исправлено — Stepper: «+» у правого края, значение по центру
+- `.ui-stepper__input`: `flex: 1 1 56px; min-width: 56px; width: auto` (sm: `46px`) — в растянутой обёртке (например, glass-форма: `.ui-field` → `align-items: stretch`) поле занимает свободное место, значение остаётся по центру, кнопка «+» прижата к правому краю; в inline-режиме ширина по-прежнему 56px. Проверено геометрией: `leftGap 0`, `rightGap 0`, `inputCenterOffset 0`.
+
 ### Исправлено — Kbd: аккуратные тени без «двойного» контура
 - `.ui-kbd`: вместо `inset 0 0 0 1px var(--ui-line-strong), inset 0 -1.5px 0 var(--ui-line-strong)` — `inset 0 0 0 1px var(--ui-line), inset 0 -1px 0 var(--ui-line-strong)`: ровное кольцо 1px (мягкая линия) + нижняя грань ровно 1px (сильнее), без дробного 1.5px, который давал утолщение и «двойную» тень на скруглённых углах.
 
