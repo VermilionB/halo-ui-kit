@@ -3041,7 +3041,7 @@
       "categoryTitle": "Эффекты",
       "layer": "effects",
       "status": "ready",
-      "summary": "Катушки цифр для цен и счётчиков: механический перенос, motion blur, API set().",
+      "summary": "Катушки цифр для цен и счётчиков: механический перенос, чёткие цифры без размытия, API set().",
       "root": "[data-ui-odometer]",
       "selectors": [
         "[data-ui-odometer]"

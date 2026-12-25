@@ -546,18 +546,23 @@ export async function run(t) {
     await sleep(400);
     await page.locator('[data-odo-counter]').scrollIntoViewIfNeeded();
     await sleep(1200);
+    const blurSeen = [];
     for (let k = 0; k < 4; k++) {
       await page.locator('[data-odo-delta="250000"]').click();
       await sleep(45);
+      const f = await page.evaluate(() => [...document.querySelectorAll('[data-odo-counter] .ui-odometer__reel')].map((r) => getComputedStyle(r).filter).filter((v) => v && v !== 'none'));
+      blurSeen.push(...f);
     }
     await sleep(1200);
     const odo = await page.evaluate(() => {
       const el = document.querySelector('[data-odo-counter]');
       const api = UIKit.get(el, 'odometer');
-      return { value: api && api.value, sr: el.querySelector('.ui-odometer__sr').textContent.replace(/\u00a0|\u202f/g, ' ').trim(), decimals: api && String(api.value).includes('.') };
+      return { value: api && api.value, sr: el.querySelector('.ui-odometer__sr').textContent.replace(/\u00a0|\u202f/g, ' ').trim(), decimals: api && String(api.value).includes('.'), filters: [...el.querySelectorAll('.ui-odometer__reel')].map((r) => getComputedStyle(r).filter).filter((v) => v && v !== 'none') };
     });
     if (!odo.value || Math.abs(odo.value - 5820316) > 1e-6 || odo.sr !== '$5 820 316') fail('odometer: быстрые клики +250000 ×4 → ' + JSON.stringify(odo));
     else ok(`odometer: 4 быстрых клика +250000 во время анимации → ровно ${odo.sr} (value=${odo.value})`);
+    if (blurSeen.length || odo.filters.length) fail('odometer: blur на катушках ' + JSON.stringify({ blurSeen, after: odo.filters }));
+    else ok('odometer: катушки всегда чёткие — filter: blur не применяется ни во время анимации, ни в покое');
     await page.locator('[data-odo-dec-toggle]').scrollIntoViewIfNeeded();
     await page.locator('[data-odo-dec-toggle]').click();
     await sleep(90);

@@ -6121,7 +6121,7 @@
             sep.textContent = '\u2009';
             reels.insertBefore(sep, wrap.nextSibling);
           }
-          cols.push({ wrap: wrap, reel: reel, sep: sep, shown: -1, blur: -1 });
+          cols.push({ wrap: wrap, reel: reel, sep: sep, shown: -1 });
         }
       }
 
@@ -6158,9 +6158,10 @@
         if (opts.suffix) add('ui-odometer__sr-affix', opts.suffix);
       }
 
-      /* v — текущее отображаемое значение (может быть дробным во время вращения);
-         blurByPower — массив скоростей (цифр/с) по степеням для motion-blur */
-      function renderValue(v, speed) {
+      /* v — текущее отображаемое значение (может быть дробным во время вращения).
+         Цифры всегда чёткие: никаких blur-фильтров на катушках — движение читается
+         самим вращением и переносом разрядов. */
+      function renderValue(v) {
         v = Math.max(0, v);
         ensureCols(Math.max(opts.minDigits, digitsOf(v)));
         for (var k = 0; k < cols.length; k++) {
@@ -6179,16 +6180,6 @@
               c.sep.style.opacity = show <= 0 ? '0' : show.toFixed(3);
               c.sep.style.width = show <= 0 ? '0' : '';
             }
-          }
-
-          var b = 0;
-          if (speed) {
-            var factor = k === 0 ? 1 : k === 1 ? 0.5 : 0.28;
-            b = clamp(speed * 0.0028 * factor, 0, 2.4);
-          }
-          if (Math.abs(c.blur - b) > 0.03) {
-            c.blur = b;
-            c.reel.style.filter = b > 0.06 ? 'blur(' + b.toFixed(2) + 'px)' : '';
           }
         }
         var rounded = Math.round(v * 100) / 100;
@@ -6220,25 +6211,22 @@
            повторные set() во время анимации не должны накапливать дробные остатки в target */
         if (!animate || from === value) {
           current = value;
-          renderValue(value, 0);
+          renderValue(value);
           return;
         }
         var to = value;
         var dur = o.duration === undefined ? opts.duration : o.duration;
         var ease = typeof o.easing === 'function' ? o.easing : UIKit.util.easeOut;
         var t0 = performance.now();
-        var prevV = from;
         cancelAnim = ctx.ticker.add(function (dt, ts) {
           var p = clamp((ts - t0) / dur, 0, 1);
           var v = from + (to - from) * ease(p);
-          var speed = Math.abs(v - prevV) / Math.max(dt, 1 / 240);
-          prevV = v;
           current = v;
-          renderValue(v, speed);
+          renderValue(v);
           if (p >= 1) {
             stopAnim();
             current = to;
-            renderValue(to, 0);
+            renderValue(to);
             ctx.emit('done', { value: to });
           }
         });
@@ -6251,7 +6239,7 @@
       var animateIn = root.hasAttribute('data-animate') && !UIKit.motion.reduced;
       current = animateIn ? 0 : initial;
       target = initial;
-      renderValue(current, 0);
+      renderValue(current);
 
       if (animateIn) {
         var stopVis = UIKit.visible(root, function (visible) {
@@ -6267,7 +6255,7 @@
       return {
         get value() { return target; },
         set: set,
-        refresh: function () { renderValue(current, 0); }
+        refresh: function () { renderValue(current); }
       };
     }
   });

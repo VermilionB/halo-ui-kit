@@ -508,7 +508,7 @@ JS-компонент с жидким бегунком. Корень `.ui-segmen
 ```
 
 ### Odometer (`odometer`)
-Катушки цифр для чисел/цен. Наследует шрифт и цвет. Атрибуты: `data-value`, `data-prefix`, `data-suffix`, `data-decimals` (0), `data-locale` (`ru-RU`), `data-duration` (700ms), `data-min-digits`, `data-animate="true"` (count-up при появлении). Внутри — скрытый `.ui-odometer__sr` с итогом.
+Катушки цифр для чисел/цен. Наследует шрифт и цвет. Атрибуты: `data-value`, `data-prefix`, `data-suffix`, `data-decimals` (0), `data-locale` (`ru-RU`), `data-duration` (700ms), `data-min-digits`, `data-animate="true"` (count-up при появлении). Цифры всегда чёткие — motion blur не используется. Внутри — прозрачный копируемый слой `.ui-odometer__sr` с итогом (выделение мышью и копирование дают отформатированное значение). `value` в API — логическое (командное) значение, поэтому быстрые `set()`/инкременты во время анимации не накапливают дробные остатки.
 
 - Событие: `ui:odometer:done { value }`.
 - API: `UIKit.get(el, 'odometer') → { value, set(value, { animate, duration, easing }), refresh() }`.

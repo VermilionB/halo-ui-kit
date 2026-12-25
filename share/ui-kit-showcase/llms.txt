@@ -1,0 +1,48 @@
+# ui-kit
+
+> Премиальный zero-dependency UI-кит v1.0.0: vanilla CSS + JS, один `dist/ui-kit.css` и один `dist/ui-kit.js`, без сборки и зависимостей, работает с `file://`. Тёмная и светлая темы (`color-scheme` + `light-dark()`), три акцента (`violet`, `mint`, `mono`), материал «стекло» (`--ui-glass-*`, `data-variant="glass"`), микротексты через `UIKit.locale`, `inert`-фон модальных слоёв. Язык интерфейсов по умолчанию — русский (переопределяется), поддерживается RTL (`dir="rtl"`). В комплекте 76 компонентов: примитивы, формы (включая Combobox, Calendar, DatePicker, InputOTP, Toggle/ToggleGroup), данные (DataTable, Chart), AI-чат (Message, MessageScroller, Attachment, CodeBlock, Trace), signature-эффекты (Reveal, Odometer, DotField, GlowChart, Gauge, Globe, LiquidGlass), навигация (NavigationMenu, Menubar) и крупные блоки (PromptBar + PlanCard, Dashboard, Pricing, ContextMenu, HoverCard).
+
+## Для агентов
+
+- [Гайд для агентов](docs/agent-guide.md) — ГЛАВНЫЙ документ для работы с китом в проекте: правила, токены, инвентарь компонентов, разметка, события, API, локаль `UIKit.locale`, рецепты, анти-паттерны, чек-лист.
+- [Реестр компонентов](dist/registry.json) — машинно-читаемый JSON (`ui-kit/registry@1`): 76 компонентов — id, категория, файлы, селекторы, классы, data-атрибуты, JS-имена, API, события `ui:*`, ключи локали; генерируется `tools/registry.mjs`, проверяется `check.mjs`. Удобно для поиска компонента агентом/MCP/CLI.
+- [TypeScript-декларации](dist/ui-kit.d.ts) — `UIKit`, API компонентов (`UIKit.get(el, 'select')` и др.), события `UIKit.EventName`, ключи локали `UIKit.LocaleKey`, id компонентов `UIKit.ComponentId`.
+- [MCP-сервер](tools/mcp.mjs) (`node tools/mcp.mjs`, stdio JSON-RPC 2.0) и [CLI](tools/cli.mjs) (`node tools/cli.mjs search|show|list|guide|locale|setup|install|mcp`) — поиск/список/установка компонентов агентом поверх `dist/registry.json`.
+- [README](README.md) — обзор проекта, состав волн, инструменты разработки.
+- [SPEC](SPEC.md) — полные требования и конвенции (v1.10; источник правды при разработке самого кита).
+- [A11y-аудит](docs/a11y-audit.md) — контраст AA, доступность, `inert`, ручной чек-лист.
+- [Аудит v1.0 и сравнение с shadcn/ui](docs/audit-1.0.md) — сильные стороны, пробелы, план итераций.
+
+## Быстрое подключение
+
+```html
+<html lang="ru" data-ui-theme="dark" data-ui-accent="violet">
+  <head>
+    <link rel="stylesheet" href="dist/ui-kit.css">
+  </head>
+  <body class="ui-root">
+    <!-- классы ui-* и маркеры data-ui-* -->
+    <script src="dist/ui-kit.js"></script>
+  </body>
+</html>
+```
+
+- `data-ui-theme`: `dark` | `light` | не указан = `auto`. `data-ui-accent`: `violet` (по умолчанию) | `mint` | `mono`.
+- JS-компоненты монтируются автоматически (MutationObserver), API — `UIKit.get(el, 'имя')`, тема/акцент — `UIKit.theme` / `UIKit.accent`.
+- Микротексты (aria-label, объявления, пустые состояния, единицы) переопределяются до монтирования: `UIKit.locale.set({ 'select.placeholder': 'Choose…', 'pagination.page': 'Page {n}' })`; `UIKit.locale.t(key, vars)`, `reset()` — возврат русских дефолтов; список ключей — в гайде, §3 «Локаль и микротексты».
+- Модальные слои (Modal, Drawer, CommandPalette, Sidebar off-canvas) сами делают фон `inert`; для своих слоёв — `UIKit.overlays.inertBackground(el) → release()`.
+- Только токены `var(--ui-*)`; классы `.ui-*`; события `ui:<компонент>:<действие>`; без внешних margin и `!important`. Материал «стекло» — наследуемые `--ui-glass-*` + `data-variant="glass"`.
+- RTL: `dir="rtl"` на `<html>` или контейнере — компоненты на логических свойствах; порталы (Select, DatePicker, DropdownMenu, Popover, Tooltip, HoverCard, ContextMenu) получают `dir` якоря и выравниваются по inline-start (`UIKit.overlays.place`). Правила и исключения — в гайде, §19 «RTL / направление письма».
+
+## Ключевые файлы
+
+- [dist/ui-kit.css](dist/ui-kit.css) — все стили (токены, компоненты, утилиты), слой `@layer`.
+- [dist/ui-kit.js](dist/ui-kit.js) — ядро и JS-компоненты (IIFE, глобал `UIKit`; `UIKit.locale`, `UIKit.overlays.inertBackground`). Минифицированные версии для продакшна/CDN: `dist/ui-kit.min.css` (~32 КБ gzip) и `dist/ui-kit.min.js` (~73 КБ gzip).
+- [dist/registry.json](dist/registry.json) — машинно-читаемый реестр 76 компонентов (селекторы, data-атрибуты, API, события, локаль, файлы).
+- [dist/ui-kit.fonts.css](dist/ui-kit.fonts.css) + [dist/fonts/](dist/fonts/) — самохостинг Geist / Geist Mono (9 woff2-сабсетов, ~95 КБ, SIL OFL); необязательно, без них — системный стек.
+- [docs/agent-guide.md](docs/agent-guide.md) — справочник для агента (инвентарь сверяется с манифестом чекером).
+- [showcase/index.html](showcase/index.html) — витрина с живыми примерами: 78 страниц, `#/button`, `#/select`, `#/combobox`, `#/calendar`, `#/date-picker`, `#/data-table`, `#/chart`, `#/message-scroller`, `#/code-block`, `#/tokens` (секция RTL), `#/gauge`, `#/prompt-bar`, `#/dashboard`, `#/pricing`, …
+- [PLAN.md](PLAN.md) — живой план итераций 2–4 и техдолга (итерации 2–3 и волны 4A–4B закрыты, идёт волна 4C: DX/агенты).
+- [demo/index.html](demo/index.html) — демо-приложение «Halo» на компонентах кита: Header, Footer, Stat, PromptBar, Dashboard, Pricing, Modal, Drawer, CommandPalette (⌘K).
+- [src/](src/) — исходники компонентов (шапка каждого файла описывает разметку и API).
+- [LICENSE](LICENSE) — MIT.

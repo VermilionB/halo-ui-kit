@@ -121,7 +121,7 @@ window.UIKIT_MANIFEST = {
       title: 'Эффекты',
       items: [
         { id: 'reveal', title: 'Reveal', status: 'ready', summary: 'Появление при скролле: translateY + blur + opacity, каскад, reduced-motion.' },
-        { id: 'odometer', title: 'Odometer', status: 'ready', summary: 'Катушки цифр для цен и счётчиков: механический перенос, motion blur, API set().' },
+        { id: 'odometer', title: 'Odometer', status: 'ready', summary: 'Катушки цифр для цен и счётчиков: механический перенос, чёткие цифры без размытия, API set().' },
         { id: 'dot-field', title: 'DotField', status: 'ready', summary: 'Canvas-поле точек: купол, свечение карточек, подсветка курсора, зоны через API.' },
         { id: 'glow-chart', title: 'GlowChart', status: 'ready', summary: 'SVG-график: прорисовка, свечение, тултип, интерполяция данных, свой formatter.' },
         { id: 'gauge', title: 'Gauge', status: 'ready', summary: 'Кольцевой слайдер: drag, клавиатура, ARIA slider, событие ui:gauge:change.' },
