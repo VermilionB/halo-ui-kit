@@ -592,21 +592,28 @@ export async function run(t) {
     if (maxDist > 0.9 || maxXErr > 2.5) fail('glow-chart: маркер не на кривой/не под курсором ' + JSON.stringify({ maxDist, maxXErr }));
     else ok(`glow-chart: маркер на сглаженной кривой и под курсором (отклонение от линии ≤ ${maxDist.toFixed(2)}px, по X ≤ ${maxXErr.toFixed(1)}px)`);
 
-    /* Gauge: в покое активная дуга сплошная — без ступенчатого шлейфа и белых делений */
+    /* Gauge: непрерывный градиент по всей активной дуге и в покое (без обрывов/скачков) */
     await goto(page, '/showcase/#/gauge');
     await sleep(1300);
     const gaugeRest = await page.evaluate(() => {
       const root = document.querySelector('[data-gauge-main]') || document.querySelector('.ui-gauge');
-      const heads = root.querySelectorAll('.ui-gauge__tick.is-head').length;
       const ons = [...root.querySelectorAll('.ui-gauge__tick.is-on')];
-      const withOpacity = [...root.querySelectorAll('.ui-gauge__tick')].filter((t) => t.hasAttribute('opacity')).length;
-      const strokeOn = ons[0] ? getComputedStyle(ons[0]).stroke : '';
-      const head = root.querySelector('.ui-gauge__tick.is-head');
-      const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
-      return { heads, on: ons.length, withOpacity, strokeOn, activeCount: root.querySelectorAll('.ui-gauge__tick').length };
+      const ops = ons.map((t) => parseFloat(t.getAttribute('opacity') || '1'));
+      let maxJump = 0, mono = true;
+      for (let i = 1; i < ops.length; i++) {
+        if (ops[i] < ops[i - 1] - 0.001) mono = false;
+        maxJump = Math.max(maxJump, Math.abs(ops[i] - ops[i - 1]));
+      }
+      return {
+        on: ons.length,
+        heads: root.querySelectorAll('.ui-gauge__tick.is-head').length,
+        first: ops[0], last: ops[ops.length - 1], mono, maxJump,
+        missingOpacity: ons.filter((t) => !t.hasAttribute('opacity')).length
+      };
     });
-    if (!gaugeRest.on || gaugeRest.heads !== 0 || gaugeRest.withOpacity !== 0) fail('gauge: в покое остался шлейф ' + JSON.stringify(gaugeRest));
-    else ok(`gauge: в покое ${gaugeRest.on} активных делений сплошным акцентом (без is-head/opacity-ступенек)`);
+    if (!gaugeRest.on || gaugeRest.missingOpacity || !gaugeRest.mono || gaugeRest.first > 0.55 || gaugeRest.last < 0.95 || gaugeRest.maxJump > 0.08) {
+      fail('gauge: градиент активной дуги с обрывом/скачком ' + JSON.stringify(gaugeRest));
+    } else ok(`gauge: активная дуга — непрерывный градиент opacity ${gaugeRest.first} → ${gaugeRest.last} на ${gaugeRest.on} делениях (шаг ≤ ${gaugeRest.maxJump.toFixed(3)}, без обрывов)`);
 
     /* PromptBar: иконки mic/stop не накладываются */
     await goto(page, '/showcase/#/prompt-bar');
