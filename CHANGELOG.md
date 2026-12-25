@@ -14,6 +14,9 @@
 - **SPEC v1.9**, `PLAN.md` — зафиксирована итерация 4 (волны 4A–4D); `AGENTS.md`, `STATUS.md`, share-архив (`share/ui-kit-showcase.zip`) обновлены.
 - **Проверки:** `build` ✓ (regular 354.4 + 485.6 КБ; min 218.7 + 237.9 КБ), `check` ✓, `demo-audit` ✓; CI на GitHub Actions — **зелёный** (job «Build, lint, QA» success, ~8 мин); GitHub Pages задеплоен: `https://vermilionb.github.io/halo-ui-kit/` (`/showcase/`, `/demo/`, OG-картинки и `.min`-файлы отдаются 200).
 
+### Исправлено — Kbd: аккуратные тени без «двойного» контура
+- `.ui-kbd`: вместо `inset 0 0 0 1px var(--ui-line-strong), inset 0 -1.5px 0 var(--ui-line-strong)` — `inset 0 0 0 1px var(--ui-line), inset 0 -1px 0 var(--ui-line-strong)`: ровное кольцо 1px (мягкая линия) + нижняя грань ровно 1px (сильнее), без дробного 1.5px, который давал утолщение и «двойную» тень на скруглённых углах.
+
 ### Исправлено — Switch: бегунок по центру
 - `.ui-switch input::before`: `top: 4px; inset-inline-start: 4px` (было `3px`) — бегунок 20px в треке 46×28 теперь имеет симметричные поля 4px со всех сторон в выключенном и включённом состоянии (ход 18px, RTL −18px, active-растяжение 24px с отступом 4px); проверено геометрией в браузере (top 4 / left 4 / right 4 / bottom 4).
 
