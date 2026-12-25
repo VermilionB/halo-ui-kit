@@ -1818,7 +1818,9 @@
 @layer ui.primitives {
   .ui-combobox {
     --ui-combobox-h: var(--ui-control-h-md);
-    --ui-combobox-btn: 44px;
+    /* Кнопки-иконки меньше высоты поля и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
+    --ui-combobox-btn: 36px;
+    --ui-combobox-btn-gap: 4px;
     --ui-combobox-pad-r: 96px;
     position: relative;
     width: 100%;
@@ -1828,7 +1830,8 @@
   }
   .ui-combobox[data-size="sm"] {
     --ui-combobox-h: var(--ui-control-h-sm);
-    --ui-combobox-btn: 36px;
+    --ui-combobox-btn: 30px;
+    --ui-combobox-btn-gap: 3px;
     --ui-combobox-pad-r: 80px;
   }
 
@@ -1902,8 +1905,8 @@
       color var(--ui-dur-fast) var(--ui-ease-out),
       background-color var(--ui-dur-fast) var(--ui-ease-out);
   }
-  .ui-combobox__toggle { inset-inline-end: 0; }
-  .ui-combobox__clear { inset-inline-end: var(--ui-combobox-btn); }
+  .ui-combobox__toggle { inset-inline-end: var(--ui-combobox-btn-gap); }
+  .ui-combobox__clear { inset-inline-end: calc(var(--ui-combobox-btn) + var(--ui-combobox-btn-gap) + 2px); }
   .ui-combobox__toggle:hover:not(:disabled),
   .ui-combobox__clear:hover:not(:disabled) { color: var(--ui-text); background: var(--ui-surface-hover); }
   .ui-combobox__toggle:focus-visible,
@@ -7326,6 +7329,8 @@
 
 @layer ui.blocks {
   .ui-date-picker {
+    --ui-dp-btn: 36px;
+    --ui-dp-btn-gap: 4px;
     position: relative;
     display: block;
     width: 100%;
@@ -7383,8 +7388,9 @@
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    /* Кнопки меньше высоты поля и с отступом от рамки — hover-круг не выходит за обводку */
+    width: var(--ui-dp-btn);
+    height: var(--ui-dp-btn);
     padding: 0;
     border: 0;
     border-radius: var(--ui-radius-full);
@@ -7397,8 +7403,8 @@
       color var(--ui-dur-fast) var(--ui-ease-out),
       background-color var(--ui-dur-fast) var(--ui-ease-out);
   }
-  .ui-date-picker__toggle { inset-inline-end: 0; }
-  .ui-date-picker__clear { inset-inline-end: 44px; }
+  .ui-date-picker__toggle { inset-inline-end: var(--ui-dp-btn-gap); }
+  .ui-date-picker__clear { inset-inline-end: calc(var(--ui-dp-btn) + var(--ui-dp-btn-gap) + 2px); }
   .ui-date-picker__toggle:hover:not(:disabled),
   .ui-date-picker__clear:hover:not(:disabled) { color: var(--ui-text); background: var(--ui-surface-hover); }
   .ui-date-picker__toggle:focus-visible,

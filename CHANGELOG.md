@@ -14,6 +14,10 @@
 - **SPEC v1.9**, `PLAN.md` — зафиксирована итерация 4 (волны 4A–4D); `AGENTS.md`, `STATUS.md`, share-архив (`share/ui-kit-showcase.zip`) обновлены.
 - **Проверки:** `build` ✓ (regular 354.4 + 485.6 КБ; min 218.7 + 237.9 КБ), `check` ✓, `demo-audit` ✓; CI на GitHub Actions — **зелёный** (job «Build, lint, QA» success, ~8 мин); GitHub Pages задеплоен: `https://vermilionb.github.io/halo-ui-kit/` (`/showcase/`, `/demo/`, OG-картинки и `.min`-файлы отдаются 200).
 
+### Исправлено — Combobox и DatePicker: кнопки × и иконка не выходят за обводку
+- **Combobox:** кнопки `clear`/`toggle` внутри `.ui-combobox__input` уменьшены и отодвинуты от рамки: `--ui-combobox-btn: 36px` + `--ui-combobox-btn-gap: 4px` (md; для `sm` — 30px/3px); `toggle` — `inset-inline-end: 4px`, `clear` — `calc(36px + 4px + 2px)` от правого края. Hover-подложка (круг) теперь целиком внутри поля (отступы 4px сверху/снизу/справа), не наезжает на обводку и не выпирает за неё.
+- **DatePicker:** то же самое для `__clear`/`__toggle`: `--ui-dp-btn: 36px`, `--ui-dp-btn-gap: 4px`, `toggle` — `inset-inline-end: 4px`, `clear` — `calc(36px + 4px + 2px)`; проверено геометрией: `input 300×44`, у кнопок отступы 4px сверху/снизу, `toggle` 4px справа, `clear` 42px справа.
+
 ### Исправлено — Stepper: «+» у правого края, значение по центру
 - `.ui-stepper__input`: `flex: 1 1 56px; min-width: 56px; width: auto` (sm: `46px`) — в растянутой обёртке (например, glass-форма: `.ui-field` → `align-items: stretch`) поле занимает свободное место, значение остаётся по центру, кнопка «+» прижата к правому краю; в inline-режиме ширина по-прежнему 56px. Проверено геометрией: `leftGap 0`, `rightGap 0`, `inputCenterOffset 0`.
 

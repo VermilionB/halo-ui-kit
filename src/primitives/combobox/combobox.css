@@ -19,7 +19,9 @@
 @layer ui.primitives {
   .ui-combobox {
     --ui-combobox-h: var(--ui-control-h-md);
-    --ui-combobox-btn: 44px;
+    /* Кнопки-иконки меньше высоты поля и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
+    --ui-combobox-btn: 36px;
+    --ui-combobox-btn-gap: 4px;
     --ui-combobox-pad-r: 96px;
     position: relative;
     width: 100%;
@@ -29,7 +31,8 @@
   }
   .ui-combobox[data-size="sm"] {
     --ui-combobox-h: var(--ui-control-h-sm);
-    --ui-combobox-btn: 36px;
+    --ui-combobox-btn: 30px;
+    --ui-combobox-btn-gap: 3px;
     --ui-combobox-pad-r: 80px;
   }
 
@@ -103,8 +106,8 @@
       color var(--ui-dur-fast) var(--ui-ease-out),
       background-color var(--ui-dur-fast) var(--ui-ease-out);
   }
-  .ui-combobox__toggle { inset-inline-end: 0; }
-  .ui-combobox__clear { inset-inline-end: var(--ui-combobox-btn); }
+  .ui-combobox__toggle { inset-inline-end: var(--ui-combobox-btn-gap); }
+  .ui-combobox__clear { inset-inline-end: calc(var(--ui-combobox-btn) + var(--ui-combobox-btn-gap) + 2px); }
   .ui-combobox__toggle:hover:not(:disabled),
   .ui-combobox__clear:hover:not(:disabled) { color: var(--ui-text); background: var(--ui-surface-hover); }
   .ui-combobox__toggle:focus-visible,
