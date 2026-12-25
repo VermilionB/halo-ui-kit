@@ -502,6 +502,9 @@
         '<link rel="stylesheet" href="' + esc(fontsCss) + '"><link rel="stylesheet" href="' + esc(baseCss) + '">' +
         (accentDefs ? '<style>' + accentDefs + '</style>' : '') +
         '<style>html,body{margin:0}body{padding:24px;min-height:100vh;box-sizing:border-box;background:var(--ui-bg);color:var(--ui-text);font-family:var(--ui-font-sans)}</style>' +
+        /* Изолируем localStorage превью: иначе ядро при загрузке iframe восстановит сохранённые тему/акцент витрины
+           (общий origin) и перебьёт data-ui-accent="sb-custom" / выбранную тему превью. */
+        '<script>try{Object.defineProperty(window,"localStorage",{value:{getItem:function(){return null;},setItem:function(){},removeItem:function(){},clear:function(){}}});}catch(e){}<\/script>' +
         /* Скрипт кита — в head, чтобы inline-скрипты из примера (например, Calendar) могли обращаться к UIKit */
         '<script src="' + esc(baseJs) + '"><\/script>' +
         '</head><body class="ui-root">' + code + '</body></html>';

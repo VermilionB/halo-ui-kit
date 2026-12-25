@@ -168,6 +168,8 @@ export async function run(t) {
     } else ok(`песочница: конфигуратор акцента — color inputs (${accentInit.l} / ${accentInit.d}) и переключатель темы превью`);
 
     await page.evaluate(() => {
+      /* Регрессия: сохранённый акцент витрины (localStorage общий с iframe того же origin) не должен перебивать sb-custom */
+      localStorage.setItem('ui-kit:accent', 'mint');
       const l = document.querySelector('#sc-sandbox-accent-light');
       l.value = '#0e7490';
       l.dispatchEvent(new Event('input', { bubbles: true }));
