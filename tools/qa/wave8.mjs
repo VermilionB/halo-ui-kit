@@ -342,4 +342,64 @@ export async function run(t) {
     else ok('accent: консоль чистая');
     await context.close();
   }
+
+  /* Системные инварианты: SVG без класса ui-icon в кнопках и кнопки-действия внутри полей */
+  log('▸ Системные инварианты: размер SVG в кнопках и field-action кнопки');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    const svgSizes = [];
+    for (const [id, sel] of [['dropdown-menu', '.ui-btn.ui-icon-btn > svg'], ['header', '.ui-btn.ui-icon-btn > svg']]) {
+      await goto(page, '/showcase/#' + id);
+      await sleep(450);
+      const sizes = await page.evaluate((s) => [...document.querySelectorAll(s)].map((svg) => {
+        const r = svg.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), cls: svg.getAttribute('class') || '' };
+      }).filter((x) => x.w > 0 && x.h > 0).slice(0, 3), sel);
+      svgSizes.push({ id, sizes });
+    }
+    await goto(page, '/showcase/#/dropdown-menu');
+    await sleep(450);
+    const sortSvg = await page.evaluate(() => {
+      const btn = [...document.querySelectorAll('.ui-btn')].find((b) => /Сортировка/.test(b.textContent || ''));
+      const svg = btn ? btn.querySelector('svg:not(.ui-icon)') : null;
+      if (!svg) return null;
+      const r = svg.getBoundingClientRect();
+      return { w: +r.width.toFixed(1), h: +r.height.toFixed(1), cls: svg.getAttribute('class') || '' };
+    });
+    const badSvg = svgSizes.filter((x) => x.sizes.length && x.sizes.some((s) => s.w > 23 || s.h > 23 || s.w < 14 || s.h < 14));
+    const badSort = sortSvg && (sortSvg.w > 22 || sortSvg.h > 22 || sortSvg.w < 12);
+    const visibleIconBtn = svgSizes.find((x) => x.sizes.length);
+    if (badSvg.length || badSort || !visibleIconBtn) fail('svg без ui-icon в кнопках раздут: ' + JSON.stringify({ svgSizes, sortSvg }));
+    else ok(`системно: сырой <svg> без ui-icon масштабируется как иконка (icon-btn ${visibleIconBtn.sizes[0].w}px, в кнопке ${sortSvg ? sortSvg.w + 'px' : '—'})`);
+
+    const fieldActions = [];
+    for (const [id, rootSel] of [['combobox', '.ui-combobox'], ['date-picker', '.ui-date-picker']]) {
+      await goto(page, '/showcase/#' + id);
+      await sleep(450);
+      const res = await page.evaluate((sel) => {
+        const roots = [...document.querySelectorAll(sel)].slice(0, 4);
+        return roots.map((root) => {
+          const input = root.querySelector('input.ui-combobox__input, input.ui-date-picker__input');
+          if (!input) return null;
+          const ir = input.getBoundingClientRect();
+          const btns = [...root.querySelectorAll('.ui-combobox__clear, .ui-combobox__toggle, .ui-date-picker__clear, .ui-date-picker__toggle')].filter((b) => !b.hidden);
+          return btns.map((b) => {
+            const r = b.getBoundingClientRect();
+            return {
+              top: +(r.top - ir.top).toFixed(1), bottom: +(ir.bottom - r.bottom).toFixed(1), right: +(ir.right - r.right).toFixed(1),
+              h: Math.round(r.height), inputH: Math.round(ir.height)
+            };
+          });
+        }).filter(Boolean);
+      }, rootSel);
+      const flat = res.flat();
+      if (!flat.length || flat.some((b) => b.top < 2 || b.bottom < 2 || b.right < 2 || b.h >= b.inputH)) fieldActions.push({ id, bad: flat.filter((b) => b.top < 2 || b.bottom < 2 || b.right < 2 || b.h >= b.inputH) });
+    }
+    if (fieldActions.length) fail('field-action кнопки выходят за поле: ' + JSON.stringify(fieldActions));
+    else ok('системно: кнопки ×/▾/календаря внутри обводки полей Combobox и DatePicker (отступы ≥2px, высота меньше поля)');
+
+    if (errors.length) fail('системные инварианты: ошибки консоли → ' + errors.join('; '));
+    else ok('системные инварианты: консоль чистая');
+    await context.close();
+  }
 }

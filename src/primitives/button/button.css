@@ -58,6 +58,14 @@
     height: 1.18em;
     margin: 0 -1px;
   }
+  /* Системно: любой SVG без явных width/height внутри кнопки получает иконочный размер,
+     даже если забыли class="ui-icon" (иначе SVG раздувается до 300×150 и обрезается кнопкой) */
+  .ui-btn > svg:not([width]) {
+    flex: none;
+    width: 1.18em;
+    height: 1.18em;
+    margin: 0 -1px;
+  }
 
   /* ── Размеры ─────────────────────────────────────────────────────── */
   .ui-btn[data-size="sm"] { --ui-btn-h: var(--ui-control-h-sm); --ui-btn-px: var(--ui-control-px-sm); --ui-btn-fs: 13px; }

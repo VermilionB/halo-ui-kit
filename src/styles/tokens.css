@@ -240,6 +240,12 @@
     --ui-control-px-sm: var(--ui-space-3);
     --ui-control-px-md: var(--ui-space-4);
     --ui-control-px-lg: var(--ui-space-5);
+    /* Единые кнопки-действия внутри полей (clear/toggle Combobox, DatePicker и др.):
+       меньше высоты контрола и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
+    --ui-field-action-size: 36px;
+    --ui-field-action-size-sm: 30px;
+    --ui-field-action-gap: 4px;
+    --ui-field-action-gap-sm: 3px;
   }
 
   /* ── Акцент: violet (по умолчанию) ──────────────────────────────────── */

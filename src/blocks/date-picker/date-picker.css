@@ -16,8 +16,8 @@
 
 @layer ui.blocks {
   .ui-date-picker {
-    --ui-dp-btn: 36px;
-    --ui-dp-btn-gap: 4px;
+    --ui-dp-btn: var(--ui-field-action-size);
+    --ui-dp-btn-gap: var(--ui-field-action-gap);
     position: relative;
     display: block;
     width: 100%;

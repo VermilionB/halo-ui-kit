@@ -15,4 +15,13 @@
   }
   .ui-btn.ui-icon-btn[data-size="sm"] .ui-icon { width: 17px; height: 17px; }
   .ui-btn.ui-icon-btn[data-size="lg"] .ui-icon { width: 22px; height: 22px; }
+  /* Толерантность к разметке: сырой <svg> без width/height внутри IconButton масштабируется как .ui-icon */
+  .ui-btn.ui-icon-btn > svg:not([width]) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+  .ui-btn.ui-icon-btn[data-size="sm"] > svg:not([width]) { width: 17px; height: 17px; }
+  .ui-btn.ui-icon-btn[data-size="lg"] > svg:not([width]) { width: 22px; height: 22px; }
 }

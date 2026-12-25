@@ -324,6 +324,8 @@ UIKit.locale.get();                          // объединённый сло�
 ```
 
 ### IconButton (`icon-button`)
+> Системно: любой `<svg>` без явных `width`/`height` внутри `.ui-btn` / `.ui-btn.ui-icon-btn` автоматически получает иконочный размер (1.18em в Button; 20px, 17px для `sm`, 22px для `lg` в IconButton) — как `.ui-icon`. Предпочтительно всё же ставить `class="ui-icon"`. Кнопки-действия внутри полей (Combobox, DatePicker и будущие) используют токены `--ui-field-action-size` (36px, sm 30px) и `--ui-field-action-gap` (4px, sm 3px), чтобы hover-подложка не выходила за обводку.
+
 Та же кнопка: `class="ui-btn ui-icon-btn"` + обязательный `aria-label`.
 
 ```html

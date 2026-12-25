@@ -243,6 +243,12 @@
     --ui-control-px-sm: var(--ui-space-3);
     --ui-control-px-md: var(--ui-space-4);
     --ui-control-px-lg: var(--ui-space-5);
+    /* Единые кнопки-действия внутри полей (clear/toggle Combobox, DatePicker и др.):
+       меньше высоты контрола и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
+    --ui-field-action-size: 36px;
+    --ui-field-action-size-sm: 30px;
+    --ui-field-action-gap: 4px;
+    --ui-field-action-gap-sm: 3px;
   }
 
   /* ── Акцент: violet (по умолчанию) ──────────────────────────────────── */
@@ -1128,6 +1134,14 @@
     height: 1.18em;
     margin: 0 -1px;
   }
+  /* Системно: любой SVG без явных width/height внутри кнопки получает иконочный размер,
+     даже если забыли class="ui-icon" (иначе SVG раздувается до 300×150 и обрезается кнопкой) */
+  .ui-btn > svg:not([width]) {
+    flex: none;
+    width: 1.18em;
+    height: 1.18em;
+    margin: 0 -1px;
+  }
 
   /* ── Размеры ─────────────────────────────────────────────────────── */
   .ui-btn[data-size="sm"] { --ui-btn-h: var(--ui-control-h-sm); --ui-btn-px: var(--ui-control-px-sm); --ui-btn-fs: 13px; }
@@ -1818,9 +1832,9 @@
 @layer ui.primitives {
   .ui-combobox {
     --ui-combobox-h: var(--ui-control-h-md);
-    /* Кнопки-иконки меньше высоты поля и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
-    --ui-combobox-btn: 36px;
-    --ui-combobox-btn-gap: 4px;
+    /* Кнопки-иконки: общие токены --ui-field-action-* (меньше высоты поля, с отступом от рамки) */
+    --ui-combobox-btn: var(--ui-field-action-size);
+    --ui-combobox-btn-gap: var(--ui-field-action-gap);
     --ui-combobox-pad-r: 96px;
     position: relative;
     width: 100%;
@@ -1830,8 +1844,8 @@
   }
   .ui-combobox[data-size="sm"] {
     --ui-combobox-h: var(--ui-control-h-sm);
-    --ui-combobox-btn: 30px;
-    --ui-combobox-btn-gap: 3px;
+    --ui-combobox-btn: var(--ui-field-action-size-sm);
+    --ui-combobox-btn-gap: var(--ui-field-action-gap-sm);
     --ui-combobox-pad-r: 80px;
   }
 
@@ -2374,6 +2388,15 @@
   }
   .ui-btn.ui-icon-btn[data-size="sm"] .ui-icon { width: 17px; height: 17px; }
   .ui-btn.ui-icon-btn[data-size="lg"] .ui-icon { width: 22px; height: 22px; }
+  /* Толерантность к разметке: сырой <svg> без width/height внутри IconButton масштабируется как .ui-icon */
+  .ui-btn.ui-icon-btn > svg:not([width]) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+  .ui-btn.ui-icon-btn[data-size="sm"] > svg:not([width]) { width: 17px; height: 17px; }
+  .ui-btn.ui-icon-btn[data-size="lg"] > svg:not([width]) { width: 22px; height: 22px; }
 }
 
 /* ── src/primitives/input-otp/input-otp.css ──────────────────── */
@@ -7329,8 +7352,8 @@
 
 @layer ui.blocks {
   .ui-date-picker {
-    --ui-dp-btn: 36px;
-    --ui-dp-btn-gap: 4px;
+    --ui-dp-btn: var(--ui-field-action-size);
+    --ui-dp-btn-gap: var(--ui-field-action-gap);
     position: relative;
     display: block;
     width: 100%;

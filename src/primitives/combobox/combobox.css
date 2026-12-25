@@ -19,9 +19,9 @@
 @layer ui.primitives {
   .ui-combobox {
     --ui-combobox-h: var(--ui-control-h-md);
-    /* Кнопки-иконки меньше высоты поля и с отступом от рамки, чтобы hover-подложка не выходила за обводку */
-    --ui-combobox-btn: 36px;
-    --ui-combobox-btn-gap: 4px;
+    /* Кнопки-иконки: общие токены --ui-field-action-* (меньше высоты поля, с отступом от рамки) */
+    --ui-combobox-btn: var(--ui-field-action-size);
+    --ui-combobox-btn-gap: var(--ui-field-action-gap);
     --ui-combobox-pad-r: 96px;
     position: relative;
     width: 100%;
@@ -31,8 +31,8 @@
   }
   .ui-combobox[data-size="sm"] {
     --ui-combobox-h: var(--ui-control-h-sm);
-    --ui-combobox-btn: 30px;
-    --ui-combobox-btn-gap: 3px;
+    --ui-combobox-btn: var(--ui-field-action-size-sm);
+    --ui-combobox-btn-gap: var(--ui-field-action-gap-sm);
     --ui-combobox-pad-r: 80px;
   }
 
