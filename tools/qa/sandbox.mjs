@@ -150,6 +150,84 @@ export async function run(t) {
       return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui-theme') === 'dark');
     }, { timeout: 8000 }).catch(() => {});
 
+    /* 6b. Конфигуратор акцента и темы превью */
+    const accentInit = await page.evaluate(() => {
+      const l = document.querySelector('#sc-sandbox-accent-light');
+      const d = document.querySelector('#sc-sandbox-accent-dark');
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return {
+        exists: !!(l && d),
+        l: l && l.value, d: d && d.value,
+        resetHidden: document.querySelector('#sc-sandbox-accent-reset').hidden,
+        frameAccent: f && f.documentElement ? f.documentElement.getAttribute('data-ui-accent') : '',
+        themes: [...document.querySelectorAll('#sc-sandbox [data-sb-theme]')].map((b) => b.getAttribute('data-sb-theme') + ':' + b.getAttribute('aria-pressed'))
+      };
+    });
+    if (!accentInit.exists || !/^#[0-9a-f]{6}$/i.test(accentInit.l) || !/^#[0-9a-f]{6}$/i.test(accentInit.d) || !accentInit.resetHidden || accentInit.frameAccent !== 'violet' || !accentInit.themes.includes('dark:true')) {
+      fail('песочница: конфигуратор акцента не инициализирован ' + JSON.stringify(accentInit));
+    } else ok(`песочница: конфигуратор акцента — color inputs (${accentInit.l} / ${accentInit.d}) и переключатель темы превью`);
+
+    await page.evaluate(() => {
+      const l = document.querySelector('#sc-sandbox-accent-light');
+      l.value = '#0e7490';
+      l.dispatchEvent(new Event('input', { bubbles: true }));
+      const d = document.querySelector('#sc-sandbox-accent-dark');
+      d.value = '#22d3ee';
+      d.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const frameAccent = () => page.evaluate(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      if (!f || !f.documentElement) return { theme: '', accent: '', color: '' };
+      const probe = f.createElement('span');
+      probe.style.color = 'var(--ui-accent)';
+      f.body.appendChild(probe);
+      const color = f.defaultView.getComputedStyle(probe).color;
+      probe.remove();
+      return { theme: f.documentElement.getAttribute('data-ui-theme'), accent: f.documentElement.getAttribute('data-ui-accent'), color };
+    });
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(f && f.documentElement && f.documentElement.getAttribute('data-ui-accent') === 'sb-custom' && f.querySelector('.ui-btn'));
+    }, { timeout: 10000 }).catch(() => {});
+    await sleep(300);
+    let fa = await frameAccent();
+    const customState = await page.evaluate(() => ({
+      resetHidden: document.querySelector('#sc-sandbox-accent-reset').hidden,
+      hex: (document.querySelector('#sc-sandbox-accent-hex') || {}).textContent || '',
+      hasRule: [...document.querySelectorAll('style[data-ui-accent-defs]')].some((s) => s.textContent.includes('data-ui-accent="sb-custom"'))
+    }));
+    if (fa.accent !== 'sb-custom' || fa.color !== 'rgb(34, 211, 238)' || customState.resetHidden || !customState.hasRule || !/0e7490/.test(customState.hex)) {
+      fail('песочница: свой акцент не применился к превью ' + JSON.stringify({ fa, customState }));
+    } else ok(`песочница: color inputs → UIKit.accent.define('sb-custom') и превью перекрасилось (тёмная: ${fa.color})`);
+
+    await page.locator('#sc-sandbox [data-sb-theme="light"]').click();
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(f && f.documentElement && f.documentElement.getAttribute('data-ui-theme') === 'light' && f.documentElement.getAttribute('data-ui-accent') === 'sb-custom');
+    }, { timeout: 10000 }).catch(() => {});
+    await sleep(200);
+    fa = await frameAccent();
+    const lightPressed = await page.evaluate(() => document.querySelector('#sc-sandbox [data-sb-theme="light"]').getAttribute('aria-pressed'));
+    if (fa.theme !== 'light' || fa.color !== 'rgb(14, 116, 144)' || lightPressed !== 'true') fail('песочница: светлая тема превью с своим акцентом ' + JSON.stringify({ fa, lightPressed }));
+    else ok(`песочница: переключатель темы превью (light) + свой акцент (${fa.color})`);
+
+    await page.locator('#sc-sandbox [data-sb-theme="dark"]').click();
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(f && f.documentElement && f.documentElement.getAttribute('data-ui-theme') === 'dark' && f.documentElement.getAttribute('data-ui-accent') === 'sb-custom');
+    }, { timeout: 10000 }).catch(() => {});
+    await sleep(150);
+    await page.locator('#sc-sandbox-accent-reset').click();
+    await page.waitForFunction(() => {
+      const f = document.querySelector('#sc-sandbox-frame').contentDocument;
+      return !!(f && f.documentElement && f.documentElement.getAttribute('data-ui-accent') === 'violet');
+    }, { timeout: 10000 }).catch(() => {});
+    await sleep(150);
+    fa = await frameAccent();
+    const resetState = await page.evaluate(() => ({ hidden: document.querySelector('#sc-sandbox-accent-reset').hidden, hasRule: [...document.querySelectorAll('style[data-ui-accent-defs]')].some((s) => s.textContent.includes('data-ui-accent="sb-custom"')) }));
+    if (fa.accent !== 'violet' || !resetState.hidden || resetState.hasRule) fail('песочница: сброс акцента не вернул акцент витрины ' + JSON.stringify({ fa, resetState }));
+    else ok('песочница: «Сбросить акцент» возвращает акцент витрины (violet) и удаляет sb-custom');
+
     /* 7. Закрытие по Escape: диалог закрыт, фокус вернулся на кнопку */
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => {

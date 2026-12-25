@@ -369,6 +369,12 @@
         '</div>' +
         '<button type="button" class="ui-btn" data-variant="ghost" data-size="sm" id="sc-sandbox-reset">Сбросить</button>' +
         '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" id="sc-sandbox-copy">Скопировать разметку</button>' +
+        '<div class="sc-sandbox__accent" role="group" aria-label="Свой акцент для превью">' +
+          '<label class="sc-sandbox__color"><span>Акцент · светлая</span><input type="color" id="sc-sandbox-accent-light" value="#5b3fe0" aria-label="Акцент для светлой темы"></label>' +
+          '<label class="sc-sandbox__color"><span>Акцент · тёмная</span><input type="color" id="sc-sandbox-accent-dark" value="#8f74ff" aria-label="Акцент для тёмной темы"></label>' +
+          '<code class="sc-sandbox__hex" id="sc-sandbox-accent-hex"></code>' +
+          '<button type="button" class="ui-btn" data-variant="ghost" data-size="sm" id="sc-sandbox-accent-reset" hidden>Сбросить акцент</button>' +
+        '</div>' +
       '</div>' +
       '<div class="sc-sandbox__body">' +
         '<div class="sc-sandbox__editor">' +
@@ -377,7 +383,14 @@
           '<p class="sc-sandbox__hint">Меняйте <code>class</code>, <code>data-variant</code>, <code>data-size</code>, <code>data-ui-*</code> — превью перерисуется. Разметка выполняется в изолированном <code>&lt;iframe&gt;</code>.</p>' +
         '</div>' +
         '<div class="sc-sandbox__preview-wrap">' +
-          '<div class="sc-sandbox__preview-head"><span class="sc-sandbox__label">Живое превью</span><span class="sc-sandbox__status" id="sc-sandbox-status" role="status" aria-live="polite"></span></div>' +
+          '<div class="sc-sandbox__preview-head"><span class="sc-sandbox__label">Живое превью</span>' +
+            '<div class="sc-sandbox__preview-tools">' +
+              '<div class="sc-sandbox__themes" role="group" aria-label="Тема превью">' +
+                '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-theme="dark" aria-pressed="true">Тёмная</button>' +
+                '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-theme="light" aria-pressed="false">Светлая</button>' +
+              '</div>' +
+              '<span class="sc-sandbox__status" id="sc-sandbox-status" role="status" aria-live="polite"></span>' +
+            '</div></div>' +
           '<div class="sc-sandbox__stage" id="sc-sandbox-stage" data-width="full"><iframe class="sc-sandbox__frame" id="sc-sandbox-frame" title="Живое превью разметки" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe></div>' +
         '</div>' +
       '</div>';
@@ -391,6 +404,10 @@
     var statusEl = $('#sc-sandbox-status', dlg);
     var resetBtn = $('#sc-sandbox-reset', dlg);
     var copyBtn = $('#sc-sandbox-copy', dlg);
+    var accentLightInput = $('#sc-sandbox-accent-light', dlg);
+    var accentDarkInput = $('#sc-sandbox-accent-dark', dlg);
+    var accentHex = $('#sc-sandbox-accent-hex', dlg);
+    var accentResetBtn = $('#sc-sandbox-accent-reset', dlg);
 
     var groupsHtml = '';
     manifest.groups.forEach(function (g) {
@@ -401,7 +418,50 @@
     });
     compSel.innerHTML = groupsHtml;
 
-    var state = { examples: [], index: 0, poll: 0, timer: 0, copyTimer: 0 };
+    var state = { examples: [], index: 0, poll: 0, timer: 0, copyTimer: 0, accentTimer: 0, customAccent: null, themeOverride: null };
+
+    /* ── Конфигуратор акцента и темы превью ────────────────────────────── */
+    function colorToHex(col) {
+      function h(v) { var s = Math.round(v).toString(16); return s.length < 2 ? '0' + s : s; }
+      return '#' + h(col.r) + h(col.g) + h(col.b);
+    }
+    function currentAccentHex(theme) {
+      var probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;color:var(--ui-accent)';
+      probe.setAttribute('data-ui-theme', theme);
+      document.body.appendChild(probe);
+      var col = UIKit.color('--ui-accent', probe);
+      var hex = col && isFinite(col.r) ? colorToHex(col) : (theme === 'light' ? '#5b3fe0' : '#8f74ff');
+      probe.remove();
+      return hex;
+    }
+    function syncAccentInputs() {
+      var light = state.customAccent ? state.customAccent.light : currentAccentHex('light');
+      var dark = state.customAccent ? state.customAccent.dark : currentAccentHex('dark');
+      accentLightInput.value = light;
+      accentDarkInput.value = dark;
+      accentHex.textContent = light + ' / ' + dark;
+      accentResetBtn.hidden = !state.customAccent;
+    }
+    function applyCustomAccent() {
+      state.customAccent = { light: accentLightInput.value, dark: accentDarkInput.value };
+      UIKit.accent.define('sb-custom', { light: state.customAccent.light, dark: state.customAccent.dark });
+      accentHex.textContent = state.customAccent.light + ' / ' + state.customAccent.dark;
+      accentResetBtn.hidden = false;
+      clearTimeout(state.accentTimer);
+      state.accentTimer = setTimeout(updatePreview, 90);
+    }
+    function resetCustomAccent() {
+      state.customAccent = null;
+      if (UIKit.accent.undefine) UIKit.accent.undefine('sb-custom');
+      syncAccentInputs();
+      updatePreview();
+    }
+    function effectivePreviewTheme() { return state.themeOverride || UIKit.theme.resolved(); }
+    function syncThemeButtons() {
+      var cur = effectivePreviewTheme();
+      $$('[data-sb-theme]', dlg).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sb-theme') === cur)); });
+    }
     /* Селекты в песочнице — кастомный Select (ui-select.js): после программной смены options/value обновляем триггер */
     function refreshSelect(el) {
       var api = UIKit.get(el, 'select');
@@ -413,6 +473,8 @@
     }
     refreshSelect(compSel);
     refreshSelect(exampleSel);
+
+    function elSafeStyle(css) { return String(css || '').replace(/<\/style/gi, '<\\/style'); }
 
     function pageExamples() {
       /* В примерах витрины бывают иллюстративные <script> с плейсхолдером `el` — в песочнице
@@ -427,11 +489,18 @@
     }
 
     function srcdocFor(code) {
-      var accent = document.documentElement.getAttribute('data-ui-accent') || UIKit.accent.get() || 'violet';
-      var theme = UIKit.theme.resolved();
+      var accent = state.customAccent ? 'sb-custom' : (document.documentElement.getAttribute('data-ui-accent') || UIKit.accent.get() || 'violet');
+      var theme = effectivePreviewTheme();
+      /* Пользовательский акцент живёт в <style data-ui-accent-defs> родителя — переносим его правила в iframe */
+      var accentDefs = '';
+      if (state.customAccent) {
+        var defsEl = document.querySelector('style[data-ui-accent-defs]');
+        if (defsEl) accentDefs = elSafeStyle(defsEl.textContent || '');
+      }
       return '<!doctype html><html lang="ru" data-ui-theme="' + esc(theme) + '" data-ui-accent="' + esc(accent) + '"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<link rel="stylesheet" href="' + esc(fontsCss) + '"><link rel="stylesheet" href="' + esc(baseCss) + '">' +
+        (accentDefs ? '<style>' + accentDefs + '</style>' : '') +
         '<style>html,body{margin:0}body{padding:24px;min-height:100vh;box-sizing:border-box;background:var(--ui-bg);color:var(--ui-text);font-family:var(--ui-font-sans)}</style>' +
         /* Скрипт кита — в head, чтобы inline-скрипты из примера (например, Calendar) могли обращаться к UIKit */
         '<script src="' + esc(baseJs) + '"><\/script>' +
@@ -487,6 +556,9 @@
 
     function openSandbox() {
       var id = currentId();
+      state.themeOverride = null;
+      syncThemeButtons();
+      syncAccentInputs();
       dlg.showModal();
       document.documentElement.classList.add('sc-modal-open');
       statusEl.textContent = '';
@@ -506,7 +578,18 @@
       document.documentElement.classList.remove('sc-modal-open');
       clearInterval(state.poll);
       clearTimeout(state.timer);
+      clearTimeout(state.accentTimer);
       statusEl.textContent = '';
+    });
+    accentLightInput.addEventListener('input', applyCustomAccent);
+    accentDarkInput.addEventListener('input', applyCustomAccent);
+    accentResetBtn.addEventListener('click', resetCustomAccent);
+    $$('[data-sb-theme]', dlg).forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.themeOverride = b.getAttribute('data-sb-theme');
+        syncThemeButtons();
+        updatePreview();
+      });
     });
     compSel.addEventListener('change', function () { loadFor(compSel.value, true); });
     exampleSel.addEventListener('change', function () {
@@ -537,7 +620,11 @@
         $$('[data-sb-width]', dlg).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
-    document.addEventListener('ui:themechange', function () { if (dlg.open) updatePreview(); });
+    document.addEventListener('ui:themechange', function () {
+      if (!dlg.open) return;
+      syncThemeButtons();
+      updatePreview();
+    });
   }
 
   /* Пользовательский акцент (сверх трёх встроенных): UIKit.accent.define(name, { light, dark }) */
