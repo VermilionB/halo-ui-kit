@@ -292,15 +292,97 @@
     }
   };
 
+  /* ── Пользовательские акценты: UIKit.accent.define(name, { light, dark } | { accent, ... }) ──
+     Токены пишутся в <style data-ui-accent-defs> как [data-ui-accent="name"]{ --ui-accent… };
+     для пары light/dark недостающие hover/active/contrast/soft/softer/glow выводятся автоматически. */
+  var customAccents = {};
+  var accentStyleEl = null;
+  function parseHexColor(hex) {
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    var h = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  function autoContrast(hex) {
+    var c = parseHexColor(hex);
+    if (!c) return '#ffffff';
+    function ch(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    var L = 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+    return L > 0.42 ? '#0b0818' : '#ffffff';
+  }
+  function mixColor(a, pct, b) { return 'color-mix(in srgb, ' + a + ' ' + pct + '%, ' + b + ')'; }
+  function accentOptions() { return ACCENTS.concat(Object.keys(customAccents)); }
+  function buildAccentCss(t) {
+    if (!t || typeof t !== 'object') return '';
+    var d = {};
+    if (t.light && t.dark) {
+      var L = t.light, D = t.dark;
+      d['--ui-accent'] = 'light-dark(' + L + ', ' + D + ')';
+      d['--ui-accent-hover'] = t.hover || 'light-dark(' + mixColor(L, 86, 'black') + ', ' + mixColor(D, 86, 'white') + ')';
+      d['--ui-accent-active'] = t.active || 'light-dark(' + mixColor(L, 74, 'black') + ', ' + mixColor(D, 74, 'white') + ')';
+      d['--ui-accent-contrast'] = t.contrast || 'light-dark(' + autoContrast(L) + ', ' + autoContrast(D) + ')';
+      d['--ui-accent-soft'] = t.soft || 'light-dark(' + mixColor(L, 12, 'transparent') + ', ' + mixColor(D, 16, 'transparent') + ')';
+      d['--ui-accent-softer'] = t.softer || 'light-dark(' + mixColor(L, 6, 'transparent') + ', ' + mixColor(D, 8, 'transparent') + ')';
+      d['--ui-accent-glow'] = t.glow || 'light-dark(' + mixColor(L, 26, 'transparent') + ', ' + mixColor(D, 40, 'transparent') + ')';
+    } else if (t.accent) {
+      d['--ui-accent'] = t.accent;
+      d['--ui-accent-hover'] = t.hover || 'color-mix(in srgb, var(--ui-accent) 86%, var(--ui-text))';
+      d['--ui-accent-active'] = t.active || 'color-mix(in srgb, var(--ui-accent) 74%, var(--ui-text))';
+      d['--ui-accent-contrast'] = t.contrast || autoContrast(t.accent);
+      d['--ui-accent-soft'] = t.soft || 'color-mix(in srgb, var(--ui-accent) 14%, transparent)';
+      d['--ui-accent-softer'] = t.softer || 'color-mix(in srgb, var(--ui-accent) 7%, transparent)';
+      d['--ui-accent-glow'] = t.glow || 'color-mix(in srgb, var(--ui-accent) 30%, transparent)';
+    } else return '';
+    return Object.keys(d).map(function (k) { return k + ':' + d[k]; }).join(';');
+  }
+  function renderAccentStyles() {
+    if (!accentStyleEl) {
+      accentStyleEl = document.createElement('style');
+      accentStyleEl.setAttribute('data-ui-accent-defs', '');
+      (document.head || document.documentElement).appendChild(accentStyleEl);
+    }
+    accentStyleEl.textContent = Object.keys(customAccents).map(function (n) {
+      return '[data-ui-accent="' + n + '"]{' + customAccents[n] + '}';
+    }).join('\n');
+  }
+
   var accent = {
-    options: ACCENTS.slice(),
+    get options() { return accentOptions(); },
     get: function () { return themeState(root).accent; },
     set: function (value, opts) {
-      if (ACCENTS.indexOf(value) === -1) return;
+      if (accentOptions().indexOf(value) === -1) return;
       if (value === 'violet') root.removeAttribute('data-ui-accent');
       else root.setAttribute('data-ui-accent', value);
       if (!opts || opts.persist !== false) storeSet(STORE_ACCENT, value === 'violet' ? '' : value);
       emitTheme(root);
+    },
+    /* Регистрирует пользовательский акцент (не из встроенных violet/mint/mono).
+       { light: '#..', dark: '#..' } — авто-вывод остальных токенов; либо { accent, hover, active, contrast, soft, softer, glow }. */
+    define: function (name, tokens) {
+      if (typeof name !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(name) || ACCENTS.indexOf(name) !== -1) {
+        console.error('[ui-kit] accent.define: invalid or reserved name (violet/mint/mono are built-in):', name);
+        return accent;
+      }
+      var css = buildAccentCss(tokens);
+      if (!css) {
+        console.error('[ui-kit] accent.define: expected { light, dark } or { accent, ... }');
+        return accent;
+      }
+      customAccents[name] = css;
+      renderAccentStyles();
+      /* Сохранённый акцент мог быть восстановлен до регистрации пользовательского — применяем сейчас */
+      if (storeGet(STORE_ACCENT) === name && !root.hasAttribute('data-ui-accent')) {
+        root.setAttribute('data-ui-accent', name);
+        emitTheme(root);
+      }
+      return accent;
+    },
+    undefine: function (name) {
+      if (!customAccents[name]) return accent;
+      delete customAccents[name];
+      renderAccentStyles();
+      if (root.getAttribute('data-ui-accent') === name) accent.set('violet');
+      return accent;
     }
   };
 

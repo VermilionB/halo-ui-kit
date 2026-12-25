@@ -80,15 +80,26 @@
 | Атрибут | Значения | Где задавать |
 |---|---|---|
 | `data-ui-theme` | `dark` · `light` (нет атрибута → `prefers-color-scheme`) | `<html>` или любой контейнер |
-| `data-ui-accent` | `violet` (по умолчанию) · `mint` · `mono` | `<html>` или любой контейнер |
+| `data-ui-accent` | `violet` (по умолчанию) · `mint` · `mono` · любой акцент, зарегистрированный через `UIKit.accent.define()` | `<html>` или любой контейнер |
 
 ```js
 UIKit.theme.set('light');    // 'dark' | 'light' | 'auto' (запоминается в localStorage)
 UIKit.theme.toggle();
-UIKit.accent.set('mint');    // 'violet' | 'mint' | 'mono'
+UIKit.accent.set('mint');    // 'violet' | 'mint' | 'mono' | свой зарегистрированный акцент
 UIKit.theme.resolved();      // фактическая тема с учётом системной
 document.addEventListener('ui:themechange', (e) => console.log(e.detail));
 ```
+
+**Свои акценты (больше трёх тем).** Встроенных акцентов три, но через API можно зарегистрировать любое количество своих — токены пишутся в `<style data-ui-accent-defs>` как `[data-ui-accent="имя"]{ --ui-accent… }` и работают через `data-ui-accent="имя"` и `UIKit.accent.set('имя')` (сохраняется в `localStorage`):
+
+```js
+UIKit.accent.define('sunset', { light: '#c2410c', dark: '#fb923c' }); // hover/active/contrast/soft/softer/glow выводятся автоматически
+UIKit.accent.set('sunset');
+UIKit.accent.options;        // ['violet', 'mint', 'mono', 'sunset']
+UIKit.accent.undefine('sunset');
+```
+
+Можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }` (или дополнить пару `{ light, dark }` отдельными токенами). Без JS те же переменные переопределяются в CSS на `:root` или любом контейнере (`--ui-accent`, `--ui-accent-hover`, `--ui-accent-active`, `--ui-accent-contrast`, `--ui-accent-soft`, `--ui-accent-softer`, `--ui-accent-glow`). В витрине так добавлен четвёртый акцент **sunset** (свитч в топбаре).
 
 Без мигания темы при загрузке — маленький inline-скрипт в `<head>` (см. `showcase/index.html`).
 

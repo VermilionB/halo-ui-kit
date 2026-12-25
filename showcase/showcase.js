@@ -360,8 +360,8 @@
         '<button type="button" class="ui-btn ui-icon-btn" data-variant="secondary" data-size="sm" id="sc-sandbox-close" aria-label="Закрыть песочницу">' + CLOSE_ICON + '</button>' +
       '</div>' +
       '<div class="sc-sandbox__bar">' +
-        '<label class="sc-sandbox__field"><span>Компонент</span><select class="ui-select" id="sc-sandbox-component" data-size="sm" data-native="true"></select></label>' +
-        '<label class="sc-sandbox__field sc-sandbox__field--grow"><span>Пример разметки</span><select class="ui-select" id="sc-sandbox-example" data-size="sm" data-native="true"></select></label>' +
+        '<label class="sc-sandbox__field"><span>Компонент</span><select class="ui-select" id="sc-sandbox-component" data-size="sm" aria-label="Компонент"></select></label>' +
+        '<label class="sc-sandbox__field sc-sandbox__field--grow"><span>Пример разметки</span><select class="ui-select" id="sc-sandbox-example" data-size="sm" aria-label="Пример разметки"></select></label>' +
         '<div class="sc-sandbox__widths" role="group" aria-label="Ширина превью">' +
           '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-width="full" aria-pressed="true">Авто</button>' +
           '<button type="button" class="ui-btn" data-variant="secondary" data-size="sm" data-sb-width="768" aria-pressed="false">768</button>' +
@@ -402,6 +402,17 @@
     compSel.innerHTML = groupsHtml;
 
     var state = { examples: [], index: 0, poll: 0, timer: 0, copyTimer: 0 };
+    /* Селекты в песочнице — кастомный Select (ui-select.js): после программной смены options/value обновляем триггер */
+    function refreshSelect(el) {
+      var api = UIKit.get(el, 'select');
+      if (api && api.refresh) api.refresh();
+    }
+    function setSelect(el, value) {
+      el.value = value;
+      refreshSelect(el);
+    }
+    refreshSelect(compSel);
+    refreshSelect(exampleSel);
 
     function pageExamples() {
       /* В примерах витрины бывают иллюстративные <script> с плейсхолдером `el` — в песочнице
@@ -448,13 +459,14 @@
       }).join('');
       exampleSel.disabled = state.examples.length < 2;
       exampleSel.value = String(state.index);
+      refreshSelect(exampleSel);
       codeEl.value = state.examples[state.index];
       updatePreview();
     }
 
     function loadFor(id, focusSelect) {
       if (!byId[id]) id = 'button';
-      compSel.value = id;
+      setSelect(compSel, id);
       clearInterval(state.poll);
       function grab() {
         if (currentId() !== id) return false;
@@ -481,7 +493,7 @@
       if (id === 'intro' || id === 'tokens' || !byId[id]) {
         loadFor('button', true);
       } else {
-        compSel.value = id;
+        setSelect(compSel, id);
         var ex = pageExamples();
         if (ex.length) fillExamples(ex, true); else loadFor(id, true);
       }
@@ -528,6 +540,8 @@
     document.addEventListener('ui:themechange', function () { if (dlg.open) updatePreview(); });
   }
 
+  /* Пользовательский акцент (сверх трёх встроенных): UIKit.accent.define(name, { light, dark }) */
+  if (UIKit.accent && UIKit.accent.define) UIKit.accent.define('sunset', { light: '#c2410c', dark: '#fb923c' });
   buildNav();
   syncControls();
   initSandbox();

@@ -356,10 +356,25 @@ declare namespace UIKit {
     toggle(target?: Element): string;
   }
 
+  /** Токены пользовательского акцента: пара light/dark (остальное выводится автоматически) или полный набор. */
+  interface AccentTokens {
+    light?: string;
+    dark?: string;
+    accent?: string;
+    hover?: string;
+    active?: string;
+    contrast?: string;
+    soft?: string;
+    softer?: string;
+    glow?: string;
+  }
+
   interface AccentApi {
-    options: Accent[];
-    get(): Accent;
-    set(value: Accent, opts?: { persist?: boolean }): void;
+    readonly options: string[];
+    get(): Accent | string;
+    set(value: Accent | (string & {}), opts?: { persist?: boolean }): void;
+    define(name: string, tokens: { light: string; dark: string } | ({ accent: string } & AccentTokens)): AccentApi;
+    undefine(name: string): AccentApi;
   }
 
   interface MotionApi {

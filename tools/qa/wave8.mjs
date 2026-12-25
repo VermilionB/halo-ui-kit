@@ -290,4 +290,56 @@ export async function run(t) {
     else ok('tree-view: консоль чистая');
     await context.close();
   }
+
+  /* Пользовательские акценты: styledefs, свитч sunset, accent.define/undefine */
+  log('▸ Волна 4D — пользовательский акцент (UIKit.accent.define)');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+    await goto(page, '/showcase/#/tokens');
+    await sleep(350);
+    const accentInfo = () => page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ui-accent)';
+      document.body.appendChild(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        attr: document.documentElement.getAttribute('data-ui-accent'),
+        api: UIKit.accent.get(),
+        color,
+        options: UIKit.accent.options,
+        hasStyles: !!document.querySelector('style[data-ui-accent-defs]'),
+        pressed: (document.querySelector('.sc-swatches [data-accent-value="sunset"]') || {}).getAttribute ? document.querySelector('.sc-swatches [data-accent-value="sunset"]').getAttribute('aria-pressed') : null
+      };
+    });
+    const a0 = await accentInfo();
+    if (!a0.hasStyles || !a0.options.includes('sunset') || !a0.options.includes('ocean') && a0.options.length !== 4) fail('accent: пользовательский sunset не зарегистрирован ' + JSON.stringify(a0));
+    await page.locator('.sc-swatches [data-accent-value="sunset"]').click();
+    await sleep(200);
+    const a1 = await accentInfo();
+    if (a1.attr !== 'sunset' || a1.api !== 'sunset' || a1.color === a0.color || a1.pressed !== 'true') fail('accent: переключение на sunset ' + JSON.stringify({ a0color: a0.color, a1 }));
+    else ok(`accent: пользовательский акцент sunset применился (${a0.color} → ${a1.color}), свитч и aria-pressed синхронизированы`);
+
+    const apiRes = await page.evaluate(() => {
+      UIKit.accent.define('ocean', { light: '#0e7490', dark: '#22d3ee' });
+      UIKit.accent.set('ocean', { persist: false });
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ui-accent)';
+      document.body.appendChild(probe);
+      const oceanColor = getComputedStyle(probe).color;
+      probe.remove();
+      const inOptions = UIKit.accent.options.includes('ocean');
+      const hasRule = [...document.querySelectorAll('style[data-ui-accent-defs]')].some((s) => s.textContent.includes('data-ui-accent="ocean"'));
+      UIKit.accent.undefine('ocean');
+      const afterUndef = { attr: document.documentElement.getAttribute('data-ui-accent'), api: UIKit.accent.get(), inOptions: UIKit.accent.options.includes('ocean') };
+      UIKit.accent.set('violet', { persist: false });
+      return { oceanColor, inOptions, hasRule, afterUndef, finalApi: UIKit.accent.get() };
+    });
+    if (!apiRes.inOptions || !apiRes.hasRule || apiRes.afterUndef.attr !== null || apiRes.afterUndef.api !== 'violet' || apiRes.afterUndef.inOptions || apiRes.finalApi !== 'violet') fail('accent: accent.define/undefine ' + JSON.stringify(apiRes));
+    else ok(`accent: accent.define('ocean', { light, dark }) → --ui-accent=${apiRes.oceanColor}, accent.undefine() вернул violet`);
+
+    if (errors.length) fail('accent: ошибки консоли → ' + errors.join('; '));
+    else ok('accent: консоль чистая');
+    await context.close();
+  }
 }

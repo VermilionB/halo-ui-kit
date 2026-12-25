@@ -277,6 +277,10 @@
       function open() {
         sync();
         if (isOpen || root.disabled) return;
+        /* Внутри нативного <dialog open> (top layer) портал в body оказался бы под диалогом —
+           монтируем список в сам диалог; вне диалога — как обычно в body. */
+        var host = root.closest('dialog[open]') || document.body;
+        if (popup.parentNode !== host) host.appendChild(popup);
         buildList();
         mirrorScope();
         isOpen = true;
@@ -405,6 +409,7 @@
       ctx.own(function () {
         if (isOpen) close(false);
         if (closePopoverListeners) closePopoverListeners();
+        if (popup.parentNode !== document.body) document.body.appendChild(popup);
         popup.remove();
         trigger.remove();
         wrap.removeAttribute('data-enhanced');

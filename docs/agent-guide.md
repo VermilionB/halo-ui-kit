@@ -70,10 +70,17 @@ UIKit.theme.get();        // 'auto' | 'dark' | 'light'
 UIKit.theme.resolved();   // 'dark' | 'light' (фактическая)
 UIKit.theme.set('dark');  // + сохраняет в localStorage ('ui-kit:theme'); { persist: false } — без сохранения
 UIKit.theme.toggle();     // auto/dark/light → противоположная фактической
-UIKit.accent.get();       // 'violet' | 'mint' | 'mono'
+UIKit.accent.get();       // 'violet' | 'mint' | 'mono' | зарегистрированный пользовательский
 UIKit.accent.set('mint'); // + сохраняет ('ui-kit:accent')
+
+// Свои акценты (больше трёх): пара light/dark — остальные токены выводятся автоматически
+UIKit.accent.define('sunset', { light: '#c2410c', dark: '#fb923c' });
+UIKit.accent.set('sunset');
+UIKit.accent.options;     // ['violet', 'mint', 'mono', 'sunset']
+UIKit.accent.undefine('sunset');
 ```
 
+- Пользовательский акцент пишется в `<style data-ui-accent-defs>` как `[data-ui-accent="sunset"]{ --ui-accent… }`; можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }`. Встроенные имена `violet/mint/mono` заняты; `define` с невалидным именем/токенами логирует ошибку и ничего не меняет. Альтернатива без JS — переопределить `--ui-accent*` на `:root`/контейнере.
 - События на `<html>` (всплывают до `document`): `ui:themechange { theme, accent, resolved }`, `ui:accentchange { accent }`.
 - Смена темы для canvas/WebGL-эффектов происходит автоматически (палитра читается из токенов).
 

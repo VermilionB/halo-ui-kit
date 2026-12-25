@@ -34,14 +34,18 @@ export async function run(t) {
         comp: d ? d.querySelector('#sc-sandbox-component').value : '',
         compOptions: d ? d.querySelectorAll('#sc-sandbox-component option').length : 0,
         exampleOptions: d ? d.querySelectorAll('#sc-sandbox-example option').length : 0,
+        enhanced: !!(d && d.querySelector('#sc-sandbox-component') && d.querySelector('#sc-sandbox-component').closest('.ui-select-wrap[data-enhanced]') && d.querySelector('#sc-sandbox-example').closest('.ui-select-wrap[data-enhanced]')),
+        compTrigger: d && d.querySelector('#sc-sandbox-component').closest('.ui-select-wrap') ? (d.querySelector('#sc-sandbox-component').closest('.ui-select-wrap').querySelector('.ui-select__trigger') || {}).textContent || '' : '',
+        exampleTrigger: d && d.querySelector('#sc-sandbox-example').closest('.ui-select-wrap') ? (d.querySelector('#sc-sandbox-example').closest('.ui-select-wrap').querySelector('.ui-select__trigger') || {}).textContent || '' : '',
         code: d ? d.querySelector('#sc-sandbox-code').value : '',
         locked: document.documentElement.classList.contains('sc-modal-open'),
         active: document.activeElement ? document.activeElement.closest('#sc-sandbox') !== null : false
       };
     });
     if (!opened.exists || !opened.open || !opened.modal) fail('песочница: dialog не открылся как модальный ' + JSON.stringify(opened));
-    else if (opened.comp !== 'button' || !/ui-btn/.test(opened.code) || opened.compOptions < 73 || opened.exampleOptions < 1) fail('песочница: нет предзаполнения примера Button ' + JSON.stringify({ comp: opened.comp, options: opened.compOptions, examples: opened.exampleOptions, code: opened.code.slice(0, 80) }));
-    else ok(`песочница: модальный dialog открыт, компонент «button», ${opened.compOptions} опций, пример из ${opened.code.split('\n').length} строк`);
+    else if (!opened.enhanced || !/Button/.test(opened.compTrigger) || !/Пример/.test(opened.exampleTrigger)) fail('песочница: селекты компонента/примера не улучшены кастомным Select ' + JSON.stringify({ enhanced: opened.enhanced, compTrigger: opened.compTrigger, exampleTrigger: opened.exampleTrigger }));
+    else if (opened.comp !== 'button' || !/ui-btn/.test(opened.code) || opened.compOptions < 75 || opened.exampleOptions < 1) fail('песочница: нет предзаполнения примера Button ' + JSON.stringify({ comp: opened.comp, options: opened.compOptions, examples: opened.exampleOptions, code: opened.code.slice(0, 80) }));
+    else ok(`песочница: модальный dialog открыт, селекты — кастомный Select (триггеры «${opened.compTrigger.trim()}» / «${opened.exampleTrigger.trim()}»), ${opened.compOptions} опций, пример из ${opened.code.split('\n').length} строк`);
 
     const frame = page.frameLocator('#sc-sandbox-frame');
     await frame.locator('.ui-btn').first().waitFor({ timeout: 6000 }).catch(() => {});
@@ -106,7 +110,17 @@ export async function run(t) {
     else ok(`песочница: ширина превью переключается (390 → ${widthState.frameW}px)`);
 
     /* 5. Смена компонента: навигация витрины + подстановка его примера, диалог остаётся открытым */
-    await page.locator('#sc-sandbox-component').selectOption('calendar');
+    const compWrap = page.locator('#sc-sandbox-component').locator('xpath=ancestor::div[contains(@class,"ui-select-wrap")]');
+    await compWrap.locator('.ui-select__trigger').click();
+    await sleep(200);
+    const sbPop = await page.evaluate(() => {
+      const p = document.querySelector('.ui-select__popup:not([hidden])');
+      const d = document.querySelector('#sc-sandbox');
+      return { exists: !!p, inDialog: !!(p && d && d.contains(p)), role: p ? p.getAttribute('role') : '', options: p ? p.querySelectorAll('.ui-select__option').length : 0 };
+    });
+    if (!sbPop.exists || !sbPop.inDialog || sbPop.role !== 'listbox' || sbPop.options < 70) fail('песочница: кастомный Select в dialog не открыл список (top layer) ' + JSON.stringify(sbPop));
+    else ok(`песочница: Select компонента открыл кастомный listbox внутри dialog (${sbPop.options} опций)`);
+    await page.locator('.ui-select__popup:not([hidden]) .ui-select__option', { hasText: 'Calendar' }).first().click();
     await page.waitForFunction(() => location.hash === '#/calendar' && /ui-calendar/.test(document.querySelector('#sc-sandbox-code').value), { timeout: 12000 }).catch(() => {});
     const switched = await page.evaluate(() => ({
       hash: location.hash,

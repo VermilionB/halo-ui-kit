@@ -11,7 +11,9 @@
 - **TreeView** (JS): семантическое дерево `role="tree"` — roving tabindex, стрелки/Home/End/Enter/Space, сворачивание по шеврону, `data-multiple` (`aria-multiselectable`), `data-selected`, `data-size="sm"`, события `select/toggle`, API `values/select/toggle/expand/collapseAll/refresh`, ключ `tree-view.label` (всего 95); страница `#/tree-view`; QA `wave8` +8 проверок (всего 27).
 - **Аудит дублирования:** `docs/components-audit.md` — все 74 компонента (на момент аудита), таблица пересечений и вердиктов, цепочки композиции, правило для новых компонентов; проверка наличия отчёта в `check.mjs`.
 - **DataTable:** `exportCSV(filename?)` (все строки в порядке сортировки, RFC 4180, BOM, скачивание, событие `ui:data-table:export`), кнопка в демо, QA-проверка скачивания в `wave8`.
-- **Инвентарь:** 76 компонентов (48 JS), 78 страниц; 95 ключей локали; гайд/README/llms/AGENTS обновлены; реестр/типы пересобраны; QA-модуль `wave8` (27 проверок, 19 модулей всего).
+- **Пользовательские акценты:** `UIKit.accent.define(name, { light, dark } | { accent, ... })` / `undefine(name)` — свои темы сверх violet/mint/mono через `<style data-ui-accent-defs>`, авто-вывод токенов, сохранение в localStorage, `options`; в витрине четвёртый акцент `sunset`; типы `AccentTokens`/`AccentApi`.
+- **Песочница:** селекты компонента/примера — кастомный `ui-select` (не нативные `<option>` в UI); `Select` монтирует попап в `dialog[open]` для корректного top layer.
+- **Инвентарь:** 76 компонентов (48 JS), 78 страниц; 95 ключей локали; гайд/README/llms/AGENTS обновлены; реестр/типы пересобраны; QA-модуль `wave8` (30 проверок, 19 модулей всего).
 
 ### Итерация 4, волна 4C (часть) — реестр и TypeScript (2026-12-24)
 - **Registry JSON:** `dist/registry.json` (`ui-kit/registry@1`, 93.8 КБ) — 73 компонента (46 с JS), 87 ключей локали, 84 события; генератор `tools/registry.mjs`, автозапись в `build.mjs`, проверка синхронности в `check.mjs`, `exports["./registry.json"]`.
