@@ -5670,6 +5670,8 @@
     position: absolute;
     inset: 0;
     z-index: 1;
+    /* Обычный inline-поток (не flex/grid): Selection.toString() не вставляет переводы строк между span-колонками */
+    display: block;
     overflow: hidden;
     padding: 0;
     margin: 0;
@@ -5681,6 +5683,13 @@
     user-select: text;
     -webkit-user-select: text;
   }
+  /* Колонки копируемого слоя повторяют геометрию катушек (1ch на цифру, .28em на разделитель групп) */
+  .ui-odometer__sr > span { display: inline-block; vertical-align: baseline; }
+  .ui-odometer__sr-col { width: 1ch; text-align: center; }
+  .ui-odometer__sr-sep { width: .28em; text-align: center; }
+  .ui-odometer__sr-affix,
+  .ui-odometer__sr-point,
+  .ui-odometer__sr-frac { width: auto; }
 
   .ui-odometer__reels {
     display: inline-flex;

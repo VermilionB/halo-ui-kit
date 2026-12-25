@@ -6125,6 +6125,39 @@
         }
       }
 
+      /* Слой выделения/копирования .ui-odometer__sr строится теми же колонками, что и катушки:
+         цифра = span шириной 1ch, разделитель групп = .28em — тогда подсветка выделения
+         пиксель-в-пиксель совпадает с видимыми цифрами, а копируется форматированная строка. */
+      var lastSrKey = '';
+      function renderSr(rounded, formatted) {
+        var key = opts.prefix + '|' + formatted + '|' + opts.suffix;
+        if (key === lastSrKey) return;
+        lastSrKey = key;
+        sr.textContent = '';
+        function add(cls, text) {
+          var s = document.createElement('span');
+          s.className = cls;
+          s.textContent = text;
+          sr.appendChild(s);
+        }
+        if (opts.prefix) add('ui-odometer__sr-affix', opts.prefix);
+        var parts = null;
+        try { parts = formatter.formatToParts ? formatter.formatToParts(rounded) : null; } catch (e) { parts = null; }
+        if (parts) {
+          parts.forEach(function (p) {
+            if (p.type === 'integer') {
+              for (var i = 0; i < p.value.length; i++) add('ui-odometer__sr-col', p.value.charAt(i));
+            } else if (p.type === 'group') add('ui-odometer__sr-sep', p.value);
+            else if (p.type === 'decimal') add('ui-odometer__sr-point', p.value);
+            else if (p.type === 'fraction') add('ui-odometer__sr-frac', p.value);
+            else add('ui-odometer__sr-affix', p.value);
+          });
+        } else {
+          for (var i = 0; i < formatted.length; i++) add('ui-odometer__sr-col', formatted.charAt(i));
+        }
+        if (opts.suffix) add('ui-odometer__sr-affix', opts.suffix);
+      }
+
       /* v — текущее отображаемое значение (может быть дробным во время вращения);
          blurByPower — массив скоростей (цифр/с) по степеням для motion-blur */
       function renderValue(v, speed) {
@@ -6142,7 +6175,10 @@
             c.shown = show;
             if (k > 0) c.wrap.style.width = show.toFixed(3) + 'ch';
             c.wrap.style.opacity = show <= 0 ? '0' : show < 1 ? show.toFixed(3) : '1';
-            if (c.sep) c.sep.style.opacity = show.toFixed(3);
+            if (c.sep) {
+              c.sep.style.opacity = show <= 0 ? '0' : show.toFixed(3);
+              c.sep.style.width = show <= 0 ? '0' : '';
+            }
           }
 
           var b = 0;
@@ -6155,8 +6191,9 @@
             c.reel.style.filter = b > 0.06 ? 'blur(' + b.toFixed(2) + 'px)' : '';
           }
         }
-        var formatted = formatter.format(Math.round(v * 100) / 100);
-        sr.textContent = opts.prefix + formatted + opts.suffix;
+        var rounded = Math.round(v * 100) / 100;
+        var formatted = formatter.format(rounded);
+        renderSr(rounded, formatted);
         if (fracEl) {
           var parts = formatted.split(decimalSep);
           fracEl.textContent = parts.length > 1 ? parts[1] : '';

@@ -432,6 +432,23 @@ export async function run(t) {
     });
     if (rangeSel !== expected) fail('odometer: программное выделение ' + JSON.stringify({ rangeSel, expected }));
     else ok('odometer: копирование диапазона (Range) также возвращает только отформатированное значение');
+    const align = await page.evaluate(() => {
+      const o = document.querySelector('.ui-stat__value .ui-odometer[data-value="4820316"]') || document.querySelector('.ui-stat__value .ui-odometer');
+      const vis = [...o.querySelectorAll('.ui-odometer__col')].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0.5).sort((a, b) => a.left - b.left);
+      const cols = [...o.querySelectorAll('.ui-odometer__sr-col')].map((c) => c.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      let maxDx = 0, maxDw = 0;
+      const n = Math.min(vis.length, cols.length);
+      for (let i = 0; i < n; i++) {
+        maxDx = Math.max(maxDx, Math.abs(vis[i].left - cols[i].left));
+        maxDw = Math.max(maxDw, Math.abs(vis[i].width - cols[i].width));
+      }
+      const rootR = o.getBoundingClientRect();
+      const srR = o.querySelector('.ui-odometer__sr').getBoundingClientRect();
+      return { cols: cols.length, vis: vis.length, maxDx, maxDw, rootW: rootR.width, srW: srR.width };
+    });
+    if (align.cols !== align.vis || align.cols < 5 || align.maxDx > 1.2 || align.maxDw > 1.2 || Math.abs(align.rootW - align.srW) > 1.5) {
+      fail('odometer: подсветка выделения не совпадает с цифрами ' + JSON.stringify(align));
+    } else ok(`odometer: подсветка выделения совпадает с катушками (${align.cols} цифр, Δx ≤ ${align.maxDx.toFixed(2)}px, Δw ≤ ${align.maxDw.toFixed(2)}px)`);
     if (errors.length) fail('odometer: ошибки консоли → ' + errors.join('; '));
     else ok('odometer: консоль чистая');
     await context.close();

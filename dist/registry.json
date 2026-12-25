@@ -3055,7 +3055,12 @@
         "ui-odometer__reel",
         "ui-odometer__reels",
         "ui-odometer__sep",
-        "ui-odometer__sr"
+        "ui-odometer__sr",
+        "ui-odometer__sr-affix",
+        "ui-odometer__sr-col",
+        "ui-odometer__sr-frac",
+        "ui-odometer__sr-point",
+        "ui-odometer__sr-sep"
       ],
       "dataAttributes": [
         "data-animate",
