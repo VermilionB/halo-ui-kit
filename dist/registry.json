@@ -3332,6 +3332,8 @@
         "ui-prompt__field",
         "ui-prompt__ic",
         "ui-prompt__ic--check",
+        "ui-prompt__ic--mic",
+        "ui-prompt__ic--stop",
         "ui-prompt__ic--up",
         "ui-prompt__icon-btn",
         "ui-prompt__input",

@@ -98,6 +98,23 @@
       function pt(i, v, n, pl) {
         return [pl.x0 + (n <= 1 ? 0 : i / (n - 1)) * pl.w, pl.y0 + (1 - v) * pl.h];
       }
+      /* Точка на сглаженной кривой (Catmull-Rom → cubic Bézier) по X курсора:
+         маркер и тултип лежат ровно на нарисованной линии, а не на хорде между опорными точками */
+      function curveYAtX(Q, j, xTarget) {
+        var n = Q.length;
+        if (n < 2) return Q[0] ? Q[0][1] : 0;
+        var p0 = Q[j - 1] || Q[j], p1 = Q[j], p2 = Q[Math.min(n - 1, j + 1)], p3 = Q[Math.min(n - 1, j + 2)] || p2;
+        var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        function bx(t) { var u = 1 - t; return u * u * u * p1[0] + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * p2[0]; }
+        function by(t) { var u = 1 - t; return u * u * u * p1[1] + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * p2[1]; }
+        var lo = 0, hi = 1;
+        for (var k = 0; k < 18; k++) {
+          var mid = (lo + hi) / 2;
+          if (bx(mid) < xTarget) lo = mid; else hi = mid;
+        }
+        return by((lo + hi) / 2);
+      }
       function smoothPath(Q) {
         var d = 'M' + Q[0][0].toFixed(2) + ',' + Q[0][1].toFixed(2);
         for (var i = 1; i < Q.length; i++) {
@@ -153,13 +170,11 @@
         if (show) {
           var hx = clamp(state.hover, 0, 1);
           var fi = hx * (n - 1);
-          var j = Math.min(n - 2, Math.floor(fi));
+          var j = Math.min(Math.max(0, n - 2), Math.floor(fi));
           if (j < 0) { j = 0; }
           var f = fi - j;
-          var ax = Q[j][0], ay = Q[j][1];
-          var bx = Q[Math.min(n - 1, j + 1)][0], by = Q[Math.min(n - 1, j + 1)][1];
           var px = pl.x0 + hx * pl.w;
-          var py = ay + (by - ay) * f;
+          var py = curveYAtX(Q, j, px);
           hair.setAttribute('x1', px.toFixed(1)); hair.setAttribute('y1', pl.y0 - 4);
           hair.setAttribute('x2', px.toFixed(1)); hair.setAttribute('y2', (pl.y0 + pl.h).toFixed(1));
           halo.setAttribute('cx', px.toFixed(1)); halo.setAttribute('cy', py.toFixed(1));

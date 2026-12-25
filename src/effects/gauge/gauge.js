@@ -6,8 +6,9 @@
    а не «прыгает» за первые 100ms; стрелки клавиатуры — 240ms easeOut,
    PageUp/PageDown — 320ms easeOut, Home/End — 360ms easeOut; перетаскивание следует
    за пальцем/курсором напрямую. Анимации прерываемы: новое значение продолжает путь с текущей позиции.
-   Чтобы движение читалось как «жидкое», у головы заполнения есть шлейф из 6 делений с затуханием,
-   а ореол маркера растягивается по скорости (как при перетаскивании) и сжимается при торможении.
+   Чтобы движение читалось как «жидкое», во время движения у головы заполнения есть плавный шлейф из 10 делений
+   цвета акцента (в покое активная дуга сплошная, без ступенек), а ореол маркера растягивается по скорости
+   (как при перетаскивании) и сжимается при торможении.
    Событие ui:gauge:change { value, fraction, percent } летит по ходу анимации и в конце.
    API: UIKit.get(el, 'gauge') → { value, set(value, { animate, duration, easing, silent }), setLabel, setCaption }.
    set(v) анимирует по умолчанию; { animate: false } — мгновенно. */
@@ -97,8 +98,10 @@
       root.appendChild(center);
 
       /* ── Отрисовка ──────────────────────────────────────────────────── */
-      /* heat (0..1) — растяжение ореола по скорости движения: 0 в покое, 1 на полном ходу/при drag */
-      var HEAD = 6;
+      /* heat (0..1) — скорость движения: 0 в покое, 1 на полном ходу/при drag.
+         В покое все активные деления — сплошной акцент (без ступенчатого «шлейфа» и разрывов).
+         Во время движения у головы — плавный шлейф из HEAD делений цвета акцента с opacity по smoothstep. */
+      var HEAD = 10;
       var shown = value;
       var lastCls = new Array(N);
       var lastOp = new Array(N);
@@ -106,17 +109,18 @@
         shown = clamp(v, min, max);
         var frac = (shown - min) / (max - min);
         var lit = frac * N;
+        var trail = heat > 0.02;
         var headStart = lit - HEAD;
         for (var i = 0; i < N; i++) {
           var cls = 'ui-gauge__tick';
           var op = '';
           if (i < lit) {
-            if (i >= headStart) {
-              /* шлейф «кометы»: чем ближе к голове, тем ярче */
+            if (trail && i >= headStart) {
               var k = (i + 1 - headStart) / HEAD;
               if (k > 1) k = 1;
+              k = k * k * (3 - 2 * k);
               cls += ' is-head';
-              op = (0.28 + 0.72 * k).toFixed(2);
+              op = (0.1 + 0.9 * k).toFixed(2);
             } else cls += ' is-on';
           }
           if (lastCls[i] !== cls) { ticks[i].setAttribute('class', cls); lastCls[i] = cls; }

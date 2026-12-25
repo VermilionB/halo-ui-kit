@@ -4893,8 +4893,9 @@
    а не «прыгает» за первые 100ms; стрелки клавиатуры — 240ms easeOut,
    PageUp/PageDown — 320ms easeOut, Home/End — 360ms easeOut; перетаскивание следует
    за пальцем/курсором напрямую. Анимации прерываемы: новое значение продолжает путь с текущей позиции.
-   Чтобы движение читалось как «жидкое», у головы заполнения есть шлейф из 6 делений с затуханием,
-   а ореол маркера растягивается по скорости (как при перетаскивании) и сжимается при торможении.
+   Чтобы движение читалось как «жидкое», во время движения у головы заполнения есть плавный шлейф из 10 делений
+   цвета акцента (в покое активная дуга сплошная, без ступенек), а ореол маркера растягивается по скорости
+   (как при перетаскивании) и сжимается при торможении.
    Событие ui:gauge:change { value, fraction, percent } летит по ходу анимации и в конце.
    API: UIKit.get(el, 'gauge') → { value, set(value, { animate, duration, easing, silent }), setLabel, setCaption }.
    set(v) анимирует по умолчанию; { animate: false } — мгновенно. */
@@ -4984,8 +4985,10 @@
       root.appendChild(center);
 
       /* ── Отрисовка ──────────────────────────────────────────────────── */
-      /* heat (0..1) — растяжение ореола по скорости движения: 0 в покое, 1 на полном ходу/при drag */
-      var HEAD = 6;
+      /* heat (0..1) — скорость движения: 0 в покое, 1 на полном ходу/при drag.
+         В покое все активные деления — сплошной акцент (без ступенчатого «шлейфа» и разрывов).
+         Во время движения у головы — плавный шлейф из HEAD делений цвета акцента с opacity по smoothstep. */
+      var HEAD = 10;
       var shown = value;
       var lastCls = new Array(N);
       var lastOp = new Array(N);
@@ -4993,17 +4996,18 @@
         shown = clamp(v, min, max);
         var frac = (shown - min) / (max - min);
         var lit = frac * N;
+        var trail = heat > 0.02;
         var headStart = lit - HEAD;
         for (var i = 0; i < N; i++) {
           var cls = 'ui-gauge__tick';
           var op = '';
           if (i < lit) {
-            if (i >= headStart) {
-              /* шлейф «кометы»: чем ближе к голове, тем ярче */
+            if (trail && i >= headStart) {
               var k = (i + 1 - headStart) / HEAD;
               if (k > 1) k = 1;
+              k = k * k * (3 - 2 * k);
               cls += ' is-head';
-              op = (0.28 + 0.72 * k).toFixed(2);
+              op = (0.1 + 0.9 * k).toFixed(2);
             } else cls += ' is-on';
           }
           if (lastCls[i] !== cls) { ticks[i].setAttribute('class', cls); lastCls[i] = cls; }
@@ -5511,6 +5515,23 @@
       function pt(i, v, n, pl) {
         return [pl.x0 + (n <= 1 ? 0 : i / (n - 1)) * pl.w, pl.y0 + (1 - v) * pl.h];
       }
+      /* Точка на сглаженной кривой (Catmull-Rom → cubic Bézier) по X курсора:
+         маркер и тултип лежат ровно на нарисованной линии, а не на хорде между опорными точками */
+      function curveYAtX(Q, j, xTarget) {
+        var n = Q.length;
+        if (n < 2) return Q[0] ? Q[0][1] : 0;
+        var p0 = Q[j - 1] || Q[j], p1 = Q[j], p2 = Q[Math.min(n - 1, j + 1)], p3 = Q[Math.min(n - 1, j + 2)] || p2;
+        var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        function bx(t) { var u = 1 - t; return u * u * u * p1[0] + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * p2[0]; }
+        function by(t) { var u = 1 - t; return u * u * u * p1[1] + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * p2[1]; }
+        var lo = 0, hi = 1;
+        for (var k = 0; k < 18; k++) {
+          var mid = (lo + hi) / 2;
+          if (bx(mid) < xTarget) lo = mid; else hi = mid;
+        }
+        return by((lo + hi) / 2);
+      }
       function smoothPath(Q) {
         var d = 'M' + Q[0][0].toFixed(2) + ',' + Q[0][1].toFixed(2);
         for (var i = 1; i < Q.length; i++) {
@@ -5566,13 +5587,11 @@
         if (show) {
           var hx = clamp(state.hover, 0, 1);
           var fi = hx * (n - 1);
-          var j = Math.min(n - 2, Math.floor(fi));
+          var j = Math.min(Math.max(0, n - 2), Math.floor(fi));
           if (j < 0) { j = 0; }
           var f = fi - j;
-          var ax = Q[j][0], ay = Q[j][1];
-          var bx = Q[Math.min(n - 1, j + 1)][0], by = Q[Math.min(n - 1, j + 1)][1];
           var px = pl.x0 + hx * pl.w;
-          var py = ay + (by - ay) * f;
+          var py = curveYAtX(Q, j, px);
           hair.setAttribute('x1', px.toFixed(1)); hair.setAttribute('y1', pl.y0 - 4);
           hair.setAttribute('x2', px.toFixed(1)); hair.setAttribute('y2', (pl.y0 + pl.h).toFixed(1));
           halo.setAttribute('cx', px.toFixed(1)); halo.setAttribute('cy', py.toFixed(1));
@@ -6152,20 +6171,24 @@
       function stopAnim() {
         if (cancelAnim) { cancelAnim(); cancelAnim = null; }
       }
-      var current = 0;
+      var current = 0;   /* видимое значение (может быть дробным в середине анимации) */
+      var target = 0;    /* логическое (командное) значение: его возвращает API value и от него считают инкременты */
 
       function set(value, o) {
         o = o || {};
         value = Number(value);
         if (!isFinite(value)) return;
         stopAnim();
+        target = value;
         var animate = o.animate !== false && !UIKit.motion.reduced && (o.duration === undefined ? opts.duration : o.duration) > 0;
-        if (!animate || current === value) {
+        var from = current;
+        /* Прерывание анимации: едем от текущего видимого положения к точному новому значению;
+           повторные set() во время анимации не должны накапливать дробные остатки в target */
+        if (!animate || from === value) {
           current = value;
           renderValue(value, 0);
           return;
         }
-        var from = current;
         var to = value;
         var dur = o.duration === undefined ? opts.duration : o.duration;
         var ease = typeof o.easing === 'function' ? o.easing : UIKit.util.easeOut;
@@ -6193,6 +6216,7 @@
       if (!isFinite(initial)) initial = 0;
       var animateIn = root.hasAttribute('data-animate') && !UIKit.motion.reduced;
       current = animateIn ? 0 : initial;
+      target = initial;
       renderValue(current, 0);
 
       if (animateIn) {
@@ -6207,7 +6231,7 @@
       ctx.own(stopAnim);
 
       return {
-        get value() { return current; },
+        get value() { return target; },
         set: set,
         refresh: function () { renderValue(current, 0); }
       };

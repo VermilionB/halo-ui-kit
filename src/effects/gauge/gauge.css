@@ -43,7 +43,8 @@
     stroke-linecap: round;
   }
   .ui-gauge__tick.is-on { stroke: var(--ui-accent); stroke-width: 3; }
-  .ui-gauge__tick.is-head { stroke: var(--ui-text); stroke-width: 3; }
+  /* Шлейф во время движения — тот же акцент (плавное затухание opacity), без белой «ступеньки» */
+  .ui-gauge__tick.is-head { stroke: var(--ui-accent); stroke-width: 3; }
 
   .ui-gauge__disc {
     stroke: var(--ui-line);

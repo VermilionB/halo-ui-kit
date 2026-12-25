@@ -145,20 +145,24 @@
       function stopAnim() {
         if (cancelAnim) { cancelAnim(); cancelAnim = null; }
       }
-      var current = 0;
+      var current = 0;   /* видимое значение (может быть дробным в середине анимации) */
+      var target = 0;    /* логическое (командное) значение: его возвращает API value и от него считают инкременты */
 
       function set(value, o) {
         o = o || {};
         value = Number(value);
         if (!isFinite(value)) return;
         stopAnim();
+        target = value;
         var animate = o.animate !== false && !UIKit.motion.reduced && (o.duration === undefined ? opts.duration : o.duration) > 0;
-        if (!animate || current === value) {
+        var from = current;
+        /* Прерывание анимации: едем от текущего видимого положения к точному новому значению;
+           повторные set() во время анимации не должны накапливать дробные остатки в target */
+        if (!animate || from === value) {
           current = value;
           renderValue(value, 0);
           return;
         }
-        var from = current;
         var to = value;
         var dur = o.duration === undefined ? opts.duration : o.duration;
         var ease = typeof o.easing === 'function' ? o.easing : UIKit.util.easeOut;
@@ -186,6 +190,7 @@
       if (!isFinite(initial)) initial = 0;
       var animateIn = root.hasAttribute('data-animate') && !UIKit.motion.reduced;
       current = animateIn ? 0 : initial;
+      target = initial;
       renderValue(current, 0);
 
       if (animateIn) {
@@ -200,7 +205,7 @@
       ctx.own(stopAnim);
 
       return {
-        get value() { return current; },
+        get value() { return target; },
         set: set,
         refresh: function () { renderValue(current, 0); }
       };

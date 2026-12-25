@@ -518,4 +518,125 @@ export async function run(t) {
     else ok('песочница блоков: консоль чистая');
     await context.close();
   }
+
+  /* Регрессии: Odometer (быстрые клики), GlowChart (точка на кривой), Gauge (покой без шлейфа), PromptBar (иконки) */
+  log('▸ Регрессии: Odometer, GlowChart, Gauge, PromptBar');
+  {
+    const { context, page, errors } = await newPage({ width: 1440, height: 1000 });
+
+    /* Odometer: серия быстрых +250000 во время анимации */
+    await goto(page, '/showcase/#/odometer');
+    await sleep(400);
+    await page.locator('[data-odo-counter]').scrollIntoViewIfNeeded();
+    await sleep(1200);
+    for (let k = 0; k < 4; k++) {
+      await page.locator('[data-odo-delta="250000"]').click();
+      await sleep(45);
+    }
+    await sleep(1200);
+    const odo = await page.evaluate(() => {
+      const el = document.querySelector('[data-odo-counter]');
+      const api = UIKit.get(el, 'odometer');
+      return { value: api && api.value, sr: el.querySelector('.ui-odometer__sr').textContent.replace(/\u00a0|\u202f/g, ' ').trim(), decimals: api && String(api.value).includes('.') };
+    });
+    if (!odo.value || Math.abs(odo.value - 5820316) > 1e-6 || odo.sr !== '$5 820 316') fail('odometer: быстрые клики +250000 ×4 → ' + JSON.stringify(odo));
+    else ok(`odometer: 4 быстрых клика +250000 во время анимации → ровно ${odo.sr} (value=${odo.value})`);
+    await page.locator('[data-odo-dec-toggle]').scrollIntoViewIfNeeded();
+    await page.locator('[data-odo-dec-toggle]').click();
+    await sleep(90);
+    await page.locator('[data-odo-dec-toggle]').click();
+    await sleep(1100);
+    const odoDec = await page.evaluate(() => {
+      const el = document.querySelector('[data-odo-dec]');
+      const api = UIKit.get(el, 'odometer');
+      return { value: api && api.value, sr: el.querySelector('.ui-odometer__sr').textContent.replace(/\u00a0|\u202f/g, ' ').trim() };
+    });
+    if (!odoDec.value || Math.abs(odoDec.value - 98.2) > 1e-6 || odoDec.sr !== '98,2%') fail('odometer: быстрый toggle 98.2↔99.6 → ' + JSON.stringify(odoDec));
+    else ok(`odometer: быстрый toggle во время анимации → ${odoDec.sr} (value=${odoDec.value})`);
+
+    /* GlowChart: маркер лежит на сглаженной кривой и по X совпадает с курсором */
+    await goto(page, '/showcase/#/glow-chart');
+    await sleep(1200);
+    await page.locator('[data-chart-main]').scrollIntoViewIfNeeded();
+    await sleep(300);
+    const chartBox = await page.locator('[data-chart-main]').boundingBox();
+    const chartCheck = await page.evaluate(() => {
+      const root = document.querySelector('[data-chart-main]');
+      const line = root.querySelector('.ui-chart__line');
+      const dot = root.querySelector('.ui-chart__dot');
+      const r = root.getBoundingClientRect();
+      return { rootLeft: r.left, rootTop: r.top, cx: parseFloat(dot.getAttribute('cx')), cy: parseFloat(dot.getAttribute('cy')), on: root.querySelector('.ui-chart__hover').classList.contains('is-on'), total: line.getTotalLength() };
+    });
+    let maxDist = 0, maxXErr = 0;
+    for (const fx of [0.25, 0.5, 0.74]) {
+      const mx = chartBox.x + chartBox.width * fx;
+      await page.mouse.move(mx, chartBox.y + chartBox.height * 0.45);
+      await sleep(80);
+      const res = await page.evaluate(({ mx }) => {
+        const root = document.querySelector('[data-chart-main]');
+        const line = root.querySelector('.ui-chart__line');
+        const dot = root.querySelector('.ui-chart__dot');
+        const r = root.getBoundingClientRect();
+        const cx = parseFloat(dot.getAttribute('cx')), cy = parseFloat(dot.getAttribute('cy'));
+        const len = line.getTotalLength();
+        let best = 1e9;
+        for (let k = 0; k <= 700; k++) {
+          const pt = line.getPointAtLength((k / 700) * len);
+          const d = Math.hypot(pt.x - cx, pt.y - cy);
+          if (d < best) best = d;
+        }
+        return { dist: best, xErr: Math.abs(cx - (mx - r.left)), on: root.querySelector('.ui-chart__hover').classList.contains('is-on'), cy };
+      }, { mx });
+      if (res.on) { maxDist = Math.max(maxDist, res.dist); maxXErr = Math.max(maxXErr, res.xErr); }
+    }
+    if (maxDist > 0.9 || maxXErr > 2.5) fail('glow-chart: маркер не на кривой/не под курсором ' + JSON.stringify({ maxDist, maxXErr }));
+    else ok(`glow-chart: маркер на сглаженной кривой и под курсором (отклонение от линии ≤ ${maxDist.toFixed(2)}px, по X ≤ ${maxXErr.toFixed(1)}px)`);
+
+    /* Gauge: в покое активная дуга сплошная — без ступенчатого шлейфа и белых делений */
+    await goto(page, '/showcase/#/gauge');
+    await sleep(1300);
+    const gaugeRest = await page.evaluate(() => {
+      const root = document.querySelector('[data-gauge-main]') || document.querySelector('.ui-gauge');
+      const heads = root.querySelectorAll('.ui-gauge__tick.is-head').length;
+      const ons = [...root.querySelectorAll('.ui-gauge__tick.is-on')];
+      const withOpacity = [...root.querySelectorAll('.ui-gauge__tick')].filter((t) => t.hasAttribute('opacity')).length;
+      const strokeOn = ons[0] ? getComputedStyle(ons[0]).stroke : '';
+      const head = root.querySelector('.ui-gauge__tick.is-head');
+      const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
+      return { heads, on: ons.length, withOpacity, strokeOn, activeCount: root.querySelectorAll('.ui-gauge__tick').length };
+    });
+    if (!gaugeRest.on || gaugeRest.heads !== 0 || gaugeRest.withOpacity !== 0) fail('gauge: в покое остался шлейф ' + JSON.stringify(gaugeRest));
+    else ok(`gauge: в покое ${gaugeRest.on} активных делений сплошным акцентом (без is-head/opacity-ступенек)`);
+
+    /* PromptBar: иконки mic/stop не накладываются */
+    await goto(page, '/showcase/#/prompt-bar');
+    await sleep(700);
+    const iconState = () => page.evaluate(() => {
+      const form = document.querySelector('[data-prompt-demo]');
+      const mic = form.querySelector('.ui-prompt__icon-btn [data-prompt-action="mic"]') || form.querySelector('[data-prompt-action="mic"]');
+      const micIc = mic.querySelector('.ui-prompt__ic--mic');
+      const stopIc = mic.querySelector('.ui-prompt__ic--stop');
+      const up = form.querySelector('.ui-prompt__send .ui-prompt__ic--up');
+      const chk = form.querySelector('.ui-prompt__send .ui-prompt__ic--check');
+      return {
+        state: form.getAttribute('data-state'),
+        mic: +getComputedStyle(micIc).opacity, stop: +getComputedStyle(stopIc).opacity,
+        up: +getComputedStyle(up).opacity, chk: +getComputedStyle(chk).opacity
+      };
+    });
+    const i0 = await iconState();
+    await page.locator('[data-prompt-demo] [data-prompt-action="mic"]').click();
+    await sleep(250);
+    const i1 = await iconState();
+    await page.locator('[data-prompt-demo] [data-prompt-action="mic"]').click();
+    await sleep(250);
+    const i2 = await iconState();
+    if (!(i0.mic === 1 && i0.stop === 0) || !(i1.state === 'recording' && i1.mic === 0 && i1.stop === 1 && i1.up === 0 && i1.chk === 1) || !(i2.mic === 1 && i2.stop === 0)) {
+      fail('prompt-bar: иконки mic/stop накладываются ' + JSON.stringify({ i0, i1, i2 }));
+    } else ok('prompt-bar: иконки mic/stop переключаются (покой: mic=1/stop=0; запись: mic=0/stop=1, send: check вместо up)');
+
+    if (errors.length) fail('регрессии 4D: ошибки консоли → ' + errors.join('; '));
+    else ok('регрессии 4D: консоль чистая');
+    await context.close();
+  }
 }

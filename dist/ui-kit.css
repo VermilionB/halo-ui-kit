@@ -5418,7 +5418,8 @@
     stroke-linecap: round;
   }
   .ui-gauge__tick.is-on { stroke: var(--ui-accent); stroke-width: 3; }
-  .ui-gauge__tick.is-head { stroke: var(--ui-text); stroke-width: 3; }
+  /* Шлейф во время движения — тот же акцент (плавное затухание opacity), без белой «ступеньки» */
+  .ui-gauge__tick.is-head { stroke: var(--ui-accent); stroke-width: 3; }
 
   .ui-gauge__disc {
     stroke: var(--ui-line);
@@ -9381,6 +9382,10 @@
     place-items: center;
     transition: opacity var(--ui-dur-fast) var(--ui-ease-out), transform var(--ui-dur-base) var(--ui-ease-out);
   }
+  /* Кнопка микрофона: в покое видна только mic, в записи — только stop (иначе иконки наложены друг на друга) */
+  .ui-prompt__ic--stop { opacity: 0; transform: scale(.6); }
+  .ui-prompt[data-state="recording"] .ui-prompt__ic--mic { opacity: 0; transform: scale(.6); }
+  .ui-prompt[data-state="recording"] .ui-prompt__ic--stop { opacity: 1; transform: none; }
 
   .ui-prompt__field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
 
