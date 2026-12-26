@@ -338,6 +338,49 @@ export async function run(t) {
     if (!apiRes.inOptions || !apiRes.hasRule || apiRes.afterUndef.attr !== null || apiRes.afterUndef.api !== 'violet' || apiRes.afterUndef.inOptions || apiRes.finalApi !== 'violet') fail('accent: accent.define/undefine ' + JSON.stringify(apiRes));
     else ok(`accent: accent.define('ocean', { light, dark }) → --ui-accent=${apiRes.oceanColor}, accent.undefine() вернул violet`);
 
+    /* Демо «Halo»: тот же набор свитчей, что в витрине, включая пользовательский sunset */
+    await page.evaluate(() => { try { localStorage.removeItem('ui-kit:accent'); } catch (e) {} });
+    await goto(page, '/demo/');
+    await sleep(800);
+    const demoAccentInfo = () => page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ui-accent)';
+      document.body.appendChild(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      const swatches = [...document.querySelectorAll('.dm-swatches [data-accent-value]')].map((b) => ({
+        value: b.getAttribute('data-accent-value'),
+        pressed: b.getAttribute('aria-pressed'),
+        color: getComputedStyle(b.querySelector('i')).backgroundColor
+      }));
+      return { attr: document.documentElement.getAttribute('data-ui-accent'), api: UIKit.accent.get(), color, swatches, stored: localStorage.getItem('ui-kit:accent'), options: UIKit.accent.options };
+    });
+    const d0 = await demoAccentInfo();
+    const demoValues = d0.swatches.map((s) => s.value).join(',');
+    const dSw = d0.swatches.find((s) => s.value === 'sunset') || {};
+    const dViolet = d0.swatches.find((s) => s.value === 'violet') || {};
+    if (demoValues !== 'violet,mint,mono,sunset' || !d0.options.includes('sunset') || !dSw.color || dSw.color === dViolet.color) {
+      fail('accent: в демо нет свитча sunset ' + JSON.stringify({ demoValues, d0 }));
+    } else ok(`accent: в демо 4 свитча, как в витрине; свотч sunset окрашен (${dSw.color}), options включает sunset`);
+    await page.locator('.dm-swatches [data-accent-value="sunset"]').click();
+    await sleep(240);
+    const d1 = await demoAccentInfo();
+    const d1Sun = d1.swatches.find((s) => s.value === 'sunset') || {};
+    const d1Vio = d1.swatches.find((s) => s.value === 'violet') || {};
+    if (d1.attr !== 'sunset' || d1.api !== 'sunset' || d1.color === d0.color || d1.stored !== 'sunset' || d1Sun.pressed !== 'true' || d1Vio.pressed !== 'false') {
+      fail('accent: демо, переключение на sunset ' + JSON.stringify({ before: d0.color, after: d1 }));
+    } else ok(`accent: демо — sunset применяется (${d0.color} → ${d1.color}), aria-pressed и localStorage синхронизированы`);
+    await goto(page, '/demo/');
+    await sleep(800);
+    const d2 = await demoAccentInfo();
+    const d2Sun = d2.swatches.find((s) => s.value === 'sunset') || {};
+    if (d2.attr !== 'sunset' || d2.api !== 'sunset' || d2.color !== d1.color || d2Sun.pressed !== 'true') {
+      fail('accent: демо, сохранённый sunset не восстановился после перезагрузки ' + JSON.stringify(d2));
+    } else ok('accent: демо — сохранённый sunset восстанавливается после перезагрузки (define применяет его из localStorage)');
+    await page.locator('.dm-swatches [data-accent-value="violet"]').click();
+    await sleep(150);
+    await page.evaluate(() => { try { localStorage.removeItem('ui-kit:accent'); } catch (e) {} });
+
     if (errors.length) fail('accent: ошибки консоли → ' + errors.join('; '));
     else ok('accent: консоль чистая');
     await context.close();

@@ -1,4 +1,4 @@
-/*! ui-kit v1.0.0 | built 2026-12-25 | zero-dependency vanilla UI library */
+/*! ui-kit v1.0.0 | built 2026-12-26 | zero-dependency vanilla UI library */
 
 /* ── src/core/pure.js ────────────────────────────────────────── */
 /* ui-kit · core/pure — чистые функции без DOM и состояния (доступны как UIKit.util.*; тесты — tests/pure.test.mjs).
@@ -411,6 +411,9 @@
      для пары light/dark недостающие hover/active/contrast/soft/softer/glow выводятся автоматически. */
   var customAccents = {};
   var accentStyleEl = null;
+  /* Сохранённый пользовательский акцент, который ещё не зарегистрирован (define) на момент boot:
+     запоминаем и применяем сразу при регистрации — даже если на <html> статически стоит акцент по умолчанию */
+  var pendingStoredAccent = '';
   function parseHexColor(hex) {
     var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
     if (!m) return null;
@@ -472,6 +475,7 @@
     get: function () { return themeState(root).accent; },
     set: function (value, opts) {
       if (accentOptions().indexOf(value) === -1) return;
+      pendingStoredAccent = '';
       if (value === 'violet') root.removeAttribute('data-ui-accent');
       else root.setAttribute('data-ui-accent', value);
       if (!opts || opts.persist !== false) storeSet(STORE_ACCENT, value === 'violet' ? '' : value);
@@ -491,8 +495,10 @@
       }
       customAccents[name] = css;
       renderAccentStyles();
-      /* Сохранённый акцент мог быть восстановлен до регистрации пользовательского — применяем сейчас */
-      if (storeGet(STORE_ACCENT) === name && !root.hasAttribute('data-ui-accent')) {
+      /* Сохранённый акцент мог быть восстановлен до регистрации пользовательского — применяем сейчас.
+         Статический data-ui-accent на <html> («violet» по умолчанию) не должен мешать: выбор пользователя важнее. */
+      if (storeGet(STORE_ACCENT) === name && (pendingStoredAccent === name || !root.hasAttribute('data-ui-accent'))) {
+        pendingStoredAccent = '';
         root.setAttribute('data-ui-accent', name);
         emitTheme(root);
       }
@@ -520,6 +526,7 @@
     var a = storeGet(STORE_ACCENT);
     if (a === 'violet') root.removeAttribute('data-ui-accent');
     else if (ACCENTS.indexOf(a) !== -1) root.setAttribute('data-ui-accent', a);
+    else if (a) pendingStoredAccent = a;
   })();
 
   /* ── Реестр компонентов ─────────────────────────────────────────────── */

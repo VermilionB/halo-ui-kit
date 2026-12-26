@@ -26,6 +26,10 @@
   };
 
   /* ── Тема и акцент ─────────────────────────────────────────────────── */
+  /* Пользовательский акцент (тот же sunset, что в витрине): регистрируем до syncTheme,
+     чтобы сохранённый в localStorage sunset восстановился и свитч сразу получил aria-pressed */
+  if (UIKit.accent && UIKit.accent.define) UIKit.accent.define('sunset', { light: '#c2410c', dark: '#fb923c' });
+
   function syncTheme() {
     var accent = UIKit.accent.get();
     $$('[data-accent-value]').forEach(function (b) {

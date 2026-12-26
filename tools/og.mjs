@@ -100,7 +100,7 @@ const demoHtml = shell({
     { html: '<b>128</b> маршрутов' },
     { html: '⌘K палитра', mint: true },
     { html: 'тёмная / светлая тема' },
-    { html: '3 акцента' }
+    { html: '3 акцента <b>+ sunset</b>' }
   ],
   footLeft: 'vermilionb.github.io/halo-ui-kit/demo',
   footRight: 'ui-kit · <em>73 компонента</em>'

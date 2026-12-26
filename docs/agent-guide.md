@@ -80,7 +80,7 @@ UIKit.accent.options;     // ['violet', 'mint', 'mono', 'sunset']
 UIKit.accent.undefine('sunset');
 ```
 
-- Пользовательский акцент пишется в `<style data-ui-accent-defs>` как `[data-ui-accent="sunset"]{ --ui-accent… }`; можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }`. Встроенные имена `violet/mint/mono` заняты; `define` с невалидным именем/токенами логирует ошибку и ничего не меняет. Альтернатива без JS — переопределить `--ui-accent*` на `:root`/контейнере.
+- Пользовательский акцент пишется в `<style data-ui-accent-defs>` как `[data-ui-accent="sunset"]{ --ui-accent… }`; можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }`. Встроенные имена `violet/mint/mono` заняты; `define` с невалидным именем/токенами логирует ошибку и ничего не меняет. Альтернатива без JS — переопределить `--ui-accent*` на `:root`/контейнере. В витрине и демо «Halo» `sunset` зарегистрирован как пример (`UIKit.accent.define('sunset', { light: '#c2410c', dark: '#fb923c' })`); `define` вызывается до синхронизации свитчей, а сохранённый `ui-kit:accent` применяется автоматически при регистрации — даже если на `<html>` статически указан `data-ui-accent="violet"` (сохранённый выбор пользователя важнее значения по умолчанию).
 - События на `<html>` (всплывают до `document`): `ui:themechange { theme, accent, resolved }`, `ui:accentchange { accent }`.
 - Смена темы для canvas/WebGL-эффектов происходит автоматически (палитра читается из токенов).
 

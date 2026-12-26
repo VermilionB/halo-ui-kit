@@ -99,7 +99,7 @@ UIKit.accent.options;        // ['violet', 'mint', 'mono', 'sunset']
 UIKit.accent.undefine('sunset');
 ```
 
-Можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }` (или дополнить пару `{ light, dark }` отдельными токенами). Без JS те же переменные переопределяются в CSS на `:root` или любом контейнере (`--ui-accent`, `--ui-accent-hover`, `--ui-accent-active`, `--ui-accent-contrast`, `--ui-accent-soft`, `--ui-accent-softer`, `--ui-accent-glow`). В витрине так добавлен четвёртый акцент **sunset** (свитч в топбаре).
+Можно передать и полный набор `{ accent, hover, active, contrast, soft, softer, glow }` (или дополнить пару `{ light, dark }` отдельными токенами). Без JS те же переменные переопределяются в CSS на `:root` или любом контейнере (`--ui-accent`, `--ui-accent-hover`, `--ui-accent-active`, `--ui-accent-contrast`, `--ui-accent-soft`, `--ui-accent-softer`, `--ui-accent-glow`). В витрине и демо «Halo» так добавлен четвёртый акцент **sunset** (свитч в топбаре; в демо `sunset` регистрируется в `demo/demo.js` до синхронизации свитчей). Сохранённый выбор восстанавливается после перезагрузки, даже если на `<html>` статически указан `data-ui-accent="violet"`: ядро запоминает незарегистрированный сохранённый акцент и применяет его при `define()`.
 
 Без мигания темы при загрузке — маленький inline-скрипт в `<head>` (см. `showcase/index.html`).
 
